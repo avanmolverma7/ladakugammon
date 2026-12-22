@@ -163,7 +163,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
   <div class="strip" id="stripTop"><span><i class="dot sun"></i><b id="nameTop"></b><span class="score" id="scoreTop"></span><em>to play</em></span><span id="infoTop"></span></div>
   <div class="strip" id="stripBot"><span><i class="dot lotus"></i><b id="nameBot"></b><span class="score" id="scoreBot"></span><em>to play</em></span><span id="infoBot"></span></div>
   </div>
-  <div id="boardwrap"><svg id="board" viewBox="0 0 868 668" role="img" aria-label="Backgammon board"><defs id="defs"></defs><g id="static"></g><g id="dyn"></g><g id="drag" pointer-events="none"></g></svg><div id="won" aria-hidden="true"><i id="wonName"></i><span id="wonSub"></span><p id="wonFact"></p></div></div>
+  <div id="boardwrap"><svg id="board" viewBox="0 0 868 668" role="img" aria-label="Backgammon board"><defs id="defs"></defs><g id="world"><g id="static"></g><g id="dyn"></g><g id="drag" pointer-events="none"></g></g></svg><div id="won" aria-hidden="true"><i id="wonName"></i><span id="wonSub"></span><p id="wonFact"></p></div></div>
   <button id="facts" type="button"><b id="factTag"></b><span id="factText"></span></button>
   <div id="status" aria-live="polite"></div>
   <div id="controls">
@@ -489,7 +489,8 @@ if (typeof document !== "undefined") (() => {
   }
 
   /* ----- geometry: 868 wide, H tall (668 on wide screens, taller on phones so the board fills the screen) ----- */
-  let H = 668;
+  let H = 668, ROT = false;   // ROT: on tall narrow screens the board is turned on its side so the pieces are bigger
+  const up = (x,y) => ROT ? ` transform="rotate(-90 ${x} ${y})"` : "";
   const MID = () => H/2, BOT = () => H-14, LEN = () => (H-28)/2-48;
   const colX = i => i<6 ? 430+(5-i)*60 : i<12 ? 14+(11-i)*60 : i<18 ? 14+(i-12)*60 : 430+(i-18)*60;
   const isTop = i => i>=12;
@@ -509,10 +510,18 @@ if (typeof document !== "undefined") (() => {
   function fit(){
     const w = $("boardwrap").clientWidth, h = $("boardwrap").clientHeight;
     if (!w || !h) return;
-    const nh = Math.round(Math.max(668, Math.min(1120, 868*h/w)));
-    const bw = Math.min(w, h*868/nh);
-    const svg = $("board"); svg.style.width = bw+"px"; svg.style.height = (bw*nh/868)+"px";
-    if (nh !== H || !$("static").firstChild){ H = nh; svg.setAttribute("viewBox", `0 0 868 ${H}`); buildBoard(); }
+    const rot = w < 700 && h > w * 1.05;
+    const nh = rot ? Math.round(Math.max(600, Math.min(668, 868*w/h))) : Math.round(Math.max(668, Math.min(1120, 868*h/w)));
+    const svg = $("board");
+    let bw, bh;
+    if (rot){ bw = Math.min(w, h*nh/868); bh = bw*868/nh; } else { bw = Math.min(w, h*868/nh); bh = bw*nh/868; }
+    svg.style.width = bw+"px"; svg.style.height = bh+"px";
+    if (nh !== H || rot !== ROT || !$("static").firstChild){
+      H = nh; ROT = rot;
+      svg.setAttribute("viewBox", rot ? `0 0 ${H} 868` : `0 0 868 ${H}`);
+      $("world").setAttribute("transform", rot ? `translate(${H},0) rotate(90)` : "");
+      buildBoard();
+    }
   }
   /* small synthesised sounds: no files to load */
   let AC = null;
@@ -538,7 +547,7 @@ if (typeof document !== "undefined") (() => {
     if (!factBag.length){ factBag = FACTS.map((_,i) => i); for (let i=factBag.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [factBag[i],factBag[j]] = [factBag[j],factBag[i]]; } }
     return FACTS[factBag.pop()];
   }
-  const piece = (pl,x,y) => `<use href="#ck${pl}" x="${x}" y="${y}"/>`;
+  const piece = (pl,x,y) => `<use href="#ck${pl}" x="${x}" y="${y}"${up(x,y)}/>`;
   function buildBoard(){
     const petal = "M0,-15 C6.5,-8 6.5,1 0,7 C-6.5,1 -6.5,-8 0,-15Z";
     const lot = [[-66,.72],[66,.72],[-36,.88],[36,.88],[0,1]].map(([a,k]) => `<path d="${petal}" transform="translate(0,7) rotate(${a}) scale(${k}) translate(0,-7)" fill="url(#gWine)" stroke="#f3c6d6" stroke-width=".7"/>`).join("") + `<path d="M-13,9 Q0,15 13,9" fill="none" stroke="#7a1f3d" stroke-width="1.6" stroke-linecap="round"/>`;
@@ -589,7 +598,7 @@ if (typeof document !== "undefined") (() => {
   }
   function dieSvg(x,y,n,dim,pl){
     const ink = pl===0 ? "#7a1f3d" : "#3a2606";
-    return `<g class="${dim||rattling?"":"dice"}" ${rattling?`transform="rotate(${(Math.random()*40-20).toFixed(0)} ${x} ${y})"`:""} opacity="${dim?.3:1}"><rect x="${x-19}" y="${y-15}" width="44" height="44" rx="10" fill="#000" opacity=".45"/><rect x="${x-22}" y="${y-19}" width="44" height="44" rx="10" fill="${pl===0?"#7f9fcf":"#9a6c14"}"/><rect x="${x-22}" y="${y-22}" width="44" height="44" rx="10" fill="url(#gDie${pl})" stroke="${pl===0?"#5b7fb8":"#7b5510"}" stroke-width="1.5"/>${pips(n).map(([a,b])=>`<circle cx="${x+a*12}" cy="${y+b*12}" r="4.6" fill="${ink}"/>`).join("")}</g>`;
+    return `<g${up(x,y)}><g class="${dim||rattling?"":"dice"}" ${rattling?`transform="rotate(${(Math.random()*40-20).toFixed(0)} ${x} ${y})"`:""} opacity="${dim?.3:1}"><rect x="${x-19}" y="${y-15}" width="44" height="44" rx="10" fill="#000" opacity=".45"/><rect x="${x-22}" y="${y-19}" width="44" height="44" rx="10" fill="${pl===0?"#7f9fcf":"#9a6c14"}"/><rect x="${x-22}" y="${y-22}" width="44" height="44" rx="10" fill="url(#gDie${pl})" stroke="${pl===0?"#5b7fb8":"#7b5510"}" stroke-width="1.5"/>${pips(n).map(([a,b])=>`<circle cx="${x+a*12}" cy="${y+b*12}" r="4.6" fill="${ink}"/>`).join("")}</g></g>`;
   }
   const canDouble = pl => G.useCube && !G.crawford && G.cube<64 && G.phase==="roll" && (G.cubeOwner===-1 || G.cubeOwner===pl) && !(G.match && G.cube >= G.match-G.score[pl]);
   function pipCount(pl){ const b = E.view(G.s,pl); let t = b.bar*25; b.v.forEach((c,i)=>{ if (c>0) t += c*(i+1); }); return t; }
@@ -604,7 +613,7 @@ if (typeof document !== "undefined") (() => {
     let h = ""; const dealing = deal; deal = false;
     if (G.useCube){
       const cy = G.cubeOwner===-1 ? MID() : G.cubeOwner===0 ? H-38 : 38, dimmed = G.crawford;
-      h += `<g opacity="${dimmed?.3:1}"><rect x="384" y="${cy-17}" width="40" height="40" rx="8" fill="#000" opacity=".4"/><rect x="382" y="${cy-20}" width="40" height="40" rx="8" fill="url(#gBrass)" stroke="#5c4317" stroke-width="1.5"/><text x="402" y="${cy+7}" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="800" font-size="20" fill="#2a1c05">${G.cubeOwner===-1 && G.cube===1 ? 64 : G.cube}</text></g>`;
+      h += `<g opacity="${dimmed?.3:1}"><rect x="384" y="${cy-17}" width="40" height="40" rx="8" fill="#000" opacity=".4"/><rect x="382" y="${cy-20}" width="40" height="40" rx="8" fill="url(#gBrass)" stroke="#5c4317" stroke-width="1.5"/><text x="402" y="${cy+7}" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="800" font-size="20" fill="#2a1c05"${up(402,cy)}>${G.cubeOwner===-1 && G.cube===1 ? 64 : G.cube}</text></g>`;
     } else h += `<text x="402" y="${MID()+6}" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="800" font-size="13" letter-spacing="6" fill="#ecd296" transform="rotate(-90 402 ${MID()})">${CONFIG.engraving}</text>`;
     let top = "";
     for (let i=0;i<24;i++){
@@ -677,18 +686,18 @@ if (typeof document !== "undefined") (() => {
   // Banter: the game talks back. Light teasing only, and never at her expense for long.
   const pickLine = a => a[Math.floor(Math.random()*a.length)];
   const BANTER = {
-    yourRoll: ["Your turn. Haule haule.", "Your roll, boss.", "Dice are warm. Go on.", "Your turn. No pressure. Okay, a little pressure."],
-    doubles: ["Double {n}s. Show-off.", "Double {n}s! The dice clearly like you.", "Double {n}s. Four moves. Be gentle."],
-    stuck: ["Nothing fits this time. Chai break.", "No move. Even the dice need a nap sometimes.", "Blocked. Rude of them, honestly."],
-    done: ["Nice. Tap Done, or Undo if you're having second thoughts.", "Looks good. Done? Or one more think?", "That's your turn. Done seals it."],
-    youHit: ["Ouch. One sunflower sent to the bar to think about its choices.", "Hit! That sunflower will sulk for a while.", "Savage. The sunflower never saw it coming."],
-    theyHit: ["Rude. One lotus to the bar. Revenge is allowed.", "The computer hit you. Note it down. We don't forget.", "A lotus got bumped. It'll be back, angrier."],
-    aiStuck: ["The computer is stuck. Enjoy this.", "Computer can't move. Try not to smile.", "No move for the computer. Karma."],
-    aiDoubles: ["Double {n}s for the computer. Suspicious.", "The computer rolled double {n}s. It's very pleased with itself."],
-    youWin: ["won. The computer is filing a complaint", "won. Was there ever any doubt", "won. The computer wants a rematch and a hug"],
-    youGammon: ["won with a gammon. Was that necessary? Yes", "won with a gammon. Absolute scenes"],
-    youBackgammon: ["won with a backgammon. Somebody check on the computer"],
-    aiWin: ["won. It got lucky and we both know it", "won this one. Enjoy it, computer. It won't last", "won. The dice were clearly bribed"]
+    yourRoll: ["Your turn. Haule haule.", "Your roll, Devi ji.", "Dice are warm. Go on.", "Your turn. No pressure. Okay, a little pressure.", "Roll it like you drive: better than you think.", "Your move. The computer is pretending not to be scared."],
+    doubles: ["Double {n}s. Show-off.", "Double {n}s! The dice clearly like you.", "Double {n}s. Thar-on-an-open-road energy.", "Double {n}s. Four moves. Be gentle. Or don't."],
+    stuck: ["Nothing fits this time. Chai break.", "No move. Even the dice need a nap sometimes.", "Blocked. Rude of them, honestly.", "Nothing fits. Paani break? Sorry. Habit."],
+    done: ["Nice. Tap Done, or Undo if you're having second thoughts.", "Looks good. Done? Or one more think?", "That's your turn. Done seals it.", "Tidy. Spotless, even. Tap Done."],
+    youHit: ["Ouch. One sunflower sent to the bar to think about its choices.", "Hit! That sunflower will sulk for a while.", "Savage. The sunflower never saw it coming.", "Gussa level: tawa. One sunflower, fried.", "That sunflower needs churan after that."],
+    theyHit: ["Rude. One lotus to the bar. Revenge is allowed.", "The computer hit you. Note it down. We don't forget.", "A lotus got bumped. It'll be back, angrier.", "Computer hit you. Gussa fully justified. Go."],
+    aiStuck: ["The computer is stuck. Enjoy this.", "Computer can't move. Try not to smile.", "No move for the computer. Karma.", "Computer is blocked. A defence as spotless as a certain bathroom."],
+    aiDoubles: ["Double {n}s for the computer. Suspicious.", "The computer rolled double {n}s. It's very pleased with itself.", "Double {n}s for the computer. Don't worry, it'll waste them."],
+    youWin: ["won. The computer is filing a complaint", "won. Was there ever any doubt", "won. The computer wants a rematch and a hug", "won. Jalwa", "won. Himesh would write a song about this"],
+    youGammon: ["won with a gammon. Was that necessary? Yes", "won with a gammon. Absolute scenes", "won with a gammon. Full punk mode"],
+    youBackgammon: ["won with a backgammon. Somebody check on the computer", "won with a backgammon. Goddess to punk in one game"],
+    aiWin: ["won. It got lucky and we both know it", "won this one. Enjoy it, computer. It won't last", "won. The dice were clearly bribed", "won. Aati kya rematch?"]
   };
   const rollText = () => G.dice[0]===G.dice[1] ? `double ${G.dice[0]}s` : `${G.dice[0]} and ${G.dice[1]}`;
   function describe(){
@@ -829,7 +838,7 @@ if (typeof document !== "undefined") (() => {
   }
   const board = $("board"); let drag = null;
   const zoneAt = (x, y) => { const el = document.elementFromPoint(x, y); const z = el && el.closest && el.closest(".hit"); return z ? z.dataset.i : null; };
-  const svgPt = e => { const p = board.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(board.getScreenCTM().inverse()); };
+  const svgPt = e => { const p = board.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform($("drag").getScreenCTM().inverse()); };
   board.addEventListener("pointerdown", e => {
     const z = zoneAt(e.clientX, e.clientY); if (z === null) return;
     drag = {z, x:e.clientX, y:e.clientY, moving:false, pl:G.turn};
@@ -842,7 +851,7 @@ if (typeof document !== "undefined") (() => {
       if (sel !== c){ sel = null; dests = null; tap(drag.z); }
       if (sel === c) drag.moving = true; else { drag = null; return; }
     }
-    if (drag.moving){ const p = svgPt(e); $("drag").innerHTML = `<g opacity=".92" transform="translate(${p.x.toFixed(0)},${(p.y-30).toFixed(0)}) scale(1.18)"><use href="#ck${drag.pl}"/></g>`; }
+    if (drag.moving){ const p = svgPt(e); $("drag").innerHTML = `<g opacity=".92" transform="translate(${p.x.toFixed(0)},${p.y.toFixed(0)}) scale(1.25)${ROT?" rotate(-90)":""}"><use href="#ck${drag.pl}"/></g>`; }
   });
   const drop = e => {
     if (!drag) return; const d = drag; drag = null; $("drag").innerHTML = "";

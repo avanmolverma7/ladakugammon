@@ -76,11 +76,49 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 .more{display:flex;flex-direction:column;gap:18px;padding-top:12px}
 .lbl{font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass);margin-bottom:8px}
 .hit{cursor:pointer}
+#radio{display:flex;gap:12px;align-items:center}
+#radio[hidden]{display:none}
+#radioFrame{flex:none;width:200px;height:113px;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line)}
+#radioFrame iframe{width:100%;height:100%;border:0;display:block}
+#radioSide{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+#radioSide .lbl{margin:0}
+#radioSide p{margin:0;font-size:12px;color:var(--mist)}
+#radioSide .row button{min-height:38px;padding:6px 10px;font-size:14px;min-width:0}
+#radioBtn[aria-pressed="true"]{background:linear-gradient(#a03058,#74203c);border-color:#b8496f}
 #status.fact{font-family:var(--body);font-size:14.5px;font-weight:600;line-height:1.35;color:var(--mist);cursor:pointer}
 #status.fact b{display:block;font-size:10.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass);margin-bottom:2px}
 #status.fact span{display:block}
 #wonFact{max-width:min(520px,84%);font-size:14.5px;line-height:1.4;font-weight:600;color:var(--ivory);letter-spacing:0;text-transform:none;margin-top:14px}
 #wonFact b{display:block;font-size:10.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass)}
+.score{font-family:var(--display);font-weight:700;font-size:24px;line-height:1;color:var(--brass-hi);margin-left:10px;font-variant-numeric:tabular-nums}
+#won{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;pointer-events:none;background:radial-gradient(closest-side, rgba(7,11,21,.86), rgba(7,11,21,.55) 70%, transparent)}
+#won.show{display:flex}
+#won i{font-family:var(--display);font-style:normal;font-weight:700;font-size:clamp(34px,9vw,72px);color:var(--brass-hi);line-height:1.05;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+#won span{font-size:15px;letter-spacing:3px;text-transform:uppercase;font-weight:700;color:var(--sky)}
+.petal{position:absolute;top:-6%;width:16px;height:22px;border-radius:80% 0 80% 0;background:linear-gradient(135deg,#f6c9d8,#c2557c);opacity:0;pointer-events:none}
+@media (min-width:900px) and (min-aspect-ratio:5/4){
+  #app{max-width:1700px;display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto auto 1fr auto auto;grid-template-areas:"board head" "board top" "board radio" "board status" "board ctrl" "board bot";gap:14px 28px;padding-top:18px;padding-bottom:18px}
+  header{grid-area:head;flex-direction:column;align-items:flex-start}
+  header > div{flex-wrap:wrap}
+  header h1{flex-direction:column;gap:2px}
+  #stripTop{grid-area:top}#stripBot{grid-area:bot}
+  #radio{grid-area:radio;flex-direction:column;align-items:stretch}#radioFrame{width:100%;height:160px}
+  .strip{flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:rgba(16,27,54,.6)}
+  #boardwrap{grid-area:board}
+  #status{grid-area:status;align-self:center;justify-content:flex-start;text-align:left;font-size:30px}
+  #controls{grid-area:ctrl;flex-direction:column}
+  #controls button{max-width:none;flex:none}
+}
+@media (min-width:700px){h1 i{font-size:50px}h1 span{font-size:13px}#status{font-size:27px}}
+@media (prefers-reduced-motion:no-preference){
+  #won.show{animation:rise .7s cubic-bezier(.2,.8,.2,1)}@keyframes rise{from{opacity:0;transform:scale(.92)}}
+  .pulse{animation:pulse 1.5s ease-in-out infinite}@keyframes pulse{50%{opacity:.3}}
+  .fly{animation:fly .5s cubic-bezier(.25,.8,.3,1)}@keyframes fly{0%{transform:translate(var(--dx),var(--dy)) scale(1.14)}78%{transform:translate(0,0) scale(1.07)}100%{transform:none}}
+  .fly,.deal{transform-box:fill-box;transform-origin:center}
+  .deal{animation:deal .55s cubic-bezier(.2,.9,.3,1.15) both;animation-delay:var(--w)}@keyframes deal{from{opacity:0;transform:translateY(-46px) scale(.7)}}
+  .dice{animation:tumble .4s cubic-bezier(.2,.9,.3,1.2);transform-box:fill-box;transform-origin:center}@keyframes tumble{from{transform:rotate(-160deg) scale(.5);opacity:0}}
+  .petal{animation:drift var(--t) ease-in var(--d) 1 both}@keyframes drift{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:.95}100%{opacity:0;transform:translate(var(--sx),110vh) rotate(540deg)}}
+}
 </style>
 </head>
 <body>
@@ -89,9 +127,14 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
     <h1><i id="title">Ladaku's</i><span>Backgammon</span></h1>
     <div style="display:flex;align-items:center;gap:12px">
       <span id="tally"></span>
+      <button class="quiet" id="radioBtn" aria-pressed="false">Radio</button>
       <button class="quiet" id="menuBtn" aria-haspopup="dialog">Menu</button>
     </div>
   </header>
+  <div id="radio" hidden>
+    <div id="radioFrame"></div>
+    <div id="radioSide"><div class="lbl">Coke Studio radio</div><div class="row" id="stationRow"><button data-st="pk">Pakistan</button><button data-st="in">India</button></div><p>Plays from Coke Studio's own YouTube channel. Tap play in the video.</p></div>
+  </div>
   <div class="strip" id="stripTop"><span><i class="dot sun"></i><b id="nameTop"></b><span class="score" id="scoreTop"></span><em>to play</em></span><span id="infoTop"></span></div>
   <div id="boardwrap"><svg id="board" viewBox="0 0 868 668" role="img" aria-label="Backgammon board"><defs id="defs"></defs><g id="static"></g><g id="dyn"></g><g id="drag" pointer-events="none"></g></svg><div id="won" aria-hidden="true"><i id="wonName"></i><span id="wonSub"></span><p id="wonFact"></p></div></div>
   <div class="strip" id="stripBot"><span><i class="dot lotus"></i><b id="nameBot"></b><span class="score" id="scoreBot"></span><em>to play</em></span><span id="infoBot"></span></div>
@@ -785,6 +828,18 @@ if (typeof document !== "undefined") (() => {
     G.msg = "One good move is marked. Tap the marked spot to play it."; draw();
   });
   $("dblBtn").addEventListener("click", offerDouble);
+  // Radio: Coke Studio's official YouTube uploads, played in YouTube's own player. Nothing is copied or stored here.
+  const STATIONS = {pk:"UUM1VesJtJ9vTXcMLLr_FfdQ", in:"UUXuO_AmrcE16fDoNiq9JZZg"};
+  let station = null;
+  function tune(st){
+    station = st; const on = !!st;
+    $("radio").hidden = !on; $("radioBtn").setAttribute("aria-pressed", on);
+    $("radioFrame").innerHTML = on ? `<iframe title="Coke Studio radio" src="https://www.youtube-nocookie.com/embed/videoseries?list=${STATIONS[st]}&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>` : "";
+    document.querySelectorAll("#stationRow button").forEach(b => b.setAttribute("aria-pressed", b.dataset.st === st));
+    try{ localStorage.setItem("ladaku-station", st || ""); }catch(e){}
+  }
+  $("radioBtn").addEventListener("click", () => { let last = "pk"; try{ last = localStorage.getItem("ladaku-station") || "pk"; }catch(e){} tune(station ? null : last); });
+  $("stationRow").addEventListener("click", e => { const b = e.target.closest("button"); if (b && b.dataset.st !== station) tune(b.dataset.st); });
   $("status").addEventListener("click", () => { if ($("status").classList.contains("fact")){ fact = nextFact(); draw(); } });
   const menu = $("menu");
   $("menuBtn").addEventListener("click", () => menu.classList.add("open"));

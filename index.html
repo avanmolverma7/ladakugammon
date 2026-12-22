@@ -76,6 +76,9 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 .more{display:flex;flex-direction:column;gap:18px;padding-top:12px}
 .lbl{font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass);margin-bottom:8px}
 .hit{cursor:pointer}
+#mood{font-size:18px;margin-left:6px;display:inline-block}
+#gussa{font-size:12px;font-weight:700;margin-left:8px;color:var(--brass-hi);white-space:nowrap}
+.fx{font-size:46px;text-anchor:middle;dominant-baseline:middle}
 @media (max-width:899px){
   h1 span{display:none}h1 i{font-size:30px}header{gap:8px}header button.quiet{padding:6px 12px;min-height:34px}
   #app{gap:6px;padding:calc(8px + env(safe-area-inset-top, 0px)) 14px calc(12px + env(safe-area-inset-bottom, 0px))}
@@ -87,7 +90,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
   .strip.on b{color:var(--brass-hi);text-decoration:underline;text-underline-offset:4px}
   #stripBot{flex-direction:row-reverse}
   #facts{height:50px;padding:5px 12px;font-size:12px;line-height:1.25}
-  #status{min-height:30px;font-size:21px}
+  #status{height:48px;min-height:0;overflow:hidden;font-size:19px;line-height:1.2}
   #controls button{min-height:46px}
 }
 #radio{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
@@ -134,6 +137,8 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 }
 @media (min-width:700px){h1 i{font-size:50px}h1 span{font-size:13px}#status{font-size:27px}}
 @media (prefers-reduced-motion:no-preference){
+  .fx{animation:fxpop 1.3s ease-out both;transform-box:fill-box;transform-origin:center}@keyframes fxpop{0%{opacity:0;transform:scale(.3)}20%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:translateY(-70px) scale(1)}}
+  #mood.bump{animation:bump .5s ease-out}@keyframes bump{40%{transform:scale(1.6) rotate(-12deg)}}
   #won.show{animation:rise .7s cubic-bezier(.2,.8,.2,1)}@keyframes rise{from{opacity:0;transform:scale(.92)}}
   .pulse{animation:pulse 1.5s ease-in-out infinite}@keyframes pulse{50%{opacity:.3}}
   .fly{animation:fly .5s cubic-bezier(.25,.8,.3,1)}@keyframes fly{0%{transform:translate(var(--dx),var(--dy)) scale(1.14)}78%{transform:translate(0,0) scale(1.07)}100%{transform:none}}
@@ -161,10 +166,10 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
     <button id="rPlay" aria-label="Play or pause">Play</button><button id="rNext" aria-label="Next song">Next</button><button id="rOff" aria-label="Turn the radio off">Off</button>
   </div>
   <div id="players">
-  <div class="strip" id="stripTop"><span><i class="dot sun"></i><b id="nameTop"></b><span class="score" id="scoreTop"></span><em>to play</em></span><span id="infoTop"></span></div>
-  <div class="strip" id="stripBot"><span><i class="dot lotus"></i><b id="nameBot"></b><span class="score" id="scoreBot"></span><em>to play</em></span><span id="infoBot"></span></div>
+  <div class="strip" id="stripTop"><span><i class="dot sun"></i><b id="nameTop"></b><span id="mood" aria-hidden="true">😌</span><span class="score" id="scoreTop"></span><em>to play</em></span><span id="infoTop"></span></div>
+  <div class="strip" id="stripBot"><span><i class="dot lotus"></i><b id="nameBot"></b><span id="gussa" title="Gussa meter"></span><span class="score" id="scoreBot"></span><em>to play</em></span><span id="infoBot"></span></div>
   </div>
-  <div id="boardwrap"><svg id="board" viewBox="0 0 868 668" role="img" aria-label="Backgammon board"><defs id="defs"></defs><g id="world"><g id="static"></g><g id="dyn"></g><g id="drag" pointer-events="none"></g></g></svg><div id="won" aria-hidden="true"><i id="wonName"></i><span id="wonSub"></span><p id="wonFact"></p></div></div>
+  <div id="boardwrap"><svg id="board" viewBox="0 0 868 668" role="img" aria-label="Backgammon board"><defs id="defs"></defs><g id="world"><g id="static"></g><g id="dyn"></g><g id="fx" pointer-events="none"></g><g id="drag" pointer-events="none"></g></g></svg><div id="won" aria-hidden="true"><i id="wonName"></i><span id="wonSub"></span><p id="wonFact"></p></div></div>
   <button id="facts" type="button"><b id="factTag"></b><span id="factText"></span></button>
   <div id="status" aria-live="polite"></div>
   <div id="controls">
@@ -466,7 +471,7 @@ if (typeof document !== "undefined") (() => {
   let aiHitYou = false, rattling = false, G, sel = null, dests = null, busy = false, fly = null, deal = true;
 
   function fresh(keep){
-    deal = true;
+    deal = true; gussa = 0; const mEl = document.getElementById("mood"); if (mEl) mEl.textContent = "😌"; const gEl = document.getElementById("gussa"); if (gEl) gEl.textContent = "";
     const k = keep || {};
     return {s:E.start(), turn:0, dice:null, left:[], phase:"open", hist:[], startS:null,
             mode:k.mode||"ai", facts:k.facts!==false, shake:!!k.shake, sound:k.sound!==false, level:k.level===0?0:1, score:k.score||[0,0], match:k.match||0, useCube:!!k.useCube,
@@ -542,6 +547,15 @@ if (typeof document !== "undefined") (() => {
     if (!factBag.length){ factBag = FACTS.map((_,i) => i); for (let i=factBag.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [factBag[i],factBag[j]] = [factBag[j],factBag[i]]; } }
     return FACTS[factBag.pop()];
   }
+  // Witty visuals: emoji that pop on the board, the computer's face, and her gussa meter (chai -> tawa).
+  let gussa = 0;
+  function pop(text, q){
+    const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    t.setAttribute("class", "fx"); t.setAttribute("x", q.x); t.setAttribute("y", q.y); t.textContent = text;
+    $("fx").appendChild(t); setTimeout(() => t.remove(), 1400);
+  }
+  function mood(face){ const m = $("mood"); m.textContent = face; m.classList.remove("bump"); void m.offsetWidth; m.classList.add("bump"); }
+  function showGussa(){ $("gussa").textContent = G.mode !== "ai" ? "" : ["", "🍵 chai", "♨️ garam", "🔥 tawa"][gussa]; }
   const piece = (pl,x,y) => `<use href="#ck${pl}" x="${x}" y="${y}"${up(x,y)}/>`;
   function buildBoard(){
     const petal = "M0,-15 C6.5,-8 6.5,1 0,7 C-6.5,1 -6.5,-8 0,-15Z";
@@ -701,8 +715,10 @@ if (typeof document !== "undefined") (() => {
   function describe(){
     const nm = names()[G.turn], you = G.mode==="ai";
     const ms = E.legal(E.view(G.s, G.turn), G.left);
+    if (!ms.length && !G.hist.length && you) pop("🚧", {x:610, y:MID()});
     if (!ms.length && !G.hist.length) return you ? `You rolled ${rollText()}. ${pickLine(BANTER.stuck)}` : `${nm} rolled ${rollText()}. No move fits this time.`;
     if (!ms.length) return you ? pickLine(BANTER.done) : `${nm}: tap Done, or Undo to change it.`;
+    if (you && G.dice[0]===G.dice[1] && !G.hist.length){ pop("🎲🎲", {x:610, y:MID()-70}); mood("😳"); }
     if (you && G.dice[0]===G.dice[1] && !G.hist.length) return pickLine(BANTER.doubles).replace("{n}", G.dice[0]);
     return you ? `You rolled ${rollText()}. Tap a checker, then where it goes.` : `${nm} rolled ${rollText()}.`;
   }
@@ -741,6 +757,7 @@ if (typeof document !== "undefined") (() => {
     $("wonName").textContent = `${nm[winner]} wins`; $("wonSub").textContent = G.matchOver ? "the match" : kind===3 ? "a backgammon" : kind===2 ? "a gammon" : G.match ? `${pts} point${pts>1?"s":""}` : "this game";
     draw(); if (winner === 0 || G.mode !== "ai"){ petals(); sound("win"); }
     if (winner === 0) victory();
+    if (G.mode==="ai"){ mood(winner === 0 ? "😭" : "🥳"); if (winner === 0){ gussa = 0; showGussa(); } }
     const f = G.facts !== false ? nextFact() : null; $("wonFact").innerHTML = f ? `<b>Did you know · ${f[0]}</b><span></span>` : ""; if (f) $("wonFact").querySelector("span").textContent = f[1];
   }
   function petals(){
@@ -792,13 +809,13 @@ if (typeof document !== "undefined") (() => {
     G.msg = `${nm} rolled ${rollText()}.`; draw(); await wait(900);
     let B = E.view(G.s, 1);
     const pick = E.choose(B, G.left.slice(), G.level, Math.random);
-    if (!pick.moves.length){ G.msg = pickLine(BANTER.aiStuck); draw(); await wait(1500); }
-    else if (G.dice[0]===G.dice[1]){ G.msg = pickLine(BANTER.aiDoubles).replace("{n}", G.dice[0]); draw(); }
+    if (!pick.moves.length){ mood("😬"); pop("🚧", {x:194, y:MID()}); G.msg = pickLine(BANTER.aiStuck); draw(); await wait(1500); }
+    else if (G.dice[0]===G.dice[1]){ mood("😎"); G.msg = pickLine(BANTER.aiDoubles).replace("{n}", G.dice[0]); draw(); }
     for (const m of pick.moves){
       const from = place(G.s, 1, m.f), spotHit = m.hit ? place(G.s, 0, 23-m.t) : null;
       B = E.apply(B, m); G.s = E.unview(B, 1); G.left = E.without(G.left, m.d);
       fly = [{from, to: place(G.s, 1, m.t)}]; if (m.hit) fly.push({from:spotHit, to:barSpot(0, G.s.bar[0]-1)});
-      if (m.hit) aiHitYou = true;
+      if (m.hit){ aiHitYou = true; pop("😤", barSpot(0, Math.max(0, G.s.bar[0]-1))); mood("😏"); gussa = Math.min(3, gussa+1); showGussa(); }
       sound(m.hit ? "hit" : m.t === -1 ? "off" : "move"); draw(); await wait(650);
     }
     busy = false; endTurn();
@@ -827,6 +844,7 @@ if (typeof document !== "undefined") (() => {
         if (m.hit){ hit = true; fly.push({from:spotHit, to:barSpot(1-me, G.s.bar[1-me]-1)}); } }
       if (dropped) fly = fly.filter(f => f.to.x === 402); else fly.push({from, to: place(G.s, me, c)});
       sound(hit ? "hit" : c === -1 ? "off" : "move");
+      if (hit){ pop("💥", barSpot(1-me, Math.max(0, G.s.bar[1-me]-1))); if (G.mode==="ai"){ mood("😵"); gussa = 0; showGussa(); } } else if (c === -1) pop("✨", {x:402, y:MID()});
       sel = null; dests = null; G.msg = hit && G.mode==="ai" ? pickLine(BANTER.youHit) : describe(); draw(); return;
     }
     const ms = E.legal(B, G.left);

@@ -218,7 +218,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 /* ---------- Personal details: change these freely ---------- */
 const CONFIG = {
   playerName: "Ladaku",          // lotus checkers, bottom of the board
-  computerName: "Computer",
+  computerName: "Faatu Saala",
   friendName: "Guest",
   engraving: "LADAKU VIMAAN"            // shown on the bar of the board
 };
@@ -702,14 +702,14 @@ if (typeof document !== "undefined") (() => {
     doubles: ["Double {n}s. Show-off.", "Double {n}s! The dice clearly like you.", "Double {n}s. Thar-on-an-open-road energy.", "Double {n}s. Four moves. Be gentle. Or don't."],
     stuck: ["Nothing fits this time. Chai break.", "No move. Even the dice need a nap sometimes.", "Blocked. Rude of them, honestly.", "Nothing fits. Paani break? Sorry. Habit."],
     done: ["Nice. Tap Done, or Undo if you're having second thoughts.", "Looks good. Done? Or one more think?", "That's your turn. Done seals it.", "Tidy. Spotless, even. Tap Done."],
-    youHit: ["Ouch. One sunflower sent to the bar to think about its choices.", "Hit! That sunflower will sulk for a while.", "Savage. The sunflower never saw it coming.", "Gussa level: tawa. One sunflower, fried.", "That sunflower needs churan after that."],
-    theyHit: ["Rude. One lotus to the bar. Revenge is allowed.", "The computer hit you. Note it down. We don't forget.", "A lotus got bumped. It'll be back, angrier.", "Computer hit you. Gussa fully justified. Go."],
-    aiStuck: ["The computer is stuck. Enjoy this.", "Computer can't move. Try not to smile.", "No move for the computer. Karma.", "Computer is blocked. A defence as spotless as a certain bathroom."],
+    youHit: ["Hit! Faatu Saala whispers: \"Bc saala.\"", "Ouch. One sunflower sent to the bar to think about its choices.", "Hit! That sunflower will sulk for a while.", "Savage. The sunflower never saw it coming.", "Gussa level: tawa. One sunflower, fried.", "That sunflower needs churan after that."],
+    theyHit: ["Faatu Saala hit you. Typical faatu behaviour.", "Rude. One lotus to the bar. Revenge is allowed.", "Faatu Saala hit you. Note it down. We don't forget.", "A lotus got bumped. It'll be back, angrier.", "Computer hit you. Gussa fully justified. Go."],
+    aiStuck: ["Faatu Saala is stuck. Enjoy this.", "Faatu Saala can't move. Try not to smile.", "No move for the computer. Karma.", "Computer is blocked. A defence as spotless as a certain bathroom."],
     aiDoubles: ["Double {n}s for the computer. Suspicious.", "The computer rolled double {n}s. It's very pleased with itself.", "Double {n}s for the computer. Don't worry, it'll waste them."],
-    youWin: ["won. The computer is filing a complaint", "won. Was there ever any doubt", "won. The computer wants a rematch and a hug", "won. Jalwa", "won. Himesh would write a song about this"],
+    youWin: ["won. Faatu Saala: \"Bc saala.\"", "won. \"Bc saala,\" says the computer, quietly", "won. Of course. She doesn't lose", "won. The computer is filing a complaint", "won. Was there ever any doubt", "won. The computer wants a rematch and a hug", "won. Jalwa", "won. Himesh would write a song about this"],
     youGammon: ["won with a gammon. Was that necessary? Yes", "won with a gammon. Absolute scenes", "won with a gammon. Full punk mode"],
     youBackgammon: ["won with a backgammon. Somebody check on the computer", "won with a backgammon. Goddess to punk in one game"],
-    aiWin: ["won. It got lucky and we both know it", "won this one. Enjoy it, computer. It won't last", "won. The dice were clearly bribed", "won. Aati kya rematch?"]
+    aiWin: ["says it won. Wrong. Ladaku doesn't lose; that was a warm-up", "won on paper. Ladaku doesn't lose, so we're calling it a rehearsal", "won. It got lucky and we both know it", "won this one. Enjoy it, computer. It won't last", "won. The dice were clearly bribed", "won. Aati kya rematch?"]
   };
   const rollText = () => G.dice[0]===G.dice[1] ? `double ${G.dice[0]}s` : `${G.dice[0]} and ${G.dice[1]}`;
   function describe(){

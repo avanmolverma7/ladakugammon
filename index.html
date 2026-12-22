@@ -76,6 +76,10 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 .more{display:flex;flex-direction:column;gap:18px;padding-top:12px}
 .lbl{font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass);margin-bottom:8px}
 .hit{cursor:pointer}
+#fact{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top, 0px));transform:translate(-50%,-140%);width:min(560px, calc(100% - 24px));z-index:4;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border-radius:18px;padding:14px 18px;min-height:0;background:linear-gradient(#f6ead0,#e9d6a6);color:#2a1c05;border:1px solid #8a6a2a;box-shadow:0 18px 40px rgba(0,0,0,.55);font-weight:700;font-size:16px;line-height:1.35;opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.9,.3,1.1), opacity .3s}
+#fact.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+#fact b{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#8b2748}
+#fact small{font-size:12px;font-weight:600;color:#7a6331}
 .score{font-family:var(--display);font-weight:700;font-size:24px;line-height:1;color:var(--brass-hi);margin-left:10px;font-variant-numeric:tabular-nums}
 #won{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;pointer-events:none;background:radial-gradient(closest-side, rgba(7,11,21,.86), rgba(7,11,21,.55) 70%, transparent)}
 #won.show{display:flex}
@@ -115,6 +119,8 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
   </div>
 </div>
 
+<button id="fact" type="button" aria-live="polite"><b id="factTag"></b><span id="factText"></span><small>Tap for another</small></button>
+
 <div id="menu" role="dialog" aria-modal="true" aria-label="Menu">
   <div id="sheet">
     <h2>Menu</h2>
@@ -124,6 +130,8 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
       <div class="row" id="levelRow"><button data-level="0">Gentle</button><button data-level="1">Steady</button></div></div>
     <div><div class="lbl">Sound</div>
       <div class="row" id="soundRow"><button data-sound="1">On</button><button data-sound="0">Off</button></div></div>
+    <div><div class="lbl">Fun facts</div>
+      <div class="row" id="factRow"><button data-facts="1">On</button><button data-facts="0">Off</button></div></div>
     <div><div class="lbl">How to play</div>
       <ol>
         <li>Your lotus checkers travel from the top right, around the board, to your home at the bottom right.</li>
@@ -155,6 +163,68 @@ const CONFIG = {
   friendName: "Guest",
   engraving: "LADAKU VIMAAN"            // shown on the bar of the board
 };
+
+/* ---------- Fun facts: shown at the start of a game, when doubles are rolled, and after a win. Add or remove lines freely. ---------- */
+const FACTS = [
+  ["Backgammon","Backgammon is around 5,000 years old, which makes it one of the oldest board games still played."],
+  ["Backgammon","The doubling cube is a newcomer: it was added in New York in the 1920s."],
+  ["Backgammon","In Turkey the game is called tavla, and it is played in cafés everywhere."],
+  ["Backgammon","Chaupar and pachisi, India's old cross-shaped board games, are cousins of backgammon: all are race games played with dice."],
+  ["Bollywood","Dilwale Dulhania Le Jayenge has been playing at Mumbai's Maratha Mandir cinema since 1995."],
+  ["Bollywood","Sholay ran for more than five years at Mumbai's Minerva theatre."],
+  ["Bollywood","The word Bollywood is Bombay and Hollywood stitched together."],
+  ["Bollywood","India's first full-length feature film was Raja Harishchandra, made by Dadasaheb Phalke in 1913."],
+  ["Bollywood","Alam Ara (1931) was India's first film with sound."],
+  ["Bollywood","Lagaan was nominated for the Oscar for Best Foreign Language Film in 2002."],
+  ["Bollywood","Himesh Reshammiya composed the music of Tere Naam, then stepped in front of the camera in Aap Kaa Surroor."],
+  ["Hollywood","The Hollywood sign first read HOLLYWOODLAND. It was an advert for a housing estate."],
+  ["Hollywood","Toy Story (1995) was the first feature film animated entirely on computers."],
+  ["Hollywood","Three films share the record of 11 Oscars: Ben-Hur, Titanic and The Lord of the Rings: The Return of the King."],
+  ["Hollywood","The mechanical shark in Jaws was nicknamed Bruce."],
+  ["Hollywood","Mad Max: Fury Road, an Australian story, was filmed mostly in the Namib Desert."],
+  ["Songs","Haule Haule, from Rab Ne Bana Di Jodi, is sung by Sukhwinder Singh."],
+  ["Songs","Jai Ho won A. R. Rahman the Oscar for Best Original Song in 2009."],
+  ["Songs","Naatu Naatu won the Oscar for Best Original Song in 2023."],
+  ["Songs","A ghazal is built from couplets that each stand alone, tied together by a repeating refrain."],
+  ["Songs","Waltzing Matilda is often called Australia's unofficial national anthem."],
+  ["Songs","Garba, Gujarat's circle dance of Navratri, was added to UNESCO's list of living heritage in 2023."],
+  ["Travel","Japan has more than 14,000 islands."],
+  ["Travel","Venice is built across 118 small islands."],
+  ["Travel","Bhutan measures its progress in Gross National Happiness."],
+  ["Travel","The Rann of Kutch in Gujarat is one of the largest salt deserts in the world."],
+  ["Travel","Gir, in Gujarat, is the only place on Earth where Asiatic lions live in the wild."],
+  ["Travel","Gujarat has the longest coastline of any Indian state."],
+  ["Travel","The Great Barrier Reef is the largest coral reef system on the planet."],
+  ["Travel","The world's oldest brewery still running, Weihenstephan in Bavaria, traces its start to the year 1040."],
+  ["Languages","India's constitution lists 22 scheduled languages."],
+  ["Languages","Papua New Guinea has more than 800 languages, the most of any country."],
+  ["Languages","Shampoo, jungle, pyjamas and bungalow all travelled into English from Hindi and Urdu."],
+  ["Languages","Japanese is written with three scripts at once: hiragana, katakana and kanji."],
+  ["Languages","Gujarati letters drop the line that runs along the top of Hindi's Devanagari letters."],
+  ["Languages","In Australia the afternoon is the arvo."],
+  ["Buddhism","Buddha means the awakened one."],
+  ["Buddhism","The Buddha is said to have reached enlightenment under a bodhi tree at Bodh Gaya, in Bihar."],
+  ["Buddhism","The Buddha gave his first teaching at Sarnath, near Varanasi."],
+  ["Buddhism","The lotus stands for a mind that rises clean out of muddy water."],
+  ["Buddhism","Borobudur, in Indonesia, is the largest Buddhist temple in the world."],
+  ["Thar","The Mahindra Thar is named after the Thar Desert."],
+  ["Thar","Mahindra began by assembling Willys Jeeps in India in the late 1940s. The Thar is that Jeep's great-grandchild."],
+  ["Thar","The second-generation Thar was unveiled on 15 August 2020, Independence Day."],
+  ["Thar","The five-door Thar Roxx arrived in August 2024."],
+  ["Australia","Australia is wider than the Moon."],
+  ["Australia","Wombats leave cube-shaped droppings."],
+  ["Australia","Australia has more kangaroos than people."],
+  ["Australia","Melbourne was briefly known as Batmania, after its founder John Batman."],
+  ["Australia","In 1932 Australia's army took on the emus in the Great Emu War. The emus won."],
+  ["Australia","Australia's capital is Canberra, chosen as a compromise between Sydney and Melbourne."],
+  ["India","Chess began in India, as a game called chaturanga."],
+  ["India","Snakes and ladders started in India as Moksha Patam, a game about the path to liberation."],
+  ["India","The lotus is India's national flower."],
+  ["India","The Kumbh Mela is the largest gathering of people on Earth."],
+  ["India","The rules for using zero as a number were written down by the Indian mathematician Brahmagupta in the 7th century."],
+  ["India","India has more post offices than any other country."],
+  ["Flowers","Young sunflowers turn through the day to follow the sun."]
+];
 
 /* ===== ENGINE START (pure rules, no page access) ===== */
 const E = (() => {
@@ -345,7 +415,7 @@ if (typeof document !== "undefined") (() => {
     deal = true;
     const k = keep || {};
     return {s:E.start(), turn:0, dice:null, left:[], phase:"open", hist:[], startS:null,
-            mode:k.mode||"ai", shake:!!k.shake, sound:k.sound!==false, level:k.level===0?0:1, score:k.score||[0,0], match:k.match||0, useCube:!!k.useCube,
+            mode:k.mode||"ai", facts:k.facts!==false, shake:!!k.shake, sound:k.sound!==false, level:k.level===0?0:1, score:k.score||[0,0], match:k.match||0, useCube:!!k.useCube,
             cube:1, cubeOwner:-1, crawford:!!k.crawfordNext, crawfordDone:!!k.crawfordDone||!!k.crawfordNext, crawfordNext:false,
             matchOver:false, offerBy:-1, stats:k.stats||[[0,0,0],[0,0,0]], msg:"Roll to see who starts."};
   }
@@ -408,6 +478,16 @@ if (typeof document !== "undefined") (() => {
       else if (kind === "win"){ [523.25, 659.25, 783.99, 1046.5].forEach((f,i) => tone(t0+i*.16, f, .12, .9)); }
     }catch(e){}
   }
+  // fun facts: a card that slides down from the top, never in the way of a move for long
+  let factTimer = 0, factBag = [];
+  function showFact(lead){
+    if (G && G.facts === false) return;
+    if (!factBag.length){ factBag = FACTS.map((_,i) => i); for (let i=factBag.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [factBag[i],factBag[j]] = [factBag[j],factBag[i]]; } }
+    const [tag, text] = FACTS[factBag.pop()];
+    $("factTag").textContent = (lead ? lead + " · " : "") + tag; $("factText").textContent = text;
+    $("fact").classList.add("show"); clearTimeout(factTimer); factTimer = setTimeout(hideFact, 9000);
+  }
+  function hideFact(){ $("fact").classList.remove("show"); clearTimeout(factTimer); }
   const piece = (pl,x,y) => `<use href="#ck${pl}" x="${x}" y="${y}"/>`;
   function buildBoard(){
     const petal = "M0,-15 C6.5,-8 6.5,1 0,7 C-6.5,1 -6.5,-8 0,-15Z";
@@ -533,7 +613,7 @@ if (typeof document !== "undefined") (() => {
     const press = (sel_, f) => document.querySelectorAll(sel_).forEach(b => b.setAttribute("aria-pressed", f(b.dataset)));
     press("#modeRow button", d => d.mode===G.mode); press("#levelRow button", d => +d.level===G.level);
     press("#matchRow button", d => +d.match===G.match); press("#cubeRow button", d => (d.cube==="1")===G.useCube); press("#shakeRow button", d => (d.shake==="1")===!!G.shake);
-    $("shakeBox").style.display = typeof DeviceMotionEvent !== "undefined" && matchMedia("(pointer: coarse)").matches ? "" : "none"; press("#soundRow button", d => (d.sound==="1")===(G.sound!==false));
+    $("shakeBox").style.display = typeof DeviceMotionEvent !== "undefined" && matchMedia("(pointer: coarse)").matches ? "" : "none"; press("#factRow button", d => (d.facts==="1")===(G.facts!==false)); press("#soundRow button", d => (d.sound==="1")===(G.sound!==false));
     $("levelBox").style.display = G.mode==="ai" ? "" : "none";
     const st = pl => { const [n,sum,dbl2] = G.stats[pl]; return n ? `${nm[pl]}: ${n} rolls, average ${(sum/n).toFixed(1)}, ${dbl2} doubles` : `${nm[pl]}: no rolls yet`; };
     $("diceStats").textContent = `${st(0)}. ${st(1)}. The expected average is 7.0, with a double about once in six rolls.`;
@@ -570,6 +650,7 @@ if (typeof document !== "undefined") (() => {
     rattling = false; busy = false;
     const a = die(), b = die(); tallyRoll(G.turn, a, b);
     G.dice = [a,b]; G.left = E.diceList(a,b);
+    if (a === b) showFact("Doubles");
     if (isAI(G.turn)) aiPlay(); else beginMove();
   }
   function finishGame(winner, kind, text){
@@ -583,6 +664,7 @@ if (typeof document !== "undefined") (() => {
     G.msg = msg; save(); draw();
     $("wonName").textContent = `${nm[winner]} wins`; $("wonSub").textContent = G.matchOver ? "the match" : kind===3 ? "a backgammon" : kind===2 ? "a gammon" : G.match ? `${pts} point${pts>1?"s":""}` : "this game";
     draw(); if (winner === 0 || G.mode !== "ai"){ petals(); sound("win"); }
+    setTimeout(() => showFact("While you rest"), 2600);
   }
   function petals(){
     const wrap = $("boardwrap");
@@ -699,8 +781,8 @@ if (typeof document !== "undefined") (() => {
   board.addEventListener("pointerup", drop); board.addEventListener("pointercancel", () => { drag = null; $("drag").innerHTML = ""; });
   $("mainBtn").addEventListener("click", () => {
     if (busy) return;
-    if (G.phase==="open") openRoll();
-    else if (G.phase==="over"){ if (G.matchOver){ G = fresh({mode:G.mode, shake:G.shake, sound:G.sound, level:G.level, match:G.match, useCube:G.useCube, stats:G.stats}); } else G = fresh(G); save(); draw(); }
+    if (G.phase==="open"){ hideFact(); openRoll(); }
+    else if (G.phase==="over"){ if (G.matchOver){ G = fresh({mode:G.mode, facts:G.facts, shake:G.shake, sound:G.sound, level:G.level, match:G.match, useCube:G.useCube, stats:G.stats}); } else G = fresh(G); save(); draw(); }
     else if (G.phase==="offer") answerDouble(true);
     else if (G.phase==="roll") roll();
     else if (G.phase==="move") endTurn();
@@ -719,16 +801,18 @@ if (typeof document !== "undefined") (() => {
     G.msg = "One good move is marked. Tap the marked spot to play it."; draw();
   });
   $("dblBtn").addEventListener("click", offerDouble);
+  $("fact").addEventListener("click", () => showFact());
   const menu = $("menu");
   $("menuBtn").addEventListener("click", () => menu.classList.add("open"));
   $("closeBtn").addEventListener("click", () => menu.classList.remove("open"));
   menu.addEventListener("click", e => { if (e.target === menu) menu.classList.remove("open"); });
-  const restart = extra => { G = fresh(Object.assign({mode:G.mode, shake:G.shake, sound:G.sound, level:G.level, match:G.match, useCube:G.useCube, stats:G.stats}, extra)); save(); draw(); };
+  const restart = extra => { G = fresh(Object.assign({mode:G.mode, facts:G.facts, shake:G.shake, sound:G.sound, level:G.level, match:G.match, useCube:G.useCube, stats:G.stats}, extra)); save(); draw(); };
   $("newBtn").addEventListener("click", () => { if (busy) return; restart({}); menu.classList.remove("open"); });
   const pick = (row, fn) => $(row).addEventListener("click", e => { const b = e.target.closest("button"); if (b && !busy) fn(b.dataset); });
   pick("modeRow", d => { if (d.mode !== G.mode) restart({mode:d.mode}); });
   pick("levelRow", d => { G.level = +d.level; save(); draw(); });
   pick("matchRow", d => { if (+d.match !== G.match) restart({match:+d.match}); });
+  pick("factRow", d => { G.facts = d.facts==="1"; if (!G.facts) hideFact(); save(); draw(); });
   pick("soundRow", d => { G.sound = d.sound==="1"; save(); draw(); if (G.sound) sound("move"); });
   // Shake to roll: optional, phones only. iPhones ask permission once, so it is never switched on without her choosing it.
   let lastShake = 0, shakeOn = false;
@@ -759,6 +843,7 @@ if (typeof document !== "undefined") (() => {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); draw(); });
     if (G.shake){ if (typeof DeviceMotionEvent !== "undefined" && !DeviceMotionEvent.requestPermission){ shakeOn = true; addEventListener("devicemotion", onMotion); } else G.shake = false; }
     draw();
+    if (G.phase==="open") setTimeout(() => showFact("Did you know"), 1800);
     if (G.phase==="roll") startTurn();
   }
   // offline play and Add to Home Screen, only on the real website

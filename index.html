@@ -76,16 +76,27 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 .more{display:flex;flex-direction:column;gap:18px;padding-top:12px}
 .lbl{font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass);margin-bottom:8px}
 .hit{cursor:pointer}
-@media (max-width:520px){h1 span{display:none}h1 i{font-size:34px}header{gap:8px}header button.quiet{padding:8px 12px}}
-#radio{display:flex;gap:10px;align-items:center}
+@media (max-width:899px){
+  h1 span{display:none}h1 i{font-size:30px}header{gap:8px}header button.quiet{padding:6px 12px;min-height:34px}
+  #app{gap:6px;padding-top:calc(8px + env(safe-area-inset-top, 0px))}
+  #players{flex-direction:row;justify-content:space-between;gap:10px}
+  .strip{flex:1;min-width:0;font-size:12px;padding:0;gap:6px}
+  .strip b{font-size:20px}.score{font-size:20px;margin-left:6px}.strip em{display:none}
+  .strip.on b{color:var(--brass-hi);text-decoration:underline;text-underline-offset:4px}
+  #stripBot{flex-direction:row-reverse;text-align:right}
+  #facts{height:50px;padding:5px 12px;font-size:12px;line-height:1.25}
+  #status{min-height:30px;font-size:21px}
+  #controls button{min-height:46px}
+}
+#radio{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 #radio[hidden]{display:none}
-#radioFrame{flex:none;width:150px;height:84px;border-radius:10px;overflow:hidden;background:#000;border:1px solid var(--line)}
+#radioFrame{flex:none;width:100%;aspect-ratio:16/9;max-height:34vh;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line)}
+#radio.mini #radioFrame{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;border:0}
 #radioFrame iframe{width:100%;height:100%;border:0;display:block}
-#radioSide{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
-#nowPlaying{font-size:13px;font-weight:700;color:var(--ivory);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#radioCtl{flex-wrap:nowrap;gap:6px}
-#radioCtl button{min-height:36px;padding:4px 6px;font-size:13px;min-width:0;flex:1}
+#radio button{min-height:36px;padding:4px 12px;font-size:13px;box-shadow:none}
+#nowPlaying{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
 #rPlay{background:linear-gradient(#efd699,#c9a45c 55%,#a98238);color:#1d1404;border-color:#8a6a2a}
+#players{display:flex;flex-direction:column;gap:2px}
 #radioBtn[aria-pressed="true"]{background:linear-gradient(#a03058,#74203c);border-color:#b8496f}
 #facts{display:block;width:100%;height:74px;overflow:hidden;padding:8px 14px;border-radius:14px;text-align:left;background:rgba(16,27,54,.7);border:1px solid var(--line);box-shadow:none;font-family:var(--body);font-size:13px;font-weight:600;line-height:1.3;color:var(--ivory);transition:opacity .35s}
 #facts[hidden]{display:none}
@@ -108,7 +119,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
   header > div{flex-wrap:wrap}
   header h1{flex-direction:column;gap:2px}
   #stripTop{grid-area:top}#stripBot{grid-area:bot}
-  #radio{grid-area:radio;flex-direction:column;align-items:stretch}#radioFrame{width:100%;height:168px}#radioCtl{flex-wrap:wrap}#nowPlaying{white-space:normal}
+  #radio{grid-area:radio}#players{display:contents}
   .strip{flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:rgba(16,27,54,.6)}
   #boardwrap{grid-area:board}
   #facts{grid-area:facts;align-self:start;height:auto;min-height:96px;font-size:15px;padding:14px 16px}
@@ -140,14 +151,14 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
   </header>
   <div id="radio" hidden>
     <div id="radioFrame"><div id="ytp"></div></div>
-    <div id="radioSide">
-      <div id="nowPlaying">Coke Studio radio</div>
-      <div class="row" id="radioCtl"><button id="rPlay" aria-label="Play or pause">Play</button><button id="rNext" aria-label="Next song">Next</button><button data-st="pk">Pakistan</button><button data-st="in">India</button></div>
-    </div>
+    <button id="nowPlaying" type="button" aria-label="Show or hide the video">Coke Studio radio</button>
+    <button id="rPlay" aria-label="Play or pause">Play</button><button id="rNext" aria-label="Next song">Next</button><button id="rOff" aria-label="Turn the radio off">Off</button>
   </div>
+  <div id="players">
   <div class="strip" id="stripTop"><span><i class="dot sun"></i><b id="nameTop"></b><span class="score" id="scoreTop"></span><em>to play</em></span><span id="infoTop"></span></div>
-  <div id="boardwrap"><svg id="board" viewBox="0 0 868 668" role="img" aria-label="Backgammon board"><defs id="defs"></defs><g id="static"></g><g id="dyn"></g><g id="drag" pointer-events="none"></g></svg><div id="won" aria-hidden="true"><i id="wonName"></i><span id="wonSub"></span><p id="wonFact"></p></div></div>
   <div class="strip" id="stripBot"><span><i class="dot lotus"></i><b id="nameBot"></b><span class="score" id="scoreBot"></span><em>to play</em></span><span id="infoBot"></span></div>
+  </div>
+  <div id="boardwrap"><svg id="board" viewBox="0 0 868 668" role="img" aria-label="Backgammon board"><defs id="defs"></defs><g id="static"></g><g id="dyn"></g><g id="drag" pointer-events="none"></g></svg><div id="won" aria-hidden="true"><i id="wonName"></i><span id="wonSub"></span><p id="wonFact"></p></div></div>
   <button id="facts" type="button"><b id="factTag"></b><span id="factText"></span></button>
   <div id="status" aria-live="polite"></div>
   <div id="controls">
@@ -717,7 +728,7 @@ if (typeof document !== "undefined") (() => {
     G.msg = msg; save(); draw();
     $("wonName").textContent = `${nm[winner]} wins`; $("wonSub").textContent = G.matchOver ? "the match" : kind===3 ? "a backgammon" : kind===2 ? "a gammon" : G.match ? `${pts} point${pts>1?"s":""}` : "this game";
     draw(); if (winner === 0 || G.mode !== "ai"){ petals(); sound("win"); }
-    if (winner === 0) tune("win");
+    if (winner === 0) radio(true, VICTORY);
     const f = G.facts !== false ? nextFact() : null; $("wonFact").innerHTML = f ? `<b>Did you know · ${f[0]}</b><span></span>` : ""; if (f) $("wonFact").querySelector("span").textContent = f[1];
   }
   function petals(){
@@ -858,13 +869,10 @@ if (typeof document !== "undefined") (() => {
     G.msg = "One good move is marked. Tap the marked spot to play it."; draw();
   });
   $("dblBtn").addEventListener("click", offerDouble);
-  // Radio: songs from Coke Studio's official YouTube channels, played in YouTube's own player. Nothing is copied or stored here.
-  const STATIONS = {
-    pk:"-FGmU0YwPaA,-_ffFTGF8PE,-gD5ocQWyjU,-vAW6pFexXc,-ygfJNnGmNM,0GREXC24EKA,0p1UiUD1y6I,11Z0HzGtxL0,23m1hFcrT84,2OGc4VWQZ0Q,2UCwrjPwn4o,37bjcBcwb9g".split(","),
-    in:"--_P7oIInn8,-aQWZdwCOvQ,0JPTry2ix7w,2yo4PRLUfTU,4395wPEa0OU,4_PlutApZ4w,6CEBSwsAy-U,6IrKO1tn9vA,6T9wu_WDQWA,6_cuNJSc8OY,7HXNtluHI7M,7y37yUyKs78".split(",")
-  };
+  // Radio: songs from Coke Studio India's own "Best of" playlists, played in YouTube's official player. Nothing is copied or stored here.
+  const SONGS = "t7wSjy9Lv-o,mYWQ9dyBFlQ,5U9uP6riAZM,wlaZSx6tqRo,1gukvtH_a3I,L-9s4nTLSdA,tL5sYdlk20I,pjQyBF2gwjQ,L9CfCjedhPE,lypisKZEcdQ,O_H2xVrCVKk,h89PrRNHV-E,xj6FfNmzCHY,ZwR-SyuhN6I,_Zo38OLmbRQ,5QFL3JzEgrc,0Ehp0lTRHuM,dS_wr57Zpis".split(",");
   const VICTORY = "coJk0K40wqE";   // Ishqyaun Dhishqyaun, Sony Music India's official upload
-  let station = null, yt = null, ytOK = false, ytReady = null, pending = null;
+  let yt = null, ytOK = false, ytReady = null, queue = [], qi = 0, firstId = null, radioOn = false;
   const shuffled = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const k = Math.floor(Math.random()*(i+1)); [a[i],a[k]] = [a[k],a[i]]; } return a; };
   function loadYT(){
     if (ytReady) return ytReady;
@@ -875,26 +883,30 @@ if (typeof document !== "undefined") (() => {
   function radioUI(){
     $("rPlay").textContent = playing() ? "Pause" : "Play";
     const d = ytOK && yt.getVideoData();
-    $("nowPlaying").textContent = d && d.title ? d.title : (station === "win" ? "Your victory song" : "Coke Studio radio. Tap Play.");
-    document.querySelectorAll("#radioCtl [data-st]").forEach(b => b.setAttribute("aria-pressed", b.dataset.st === station));
+    $("nowPlaying").textContent = d && d.title ? "♪ " + d.title.replace(/^Coke Studio Bharat \| /, "") : "♪ Tap the video once to start";
+    if (playing() && !$("radio").classList.contains("mini") && !radioTouched){ radioTouched = true; setTimeout(() => $("radio").classList.add("mini"), 2500); }
   }
-  function cue(st){
-    if (st === "win") yt.loadVideoById(VICTORY); else yt.loadPlaylist(shuffled(STATIONS[st]));
+  let radioTouched = false;
+  function playId(id){ if (ytOK) yt.loadVideoById(id); else firstId = id; radioUI(); }
+  function nextSong(){ if (!queue.length) queue = shuffled(SONGS); qi = (qi + 1) % queue.length; playId(queue[qi]); }
+  async function radio(on, id){
+    radioOn = on; $("radio").hidden = !on; $("radioBtn").setAttribute("aria-pressed", on);
+    if (!on){ if (ytOK) yt.pauseVideo(); return; }
+    if (!queue.length){ queue = shuffled(SONGS); qi = 0; }
+    firstId = id || queue[qi];
+    if (ytOK){ yt.loadVideoById(firstId); return; }
+    $("radio").classList.remove("mini"); radioUI(); await loadYT();
+    if (!yt) yt = new YT.Player("ytp", {width:"100%", height:"100%", videoId:firstId, playerVars:{playsinline:1, rel:0, origin:location.origin},
+      events:{onReady:() => { ytOK = true; try{ yt.playVideo(); }catch(e){} radioUI(); },
+              onStateChange:e => { if (e.data === 0) nextSong(); radioUI(); },
+              onError:() => nextSong()}});
   }
-  async function tune(st){
-    station = st; $("radio").hidden = !st; $("radioBtn").setAttribute("aria-pressed", !!st);
-    if (st && st !== "win") try{ localStorage.setItem("ladaku-station", st); }catch(e){}
-    if (!st){ if (ytOK) yt.pauseVideo(); return; }
-    radioUI();
-    if (ytOK){ cue(st); return; }
-    pending = st; await loadYT();
-    if (!yt) yt = new YT.Player("ytp", {width:"100%", height:"100%", playerVars:{playsinline:1, rel:0, origin:location.origin},
-      events:{onReady:() => { ytOK = true; cue(pending); radioUI(); }, onStateChange:radioUI, onError:() => { try{ yt.nextVideo(); }catch(e){} }}});
-  }
-  $("radioBtn").addEventListener("click", () => { let last = "in"; try{ last = localStorage.getItem("ladaku-station") || "in"; }catch(e){} tune(station ? null : last); });
-  $("rPlay").addEventListener("click", () => { if (!ytOK) return; playing() ? yt.pauseVideo() : yt.playVideo(); });
-  $("rNext").addEventListener("click", () => { if (!ytOK) return; if (station === "win"){ let last = "in"; try{ last = localStorage.getItem("ladaku-station") || "in"; }catch(e){} tune(last); } else yt.nextVideo(); });
-  $("radioCtl").addEventListener("click", e => { const b = e.target.closest("[data-st]"); if (b && b.dataset.st !== station) tune(b.dataset.st); });
+  // Radio button: off -> on; when on, it tucks the video away or brings it back. Music keeps playing either way.
+  $("radioBtn").addEventListener("click", () => { if (!radioOn) radio(true); else $("radio").classList.toggle("mini"); });
+  $("nowPlaying").addEventListener("click", () => $("radio").classList.toggle("mini"));
+  $("rPlay").addEventListener("click", () => { if (!ytOK){ $("radio").classList.remove("mini"); return; } playing() ? yt.pauseVideo() : yt.playVideo(); });
+  $("rNext").addEventListener("click", nextSong);
+  $("rOff").addEventListener("click", () => radio(false));
   // always-on fun facts: a quiet line that changes every 12 seconds; tap for the next one
   let factTimer = 0;
   function rotateFact(){

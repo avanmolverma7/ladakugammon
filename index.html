@@ -98,6 +98,8 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 #nowPlaying{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
 #rPlay{background:linear-gradient(#efd699,#c9a45c 55%,#a98238);color:#1d1404;border-color:#8a6a2a}
 #players{display:flex;flex-direction:column;gap:2px}
+#danceBtn{font-size:20px;line-height:1;padding:6px 10px}
+#danceBtn[aria-pressed="true"]{background:linear-gradient(#a03058,#74203c);border-color:#b8496f}
 #radioBtn{display:inline-flex;align-items:center;justify-content:center;padding:6px 12px}
 #radioBtn[aria-pressed="true"]{background:linear-gradient(#a03058,#74203c);border-color:#b8496f}
 #facts{display:block;width:100%;height:74px;overflow:hidden;padding:8px 14px;border-radius:14px;text-align:left;background:rgba(16,27,54,.7);border:1px solid var(--line);box-shadow:none;font-family:var(--body);font-size:13px;font-weight:600;line-height:1.3;color:var(--ivory);transition:opacity .35s}
@@ -147,6 +149,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
     <h1><i id="title">Ladaku's</i><span>Backgammon</span></h1>
     <div style="display:flex;align-items:center;gap:12px">
       <span id="tally"></span>
+      <button class="quiet" id="danceBtn" aria-pressed="false" aria-label="Play or stop the victory song" title="Victory song">💃</button>
       <button class="quiet" id="radioBtn" aria-pressed="false" aria-label="Radio" title="Radio"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.6" fill="currentColor"/><circle cx="16.5" cy="16" r="2.6" fill="currentColor"/></svg></button>
       <button class="quiet" id="menuBtn" aria-haspopup="dialog">Menu</button>
     </div>
@@ -904,9 +907,14 @@ if (typeof document !== "undefined") (() => {
   // Her victory song: plays the file at win.mp3 when she wins; stops when the next game starts.
   let winSong = null;
   function victory(){
-    try{ if (playing()) yt.pauseVideo(); winSong = winSong || new Audio("win.mp3"); winSong.currentTime = 0; winSong.volume = .9; winSong.play().catch(() => {}); }catch(e){}
+    try{
+      if (playing()) yt.pauseVideo();
+      if (!winSong){ winSong = new Audio("win.mp3"); winSong.volume = .9; for (const ev of ["play","pause","ended"]) winSong.addEventListener(ev, () => $("danceBtn").setAttribute("aria-pressed", !winSong.paused)); }
+      winSong.currentTime = 0; winSong.play().catch(() => {});
+    }catch(e){}
   }
   function stopVictory(){ if (winSong && !winSong.paused) winSong.pause(); }
+  $("danceBtn").addEventListener("click", () => { winSong && !winSong.paused ? stopVictory() : victory(); });
   // Radio button: off -> on; when on, it tucks the video away or brings it back. Music keeps playing either way.
   $("radioBtn").addEventListener("click", () => { if (!radioOn) radio(true); else $("radio").classList.toggle("mini"); });
   $("nowPlaying").addEventListener("click", () => $("radio").classList.toggle("mini"));

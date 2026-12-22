@@ -79,24 +79,26 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 @media (max-width:899px){
   h1 span{display:none}h1 i{font-size:30px}header{gap:8px}header button.quiet{padding:6px 12px;min-height:34px}
   #app{gap:6px;padding-top:calc(8px + env(safe-area-inset-top, 0px))}
-  #players{flex-direction:row;justify-content:space-between;gap:10px}
-  .strip{flex:1;min-width:0;font-size:12px;padding:0;gap:6px}
+  #app #players{flex-direction:row;justify-content:space-between;gap:10px}
+  .strip{flex:1;min-width:0;font-size:12px;padding:0;gap:8px;flex-wrap:nowrap;white-space:nowrap;justify-content:flex-start}
+  .offc{display:none}
   .strip b{font-size:20px}.score{font-size:20px;margin-left:6px}.strip em{display:none}
   .strip.on b{color:var(--brass-hi);text-decoration:underline;text-underline-offset:4px}
-  #stripBot{flex-direction:row-reverse;text-align:right}
+  #stripBot{flex-direction:row-reverse}
   #facts{height:50px;padding:5px 12px;font-size:12px;line-height:1.25}
   #status{min-height:30px;font-size:21px}
   #controls button{min-height:46px}
 }
-#radio{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#radio{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
 #radio[hidden]{display:none}
-#radioFrame{flex:none;width:100%;aspect-ratio:16/9;max-height:34vh;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line)}
+#radioFrame{flex:none;width:176px;height:99px;margin:0 calc(50% - 88px);border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line)}
 #radio.mini #radioFrame{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;border:0}
 #radioFrame iframe{width:100%;height:100%;border:0;display:block}
 #radio button{min-height:36px;padding:4px 12px;font-size:13px;box-shadow:none}
 #nowPlaying{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
 #rPlay{background:linear-gradient(#efd699,#c9a45c 55%,#a98238);color:#1d1404;border-color:#8a6a2a}
 #players{display:flex;flex-direction:column;gap:2px}
+#radioBtn{display:inline-flex;align-items:center;justify-content:center;padding:6px 12px}
 #radioBtn[aria-pressed="true"]{background:linear-gradient(#a03058,#74203c);border-color:#b8496f}
 #facts{display:block;width:100%;height:74px;overflow:hidden;padding:8px 14px;border-radius:14px;text-align:left;background:rgba(16,27,54,.7);border:1px solid var(--line);box-shadow:none;font-family:var(--body);font-size:13px;font-weight:600;line-height:1.3;color:var(--ivory);transition:opacity .35s}
 #facts[hidden]{display:none}
@@ -145,7 +147,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
     <h1><i id="title">Ladaku's</i><span>Backgammon</span></h1>
     <div style="display:flex;align-items:center;gap:12px">
       <span id="tally"></span>
-      <button class="quiet" id="radioBtn" aria-pressed="false">Radio</button>
+      <button class="quiet" id="radioBtn" aria-pressed="false" aria-label="Radio" title="Radio"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.6" fill="currentColor"/><circle cx="16.5" cy="16" r="2.6" fill="currentColor"/></svg></button>
       <button class="quiet" id="menuBtn" aria-haspopup="dialog">Menu</button>
     </div>
   </header>
@@ -638,7 +640,7 @@ if (typeof document !== "undefined") (() => {
 
     const nm = names();
     $("nameTop").textContent = nm[1]; $("nameBot").textContent = nm[0];
-    $("infoTop").textContent = `${pipCount(1)} to go · ${s.off[1]} off`; $("infoBot").textContent = `${pipCount(0)} to go · ${s.off[0]} off`;
+    $("infoTop").innerHTML = `${pipCount(1)} to go<span class="offc"> · ${s.off[1]} off</span>`; $("infoBot").innerHTML = `${pipCount(0)} to go<span class="offc"> · ${s.off[0]} off</span>`;
     const live = G.phase!=="open" && G.phase!=="over";
     $("stripTop").classList.toggle("on", live && G.turn===1); $("stripBot").classList.toggle("on", live && G.turn===0);
     $("tally").textContent = G.match ? `First to ${G.match}` : ""; $("scoreTop").textContent = G.score[1]; $("scoreBot").textContent = G.score[0];
@@ -883,7 +885,6 @@ if (typeof document !== "undefined") (() => {
     $("rPlay").textContent = playing() ? "Pause" : "Play";
     const d = ytOK && yt.getVideoData();
     $("nowPlaying").textContent = d && d.title ? "♪ " + d.title.replace(/^Coke Studio Bharat \| /, "") : "♪ Tap the video once to start";
-    if (playing() && !$("radio").classList.contains("mini") && !radioTouched){ radioTouched = true; setTimeout(() => $("radio").classList.add("mini"), 2500); }
   }
   let radioTouched = false;
   function playId(id){ if (ytOK) yt.loadVideoById(id); else firstId = id; radioUI(); }
@@ -897,7 +898,7 @@ if (typeof document !== "undefined") (() => {
     $("radio").classList.remove("mini"); radioUI(); await loadYT();
     if (!yt) yt = new YT.Player("ytp", {width:"100%", height:"100%", videoId:firstId, playerVars:{playsinline:1, rel:0, origin:location.origin},
       events:{onReady:() => { ytOK = true; try{ yt.playVideo(); }catch(e){} radioUI(); },
-              onStateChange:e => { if (e.data === 0) nextSong(); radioUI(); },
+              onStateChange:e => { if (e.data === 0) nextSong(); if (e.data === 1) $("radio").classList.add("mini"); radioUI(); },
               onError:() => nextSong()}});
   }
   // Her victory song: plays the file at win.mp3 when she wins; stops when the next game starts.

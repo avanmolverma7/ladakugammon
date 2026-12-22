@@ -83,7 +83,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
   h1 span{display:none}h1 i{font-size:30px}header{gap:8px}header button.quiet{padding:6px 12px;min-height:34px}
   #app{gap:6px;padding:calc(8px + env(safe-area-inset-top, 0px)) 14px calc(12px + env(safe-area-inset-bottom, 0px))}
   #app #players{flex-direction:row;justify-content:space-between;gap:10px}
-  .strip{flex:1;min-width:0;font-size:12px;padding:0;gap:8px;flex-wrap:nowrap;white-space:nowrap;justify-content:flex-start}
+  .strip{flex:none;min-width:0;font-size:12px;padding:0;gap:8px;flex-wrap:nowrap;white-space:nowrap;justify-content:flex-start}
   .offc{display:none}
   #boardwrap{margin:0 -12px}
   .strip b{font-size:20px}.score{font-size:20px;margin-left:6px}.strip > span:last-child{font-size:11.5px}.strip em{display:none}
@@ -197,7 +197,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
         <li>Tap Roll. Tap one of your checkers, then tap a marked spot, or drag the checker there. Doubles give four moves.</li>
         <li>You can land on an empty point, your own checkers, or a single sunflower checker, which goes to the bar.</li>
         <li>A checker on the bar has to come back in before anything else moves.</li>
-        <li>Once all fifteen are home, tap a checker and then the tray on the right to bear it off. First to bear off all fifteen wins.</li>
+        <li>Once all fifteen are home you can bear off: tap a checker, then the glowing tray or the Bear off spot, to take it off the board. First to bear off all fifteen wins.</li>
         <li>A win counts 1 point, a gammon 2 (the other side bore off nothing), a backgammon 3 (and still has a checker on the bar or in your home).</li>
         <li>With the cube on, tap Double before you roll to double the stakes. The other side takes, or drops and loses the game. In a match, the game after someone gets within one point is played without doubling.</li>
       </ol></div>
@@ -593,6 +593,8 @@ if (typeof document !== "undefined") (() => {
       const tip = t ? 14+LEN()-34 : BOT()-LEN()+34, base = t ? 20 : BOT()-6;
       h += `<polygon points="${pts}" fill="url(#${g})" stroke="#000" stroke-opacity=".35" stroke-width="1"/><polygon points="${x+11},${base} ${x+49},${base} ${x+30},${tip}" fill="none" stroke="#f6ead0" stroke-opacity=".5" stroke-width="1.1" stroke-dasharray="5 4" stroke-linecap="round"/>`;
     }
+    const hint = (x, y, t) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="800" font-size="20" letter-spacing="5" fill="#ecd296" opacity=".6">${t}</text>`;
+    h += hint(610, MID()-34, "◀ ◀ ◀") + hint(194, MID()-34, "◀ ◀ ◀") + hint(194, MID()+48, "▶ ▶ ▶") + hint(610, MID()+48, "▶ YOUR HOME");
     h += `<rect x="374" y="14" width="56" height="${H-28}" fill="url(#gWood)"/><rect x="374" y="14" width="56" height="${H-28}" filter="url(#wood)"/><line x1="374.5" y1="14" x2="374.5" y2="${BOT()}" stroke="url(#gBrass)" stroke-width="1"/><line x1="429.5" y1="14" x2="429.5" y2="${BOT()}" stroke="url(#gBrass)" stroke-width="1"/>`;
     for (const y of [H*.22, H*.78]) h += `<rect x="395" y="${y-16}" width="14" height="32" rx="3" fill="url(#gBrass)"/><circle cx="402" cy="${y-9}" r="2" fill="#5c4317"/><circle cx="402" cy="${y+9}" r="2" fill="#5c4317"/>`;
     if (TRAY) h += `<rect x="800" y="14" width="54" height="${H-28}" rx="5" fill="url(#gWell)" stroke="url(#gBrass)" stroke-width="1" stroke-opacity=".6"/><line x1="800" y1="${MID()}" x2="854" y2="${MID()}" stroke="url(#gBrass)" stroke-width="1" stroke-opacity=".6"/>`;
@@ -663,7 +665,7 @@ if (typeof document !== "undefined") (() => {
 
     const nm = names();
     $("nameTop").textContent = nm[1]; $("nameBot").textContent = nm[0];
-    $("infoTop").innerHTML = `${pipCount(1)} to go<span class="offc"> · ${s.off[1]} off</span>`; $("infoBot").innerHTML = `${pipCount(0)} to go<span class="offc"> · ${s.off[0]} off</span>`;
+    $("infoTop").innerHTML = `${pipCount(1)} left<span class="offc"> · ${s.off[1]} off</span>`; $("infoBot").innerHTML = `${pipCount(0)} left<span class="offc"> · ${s.off[0]} off</span>`;
     document.body.classList.toggle("notray", !TRAY);
     const live = G.phase!=="open" && G.phase!=="over";
     $("stripTop").classList.toggle("on", live && G.turn===1); $("stripBot").classList.toggle("on", live && G.turn===0);
@@ -672,7 +674,7 @@ if (typeof document !== "undefined") (() => {
     const stEl = $("status"), showFact = false; $("facts").hidden = G.facts === false;
     stEl.classList.toggle("fact", !!showFact);
     if (showFact){ stEl.innerHTML = `<div><b>Did you know · ${fact[0]}</b><span></span></div>`; stEl.querySelector("span").textContent = fact[1]; }
-    else stEl.textContent = G.msg + (G.crawford && G.useCube && live ? " No doubling this game." : "");
+    else stEl.textContent = coachLine(moves) || G.msg + (G.crawford && G.useCube && live ? " No doubling this game." : "");
     const main = $("mainBtn"), undo = $("undoBtn"), hint = $("hintBtn"), dbl = $("dblBtn");
     undo.textContent = "Undo"; undo.disabled = !(human && G.hist.length);
     hint.disabled = !(human && moves.length);
@@ -711,6 +713,19 @@ if (typeof document !== "undefined") (() => {
     youBackgammon: ["won with a backgammon. Somebody check on the computer", "won with a backgammon. Goddess to punk in one game"],
     aiWin: ["says it won. Wrong. Ladaku doesn't lose; that was a warm-up", "won on paper. Ladaku doesn't lose, so we're calling it a rehearsal", "won. It got lucky and we both know it", "won this one. Enjoy it, computer. It won't last", "won. The dice were clearly bribed", "won. Aati kya rematch?"]
   };
+  // First-visit guide: plain prompts for her first two turns, then never again.
+  let coach = 2; try{ if (localStorage.getItem("ladaku-coached")) coach = 0; }catch(e){}
+  function coachLine(moves){
+    if (!coach || G.mode !== "ai" || isAI(G.turn) || busy) return null;
+    if (G.phase === "open") return "Welcome. Tap the gold button to roll and see who starts.";
+    if (G.phase === "roll") return "Your turn. Tap Roll to throw the dice.";
+    if (G.phase === "move"){
+      if (sel !== null) return "Now tap a glowing spot to move it there.";
+      if (moves.length) return "Tap one of your lotus checkers with a dotted ring.";
+      return G.hist.length ? "That's your move. Tap Done to finish, or Undo to change it." : null;
+    }
+    return null;
+  }
   const rollText = () => G.dice[0]===G.dice[1] ? `double ${G.dice[0]}s` : `${G.dice[0]} and ${G.dice[1]}`;
   function describe(){
     const nm = names()[G.turn], you = G.mode==="ai";
@@ -778,6 +793,7 @@ if (typeof document !== "undefined") (() => {
   }
   function endTurn(){
     const pl = G.turn;
+    if (coach && !isAI(pl) && G.mode === "ai"){ coach--; if (!coach) try{ localStorage.setItem("ladaku-coached", "1"); }catch(e){} }
     sel = null; dests = null; G.hist = [];
     if (G.s.off[pl] === 15){
       const r = E.result(G.s, pl);

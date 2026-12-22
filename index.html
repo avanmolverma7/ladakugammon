@@ -76,37 +76,11 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 .more{display:flex;flex-direction:column;gap:18px;padding-top:12px}
 .lbl{font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass);margin-bottom:8px}
 .hit{cursor:pointer}
-#fact{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top, 0px));transform:translate(-50%,-140%);width:min(560px, calc(100% - 24px));z-index:4;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border-radius:18px;padding:14px 18px;min-height:0;background:linear-gradient(#f6ead0,#e9d6a6);color:#2a1c05;border:1px solid #8a6a2a;box-shadow:0 18px 40px rgba(0,0,0,.55);font-weight:700;font-size:16px;line-height:1.35;opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.9,.3,1.1), opacity .3s}
-#fact.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
-#fact b{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#8b2748}
-#fact small{font-size:12px;font-weight:600;color:#7a6331}
-.score{font-family:var(--display);font-weight:700;font-size:24px;line-height:1;color:var(--brass-hi);margin-left:10px;font-variant-numeric:tabular-nums}
-#won{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;pointer-events:none;background:radial-gradient(closest-side, rgba(7,11,21,.86), rgba(7,11,21,.55) 70%, transparent)}
-#won.show{display:flex}
-#won i{font-family:var(--display);font-style:normal;font-weight:700;font-size:clamp(34px,9vw,72px);color:var(--brass-hi);line-height:1.05;text-shadow:0 4px 24px rgba(0,0,0,.6)}
-#won span{font-size:15px;letter-spacing:3px;text-transform:uppercase;font-weight:700;color:var(--sky)}
-.petal{position:absolute;top:-6%;width:16px;height:22px;border-radius:80% 0 80% 0;background:linear-gradient(135deg,#f6c9d8,#c2557c);opacity:0;pointer-events:none}
-@media (min-width:900px) and (min-aspect-ratio:5/4){
-  #app{max-width:1700px;display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto 1fr auto auto;grid-template-areas:"board head" "board top" "board status" "board ctrl" "board bot";gap:14px 28px;padding-top:18px;padding-bottom:18px}
-  header{grid-area:head;flex-direction:column;align-items:flex-start}
-  header h1{flex-direction:column;gap:2px}
-  #stripTop{grid-area:top}#stripBot{grid-area:bot}
-  .strip{flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:rgba(16,27,54,.6)}
-  #boardwrap{grid-area:board}
-  #status{grid-area:status;align-self:center;justify-content:flex-start;text-align:left;font-size:30px}
-  #controls{grid-area:ctrl;flex-direction:column}
-  #controls button{max-width:none;flex:none}
-}
-@media (min-width:700px){h1 i{font-size:50px}h1 span{font-size:13px}#status{font-size:27px}}
-@media (prefers-reduced-motion:no-preference){
-  #won.show{animation:rise .7s cubic-bezier(.2,.8,.2,1)}@keyframes rise{from{opacity:0;transform:scale(.92)}}
-  .pulse{animation:pulse 1.5s ease-in-out infinite}@keyframes pulse{50%{opacity:.3}}
-  .fly{animation:fly .5s cubic-bezier(.25,.8,.3,1)}@keyframes fly{0%{transform:translate(var(--dx),var(--dy)) scale(1.14)}78%{transform:translate(0,0) scale(1.07)}100%{transform:none}}
-  .fly,.deal{transform-box:fill-box;transform-origin:center}
-  .deal{animation:deal .55s cubic-bezier(.2,.9,.3,1.15) both;animation-delay:var(--w)}@keyframes deal{from{opacity:0;transform:translateY(-46px) scale(.7)}}
-  .dice{animation:tumble .4s cubic-bezier(.2,.9,.3,1.2);transform-box:fill-box;transform-origin:center}@keyframes tumble{from{transform:rotate(-160deg) scale(.5);opacity:0}}
-  .petal{animation:drift var(--t) ease-in var(--d) 1 both}@keyframes drift{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:.95}100%{opacity:0;transform:translate(var(--sx),110vh) rotate(540deg)}}
-}
+#status.fact{font-family:var(--body);font-size:14.5px;font-weight:600;line-height:1.35;color:var(--mist);cursor:pointer}
+#status.fact b{display:block;font-size:10.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass);margin-bottom:2px}
+#status.fact span{display:block}
+#wonFact{max-width:min(520px,84%);font-size:14.5px;line-height:1.4;font-weight:600;color:var(--ivory);letter-spacing:0;text-transform:none;margin-top:14px}
+#wonFact b{display:block;font-size:10.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass)}
 </style>
 </head>
 <body>
@@ -119,7 +93,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
     </div>
   </header>
   <div class="strip" id="stripTop"><span><i class="dot sun"></i><b id="nameTop"></b><span class="score" id="scoreTop"></span><em>to play</em></span><span id="infoTop"></span></div>
-  <div id="boardwrap"><svg id="board" viewBox="0 0 868 668" role="img" aria-label="Backgammon board"><defs id="defs"></defs><g id="static"></g><g id="dyn"></g><g id="drag" pointer-events="none"></g></svg><div id="won" aria-hidden="true"><i id="wonName"></i><span id="wonSub"></span></div></div>
+  <div id="boardwrap"><svg id="board" viewBox="0 0 868 668" role="img" aria-label="Backgammon board"><defs id="defs"></defs><g id="static"></g><g id="dyn"></g><g id="drag" pointer-events="none"></g></svg><div id="won" aria-hidden="true"><i id="wonName"></i><span id="wonSub"></span><p id="wonFact"></p></div></div>
   <div class="strip" id="stripBot"><span><i class="dot lotus"></i><b id="nameBot"></b><span class="score" id="scoreBot"></span><em>to play</em></span><span id="infoBot"></span></div>
   <div id="status" aria-live="polite"></div>
   <div id="controls">
@@ -129,8 +103,6 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
     <button id="mainBtn" class="primary">Roll</button>
   </div>
 </div>
-
-<button id="fact" type="button" aria-live="polite"><b id="factTag"></b><span id="factText"></span><small>Tap for another</small></button>
 
 <div id="menu" role="dialog" aria-modal="true" aria-label="Menu">
   <div id="sheet">
@@ -489,16 +461,13 @@ if (typeof document !== "undefined") (() => {
       else if (kind === "win"){ [523.25, 659.25, 783.99, 1046.5].forEach((f,i) => tone(t0+i*.16, f, .12, .9)); }
     }catch(e){}
   }
-  // fun facts: a card that slides down from the top, never in the way of a move for long
-  let factTimer = 0, factBag = [];
-  function showFact(lead){
-    if (G && G.facts === false) return;
+  // Fun facts sit in the message line while the computer takes its turn, and on the card after a game.
+  // They never cover the board and never interrupt her own move. Tapping the line shows another.
+  let factBag = [], fact = null, aiTurns = 0;
+  function nextFact(){
     if (!factBag.length){ factBag = FACTS.map((_,i) => i); for (let i=factBag.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [factBag[i],factBag[j]] = [factBag[j],factBag[i]]; } }
-    const [tag, text] = FACTS[factBag.pop()];
-    $("factTag").textContent = (lead ? lead + " · " : "") + tag; $("factText").textContent = text;
-    $("fact").classList.add("show"); clearTimeout(factTimer); factTimer = setTimeout(hideFact, 9000);
+    return FACTS[factBag.pop()];
   }
-  function hideFact(){ $("fact").classList.remove("show"); clearTimeout(factTimer); }
   const piece = (pl,x,y) => `<use href="#ck${pl}" x="${x}" y="${y}"/>`;
   function buildBoard(){
     const petal = "M0,-15 C6.5,-8 6.5,1 0,7 C-6.5,1 -6.5,-8 0,-15Z";
@@ -609,7 +578,10 @@ if (typeof document !== "undefined") (() => {
     $("stripTop").classList.toggle("on", live && G.turn===1); $("stripBot").classList.toggle("on", live && G.turn===0);
     $("tally").textContent = G.match ? `First to ${G.match}` : ""; $("scoreTop").textContent = G.score[1]; $("scoreBot").textContent = G.score[0];
     $("won").classList.toggle("show", G.phase==="over");
-    $("status").textContent = G.msg + (G.crawford && G.useCube && live ? " No doubling this game." : "");
+    const stEl = $("status"), showFact = fact && G.facts !== false && G.phase === "ai" && !rattling;
+    stEl.classList.toggle("fact", !!showFact);
+    if (showFact){ stEl.innerHTML = `<div><b>Did you know · ${fact[0]}</b><span></span></div>`; stEl.querySelector("span").textContent = fact[1]; }
+    else stEl.textContent = G.msg + (G.crawford && G.useCube && live ? " No doubling this game." : "");
     const main = $("mainBtn"), undo = $("undoBtn"), hint = $("hintBtn"), dbl = $("dblBtn");
     undo.textContent = "Undo"; undo.disabled = !(human && G.hist.length);
     hint.disabled = !(human && moves.length);
@@ -661,7 +633,6 @@ if (typeof document !== "undefined") (() => {
     rattling = false; busy = false;
     const a = die(), b = die(); tallyRoll(G.turn, a, b);
     G.dice = [a,b]; G.left = E.diceList(a,b);
-    if (a === b) showFact("Doubles");
     if (isAI(G.turn)) aiPlay(); else beginMove();
   }
   function finishGame(winner, kind, text){
@@ -675,7 +646,7 @@ if (typeof document !== "undefined") (() => {
     G.msg = msg; save(); draw();
     $("wonName").textContent = `${nm[winner]} wins`; $("wonSub").textContent = G.matchOver ? "the match" : kind===3 ? "a backgammon" : kind===2 ? "a gammon" : G.match ? `${pts} point${pts>1?"s":""}` : "this game";
     draw(); if (winner === 0 || G.mode !== "ai"){ petals(); sound("win"); }
-    setTimeout(() => showFact("While you rest"), 2600);
+    const f = G.facts !== false ? nextFact() : null; $("wonFact").innerHTML = f ? `<b>Did you know · ${f[0]}</b><span></span>` : ""; if (f) $("wonFact").querySelector("span").textContent = f[1];
   }
   function petals(){
     const wrap = $("boardwrap");
@@ -721,6 +692,7 @@ if (typeof document !== "undefined") (() => {
   }
   async function aiPlay(){
     busy = true; G.phase = "ai"; G.startS = G.s;
+    fact = (aiTurns++ % 2 === 0) ? nextFact() : null;   // every other turn, so it stays a treat
     const nm = names()[1];
     G.msg = `${nm} rolled ${rollText()}.`; draw(); await wait(900);
     let B = E.view(G.s, 1);
@@ -732,6 +704,7 @@ if (typeof document !== "undefined") (() => {
       fly = [{from, to: place(G.s, 1, m.t)}]; if (m.hit) fly.push({from:spotHit, to:barSpot(0, G.s.bar[0]-1)});
       sound(m.hit ? "hit" : m.t === -1 ? "off" : "move"); draw(); await wait(650);
     }
+    if (fact && G.facts !== false) await wait(1400);
     busy = false; endTurn();
   }
   function pathsFrom(B, left, f){
@@ -792,7 +765,7 @@ if (typeof document !== "undefined") (() => {
   board.addEventListener("pointerup", drop); board.addEventListener("pointercancel", () => { drag = null; $("drag").innerHTML = ""; });
   $("mainBtn").addEventListener("click", () => {
     if (busy) return;
-    if (G.phase==="open"){ hideFact(); openRoll(); }
+    if (G.phase==="open") openRoll();
     else if (G.phase==="over"){ if (G.matchOver){ G = fresh({mode:G.mode, facts:G.facts, shake:G.shake, sound:G.sound, level:G.level, match:G.match, useCube:G.useCube, stats:G.stats}); } else G = fresh(G); save(); draw(); }
     else if (G.phase==="offer") answerDouble(true);
     else if (G.phase==="roll") roll();
@@ -812,7 +785,7 @@ if (typeof document !== "undefined") (() => {
     G.msg = "One good move is marked. Tap the marked spot to play it."; draw();
   });
   $("dblBtn").addEventListener("click", offerDouble);
-  $("fact").addEventListener("click", () => showFact());
+  $("status").addEventListener("click", () => { if ($("status").classList.contains("fact")){ fact = nextFact(); draw(); } });
   const menu = $("menu");
   $("menuBtn").addEventListener("click", () => menu.classList.add("open"));
   $("closeBtn").addEventListener("click", () => menu.classList.remove("open"));
@@ -823,7 +796,7 @@ if (typeof document !== "undefined") (() => {
   pick("modeRow", d => { if (d.mode !== G.mode) restart({mode:d.mode}); });
   pick("levelRow", d => { G.level = +d.level; save(); draw(); });
   pick("matchRow", d => { if (+d.match !== G.match) restart({match:+d.match}); });
-  pick("factRow", d => { G.facts = d.facts==="1"; if (!G.facts) hideFact(); save(); draw(); });
+  pick("factRow", d => { G.facts = d.facts==="1"; save(); draw(); });
   pick("soundRow", d => { G.sound = d.sound==="1"; save(); draw(); if (G.sound) sound("move"); });
   // Shake to roll: optional, phones only. iPhones ask permission once, so it is never switched on without her choosing it.
   let lastShake = 0, shakeOn = false;
@@ -855,7 +828,6 @@ if (typeof document !== "undefined") (() => {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); draw(); });
     if (G.shake){ if (typeof DeviceMotionEvent !== "undefined" && !DeviceMotionEvent.requestPermission){ shakeOn = true; addEventListener("devicemotion", onMotion); } else G.shake = false; }
     draw();
-    if (G.phase==="open") setTimeout(() => showFact("Did you know"), 1800);
     if (G.phase==="roll") startTurn();
   }
   // offline play and Add to Home Screen, only on the real website

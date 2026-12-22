@@ -60,7 +60,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 .dot.sun{background:radial-gradient(circle at 35% 30%,#ffe9a8,#e2b046 60%,#a8741a);box-shadow:0 0 0 1.5px #7b5510}
 #boardwrap{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;position:relative;overflow:hidden}
 #board{display:block;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 24px 50px rgba(0,0,0,.55), 0 2px 0 rgba(255,255,255,.05) inset}
-#status{min-height:30px;text-align:center;font-family:var(--display);font-weight:500;font-size:24px;line-height:1.15;color:var(--ivory);text-wrap:balance}
+#status{min-height:56px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--display);font-weight:500;font-size:24px;line-height:1.15;color:var(--ivory);text-wrap:balance}
 #controls{display:flex;gap:10px;justify-content:center}
 #controls button{flex:1;max-width:220px;padding-left:8px;padding-right:8px}
 #menu{position:fixed;inset:0;background:rgba(4,7,14,.76);display:none;align-items:flex-end;justify-content:center;padding:16px;z-index:5}
@@ -86,6 +86,17 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 #won i{font-family:var(--display);font-style:normal;font-weight:700;font-size:clamp(34px,9vw,72px);color:var(--brass-hi);line-height:1.05;text-shadow:0 4px 24px rgba(0,0,0,.6)}
 #won span{font-size:15px;letter-spacing:3px;text-transform:uppercase;font-weight:700;color:var(--sky)}
 .petal{position:absolute;top:-6%;width:16px;height:22px;border-radius:80% 0 80% 0;background:linear-gradient(135deg,#f6c9d8,#c2557c);opacity:0;pointer-events:none}
+@media (min-width:900px) and (min-aspect-ratio:5/4){
+  #app{max-width:1700px;display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto 1fr auto auto;grid-template-areas:"board head" "board top" "board status" "board ctrl" "board bot";gap:14px 28px;padding-top:18px;padding-bottom:18px}
+  header{grid-area:head;flex-direction:column;align-items:flex-start}
+  header h1{flex-direction:column;gap:2px}
+  #stripTop{grid-area:top}#stripBot{grid-area:bot}
+  .strip{flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:rgba(16,27,54,.6)}
+  #boardwrap{grid-area:board}
+  #status{grid-area:status;align-self:center;justify-content:flex-start;text-align:left;font-size:30px}
+  #controls{grid-area:ctrl;flex-direction:column}
+  #controls button{max-width:none;flex:none}
+}
 @media (min-width:700px){h1 i{font-size:50px}h1 span{font-size:13px}#status{font-size:27px}}
 @media (prefers-reduced-motion:no-preference){
   #won.show{animation:rise .7s cubic-bezier(.2,.8,.2,1)}@keyframes rise{from{opacity:0;transform:scale(.92)}}
@@ -456,7 +467,7 @@ if (typeof document !== "undefined") (() => {
   function fit(){
     const w = $("boardwrap").clientWidth, h = $("boardwrap").clientHeight;
     if (!w || !h) return;
-    const nh = Math.round(Math.max(668, Math.min(1260, 868*h/w)));
+    const nh = Math.round(Math.max(668, Math.min(1120, 868*h/w)));
     const bw = Math.min(w, h*868/nh);
     const svg = $("board"); svg.style.width = bw+"px"; svg.style.height = (bw*nh/868)+"px";
     if (nh !== H || !$("static").firstChild){ H = nh; svg.setAttribute("viewBox", `0 0 868 ${H}`); buildBoard(); }
@@ -840,6 +851,7 @@ if (typeof document !== "undefined") (() => {
 
   function boot(hot){
     load(hot); $("title").textContent = `${CONFIG.playerName}'s`; fit(); addEventListener("resize", () => { fit(); draw(); });
+    if (window.ResizeObserver) new ResizeObserver(() => { const before = H + "|" + $("board").style.width; fit(); if (before !== H + "|" + $("board").style.width) draw(); }).observe($("boardwrap"));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); draw(); });
     if (G.shake){ if (typeof DeviceMotionEvent !== "undefined" && !DeviceMotionEvent.requestPermission){ shakeOn = true; addEventListener("devicemotion", onMotion); } else G.shake = false; }
     draw();

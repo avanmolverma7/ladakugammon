@@ -78,11 +78,12 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 .hit{cursor:pointer}
 @media (max-width:899px){
   h1 span{display:none}h1 i{font-size:30px}header{gap:8px}header button.quiet{padding:6px 12px;min-height:34px}
-  #app{gap:6px;padding-top:calc(8px + env(safe-area-inset-top, 0px))}
+  #app{gap:6px;padding:calc(8px + env(safe-area-inset-top, 0px)) 14px calc(12px + env(safe-area-inset-bottom, 0px))}
   #app #players{flex-direction:row;justify-content:space-between;gap:10px}
   .strip{flex:1;min-width:0;font-size:12px;padding:0;gap:8px;flex-wrap:nowrap;white-space:nowrap;justify-content:flex-start}
   .offc{display:none}
-  .strip b{font-size:20px}.score{font-size:20px;margin-left:6px}.strip em{display:none}
+  #boardwrap{margin:0 -12px}
+  .strip b{font-size:20px}.score{font-size:20px;margin-left:6px}.strip > span:last-child{font-size:11.5px}.strip em{display:none}
   .strip.on b{color:var(--brass-hi);text-decoration:underline;text-underline-offset:4px}
   #stripBot{flex-direction:row-reverse}
   #facts{height:50px;padding:5px 12px;font-size:12px;line-height:1.25}
@@ -489,6 +490,7 @@ if (typeof document !== "undefined") (() => {
   }
 
   /* ----- geometry: 868 wide, H tall (668 on wide screens, taller on phones so the board fills the screen) ----- */
+  let W = 868, TRAY = true;   // on phones the tray column is dropped so the points can be wider
   let H = 668, ROT = false;   // ROT: on tall narrow screens the board is turned on its side so the pieces are bigger
   const up = (x,y) => ROT ? ` transform="rotate(-90 ${x} ${y})"` : "";
   const MID = () => H/2, BOT = () => H-14, LEN = () => (H-28)/2-48;
@@ -510,18 +512,11 @@ if (typeof document !== "undefined") (() => {
   function fit(){
     const w = $("boardwrap").clientWidth, h = $("boardwrap").clientHeight;
     if (!w || !h) return;
-    const rot = w < 700 && h > w * 1.05;
-    const nh = rot ? Math.round(Math.max(600, Math.min(668, 868*w/h))) : Math.round(Math.max(668, Math.min(1120, 868*h/w)));
-    const svg = $("board");
-    let bw, bh;
-    if (rot){ bw = Math.min(w, h*nh/868); bh = bw*868/nh; } else { bw = Math.min(w, h*868/nh); bh = bw*nh/868; }
-    svg.style.width = bw+"px"; svg.style.height = bh+"px";
-    if (nh !== H || rot !== ROT || !$("static").firstChild){
-      H = nh; ROT = rot;
-      svg.setAttribute("viewBox", rot ? `0 0 ${H} 868` : `0 0 868 ${H}`);
-      $("world").setAttribute("transform", rot ? `translate(${H},0) rotate(90)` : "");
-      buildBoard();
-    }
+    const tray = w >= 700, nw = tray ? 868 : 804;
+    const nh = Math.round(Math.max(668, Math.min(1120, nw*h/w)));
+    const bw = Math.min(w, h*nw/nh);
+    const svg = $("board"); svg.style.width = bw+"px"; svg.style.height = (bw*nh/nw)+"px";
+    if (nh !== H || nw !== W || !$("static").firstChild){ H = nh; W = nw; TRAY = tray; svg.setAttribute("viewBox", `0 0 ${W} ${H}`); buildBoard(); }
   }
   /* small synthesised sounds: no files to load */
   let AC = null;
@@ -575,8 +570,8 @@ if (typeof document !== "undefined") (() => {
       <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".09"/></feComponentTransfer></filter>
       <g id="ck0">${disc("gLotus","#5b7fb8")}<g transform="translate(0,-1)">${lot}</g></g>
       <g id="ck1">${disc("gSun","#7b5510")}${sun}<circle r="8.6" fill="url(#gSeed)" stroke="#2c1a05" stroke-width=".8"/>${seeds}</g>`;
-    let h = `<rect width="868" height="${H}" rx="14" fill="url(#gWood)"/><rect width="868" height="${H}" rx="14" filter="url(#wood)"/><rect x="1.5" y="1.5" width="865" height="${H-3}" rx="13" fill="none" stroke="#7a5236" stroke-width="1.5" opacity=".8"/>`;
-    for (const [cx,cy,sx,sy] of [[0,0,1,1],[868,0,-1,1],[0,H,1,-1],[868,H,-1,-1]]) h += `<g transform="translate(${cx},${cy}) scale(${sx},${sy})"><path d="M0,14 Q0,0 14,0 L46,0 L46,6 Q10,6 6,46 L0,46 Z" fill="url(#gBrass)" stroke="#5c4317" stroke-width=".8"/><circle cx="9" cy="9" r="2.2" fill="#5c4317"/></g>`;
+    let h = `<rect width="${W}" height="${H}" rx="14" fill="url(#gWood)"/><rect width="${W}" height="${H}" rx="14" filter="url(#wood)"/><rect x="1.5" y="1.5" width="${W-3}" height="${H-3}" rx="13" fill="none" stroke="#7a5236" stroke-width="1.5" opacity=".8"/>`;
+    for (const [cx,cy,sx,sy] of [[0,0,1,1],[W,0,-1,1],[0,H,1,-1],[W,H,-1,-1]]) h += `<g transform="translate(${cx},${cy}) scale(${sx},${sy})"><path d="M0,14 Q0,0 14,0 L46,0 L46,6 Q10,6 6,46 L0,46 Z" fill="url(#gBrass)" stroke="#5c4317" stroke-width=".8"/><circle cx="9" cy="9" r="2.2" fill="#5c4317"/></g>`;
     h += `<rect x="14" y="14" width="776" height="${H-28}" rx="3" fill="url(#gFelt)"/><rect x="14" y="14" width="776" height="${H-28}" filter="url(#grain)"/>`;
     for (let i=0;i<24;i++){
       const x = colX(i), t = isTop(i), g = (i%2 ? "gWine" : "gSky") + (t ? "T" : "B");
@@ -586,7 +581,7 @@ if (typeof document !== "undefined") (() => {
     }
     h += `<rect x="374" y="14" width="56" height="${H-28}" fill="url(#gWood)"/><rect x="374" y="14" width="56" height="${H-28}" filter="url(#wood)"/><line x1="374.5" y1="14" x2="374.5" y2="${BOT()}" stroke="url(#gBrass)" stroke-width="1"/><line x1="429.5" y1="14" x2="429.5" y2="${BOT()}" stroke="url(#gBrass)" stroke-width="1"/>`;
     for (const y of [H*.22, H*.78]) h += `<rect x="395" y="${y-16}" width="14" height="32" rx="3" fill="url(#gBrass)"/><circle cx="402" cy="${y-9}" r="2" fill="#5c4317"/><circle cx="402" cy="${y+9}" r="2" fill="#5c4317"/>`;
-    h += `<rect x="800" y="14" width="54" height="${H-28}" rx="5" fill="url(#gWell)" stroke="url(#gBrass)" stroke-width="1" stroke-opacity=".6"/><line x1="800" y1="${MID()}" x2="854" y2="${MID()}" stroke="url(#gBrass)" stroke-width="1" stroke-opacity=".6"/>`;
+    if (TRAY) h += `<rect x="800" y="14" width="54" height="${H-28}" rx="5" fill="url(#gWell)" stroke="url(#gBrass)" stroke-width="1" stroke-opacity=".6"/><line x1="800" y1="${MID()}" x2="854" y2="${MID()}" stroke="url(#gBrass)" stroke-width="1" stroke-opacity=".6"/>`;
     h += `<rect x="14" y="14" width="776" height="${H-28}" rx="3" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="4"/><rect x="18" y="18" width="352" height="${H-36}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="6"/><rect x="434" y="18" width="352" height="${H-36}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="6"/><rect x="12.5" y="12.5" width="779" height="${H-25}" rx="4" fill="none" stroke="url(#gBrass)" stroke-width="1"/>`;
     $("static").innerHTML = h;
   }
@@ -629,13 +624,14 @@ if (typeof document !== "undefined") (() => {
       const q = barSpot(pl,k); h += flown(q, piece(pl,q.x,q.y));
       if (human && pl===G.turn && k===s.bar[pl]-1) h += `<circle class="${sel===24?"":"pulse"}" cx="${q.x}" cy="${q.y}" r="30" fill="none" stroke="#ffe9b0" stroke-width="${sel===24?4.5:2.5}" ${sel===24?"":'stroke-dasharray="3 7" stroke-linecap="round"'}/>`;
     }
-    for (let pl=0;pl<2;pl++) for (let k=0;k<s.off[pl];k++){
+    if (TRAY) for (let pl=0;pl<2;pl++) for (let k=0;k<s.off[pl];k++){
       const q = offSpot(pl,k);
       h += flown(q, `<rect x="806" y="${q.y-6}" width="42" height="13" rx="5" fill="url(#gDie${pl})" stroke="${pl===0?"#5b7fb8":"#7b5510"}" stroke-width="1"/>`);
     }
     h += top;
     if (human && dests) for (const [t] of dests){
-      if (t === -1){ h += `<rect class="pulse" x="802" y="${G.turn===1?16:MID()+4}" width="50" height="${MID()-20}" rx="6" fill="#ffe9b0" fill-opacity=".14" stroke="#ffe9b0" stroke-width="3"/>`; }
+      if (t === -1){ h += TRAY ? `<rect class="pulse" x="802" y="${G.turn===1?16:MID()+4}" width="50" height="${MID()-20}" rx="6" fill="#ffe9b0" fill-opacity=".14" stroke="#ffe9b0" stroke-width="3"/>`
+        : `<g class="hit" data-i="off"><rect class="pulse" x="${G.turn===0?70:486}" y="${MID()-25}" width="250" height="50" rx="25" fill="#ffe9b0" stroke="#7a1f3d" stroke-width="2"/><text x="${G.turn===0?195:611}" y="${MID()+8}" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="800" font-size="24" fill="#2a1c05">Bear off here</text></g>`; }
       else { const i = toAbs(t), n = Math.abs(s.p[i]), own = (s.p[i]>0) === (G.turn===0) && n>0; const q = spot(i, own?n:0, own?n+1:1);
         h += `<circle class="pulse" cx="${q.x}" cy="${q.y}" r="27" fill="url(#gGlow)"/><circle cx="${q.x}" cy="${q.y}" r="9" fill="#ffe9b0" stroke="#7a1f3d" stroke-width="1.5"/>`; }
     }
@@ -647,12 +643,14 @@ if (typeof document !== "undefined") (() => {
         const cx = (G.turn===0 ? 610 : 194) + (j-(all.length-1)/2)*54; h += dieSvg(cx,MID(),d,dim,G.turn); });
     }
     for (let i=0;i<24;i++) h += `<rect class="hit" data-i="${i}" x="${colX(i)}" y="${isTop(i)?14:MID()+30}" width="60" height="${MID()-44}" fill="transparent"/>`;
-    h += `<rect class="hit" data-i="bar" x="374" y="14" width="56" height="${H-28}" fill="transparent"/><rect class="hit" data-i="off" x="796" y="14" width="62" height="${H-28}" fill="transparent"/>`;
+    h += `<rect class="hit" data-i="bar" x="374" y="14" width="56" height="${H-28}" fill="transparent"/>` + (TRAY ? `<rect class="hit" data-i="off" x="796" y="14" width="62" height="${H-28}" fill="transparent"/>` : "");
+    if (!TRAY){ const k = h.indexOf('<g class="hit" data-i="off">'); if (k >= 0){ const e = h.indexOf("</g>", k) + 4; h = h.slice(0,k) + h.slice(e) + h.slice(k,e); } }
     $("dyn").innerHTML = h; fly = null;
 
     const nm = names();
     $("nameTop").textContent = nm[1]; $("nameBot").textContent = nm[0];
     $("infoTop").innerHTML = `${pipCount(1)} to go<span class="offc"> · ${s.off[1]} off</span>`; $("infoBot").innerHTML = `${pipCount(0)} to go<span class="offc"> · ${s.off[0]} off</span>`;
+    document.body.classList.toggle("notray", !TRAY);
     const live = G.phase!=="open" && G.phase!=="over";
     $("stripTop").classList.toggle("on", live && G.turn===1); $("stripBot").classList.toggle("on", live && G.turn===0);
     $("tally").textContent = G.match ? `First to ${G.match}` : ""; $("scoreTop").textContent = G.score[1]; $("scoreBot").textContent = G.score[0];

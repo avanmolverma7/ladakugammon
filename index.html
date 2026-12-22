@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1226">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ladaku's">
+<meta name="description" content="A backgammon set with lotus and sunflower checkers.">
+<meta property="og:title" content="Ladaku's Backgammon">
+<meta property="og:description" content="A backgammon set with lotus and sunflower checkers.">
+<meta property="og:image" content="og.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Ladaku's backgammon</title>
+<meta name="claude:search" content="A backgammon board game to play in the browser on a phone or tablet. Roll the dice, tap a checker, then tap where it should go, against the computer or with two players on one device. A navy board with burgundy and blue points, light-blue lotus checkers and golden sunflower checkers. Also known as tavla or a backgammon set.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23bfd7f2' stroke='%235b7fb8' stroke-width='3'/%3E%3Cpath d='M32 14c9 10 9 22 0 30c-9-8-9-20 0-30zM12 28c12 0 19 7 20 18c-12 0-19-7-20-18zM52 28c-12 0-19 7-20 18c12 0 19-7 20-18z' fill='%238b2748'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one screen holding a hand-made travel set: black lacquer frame, brass inlay, indigo felt, enamel checkers.
+   The board is the one loud thing; everything around it stays quiet. */
+:root{
+  color-scheme: dark;
+  --night:#070b15;      /* page: a dim table the set rests on */
+  --ink:#101b36;        /* panels */
+  --brass:#c9a45c;      /* inlay, primary action */
+  --brass-hi:#ecd296;
+  --wine:#8b2748;       /* burgundy points, pressed state */
+  --sky:#bfd7f2;        /* her light blue */
+  --ivory:#f3ecdf;      /* text */
+  --mist:#93a8cc;       /* secondary text */
+  --line:#263761;
+  --display:"Caveat", "Bradley Hand", "Segoe Print", cursive;
+  --body:"Nunito", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 80% at 50% 0%, #17274d 0%, #0b1226 45%, var(--night) 100%) fixed var(--night);color:var(--ivory);font-family:var(--body);font-size:16px;line-height:1.4;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#app{height:100%;min-height:520px;max-width:1000px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));display:flex;flex-direction:column;gap:10px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-family:var(--display);font-weight:400;margin:0;display:flex;align-items:baseline;gap:10px;line-height:1}
+h1 i{font-style:normal;font-weight:700;font-size:38px;color:var(--brass-hi)}
+h1 span{font-family:var(--body);font-size:11px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--mist)}
+#tally{color:var(--mist);font-size:13px;font-variant-numeric:tabular-nums}
+button{font-family:var(--body);font-size:16px;font-weight:700;border-radius:999px;border:1px solid var(--line);background:linear-gradient(#1a2a52,#131f40);color:var(--ivory);padding:12px 18px;min-height:50px;cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.06) inset, 0 6px 14px rgba(0,0,0,.35);transition:transform .08s ease, opacity .2s}
+button:active:not(:disabled){transform:translateY(1px) scale(.985)}
+button:focus-visible{outline:3px solid var(--brass-hi);outline-offset:2px}
+button:disabled{opacity:.32;cursor:default;box-shadow:none}
+button.primary{background:linear-gradient(#efd699,#c9a45c 55%,#a98238);color:#1d1404;border-color:#8a6a2a;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
+.strip{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mist);font-variant-numeric:tabular-nums;padding:0 4px}
+.strip b{color:var(--ivory);font-weight:700;font-family:var(--display);font-size:24px;line-height:1}
+.strip em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#1d1404;background:var(--brass);border-radius:999px;padding:3px 9px;margin-left:10px;visibility:hidden}
+.strip.on em{visibility:visible}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:9px;vertical-align:-1px}
+.dot.lotus{background:radial-gradient(circle at 35% 30%,#fff,#bfd7f2 60%,#7fa3d6);box-shadow:0 0 0 1.5px #5b7fb8}
+.dot.sun{background:radial-gradient(circle at 35% 30%,#ffe9a8,#e2b046 60%,#a8741a);box-shadow:0 0 0 1.5px #7b5510}
+#boardwrap{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;position:relative;overflow:hidden}
+#board{display:block;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 24px 50px rgba(0,0,0,.55), 0 2px 0 rgba(255,255,255,.05) inset}
+#status{min-height:30px;text-align:center;font-family:var(--display);font-weight:500;font-size:24px;line-height:1.15;color:var(--ivory);text-wrap:balance}
+#controls{display:flex;gap:10px;justify-content:center}
+#controls button{flex:1;max-width:220px;padding-left:8px;padding-right:8px}
+#menu{position:fixed;inset:0;background:rgba(4,7,14,.76);display:none;align-items:flex-end;justify-content:center;padding:16px;z-index:5}
+#menu.open{display:flex}
+#sheet{background:linear-gradient(#14224a,#0e1832);border:1px solid var(--line);border-radius:22px;padding:22px;width:100%;max-width:520px;max-height:92%;overflow:auto;display:flex;flex-direction:column;gap:18px;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+#sheet h2{font-family:var(--display);font-style:normal;font-weight:700;font-size:34px;margin:0;color:var(--brass-hi)}
+#sheet p,#sheet li{color:var(--mist);font-size:15px;margin:0}
+#sheet ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1;min-width:96px;min-height:46px;font-size:15px;font-weight:600}
+.row button[aria-pressed="true"]{background:linear-gradient(#a03058,#74203c);border-color:#b8496f}
+#more summary{cursor:pointer;color:var(--mist);font-weight:700;font-size:15px;padding:6px 0}
+.more{display:flex;flex-direction:column;gap:18px;padding-top:12px}
+.lbl{font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass);margin-bottom:8px}
+.hit{cursor:pointer}
+.score{font-family:var(--display);font-weight:700;font-size:24px;line-height:1;color:var(--brass-hi);margin-left:10px;font-variant-numeric:tabular-nums}
+#won{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;pointer-events:none;background:radial-gradient(closest-side, rgba(7,11,21,.86), rgba(7,11,21,.55) 70%, transparent)}
+#won.show{display:flex}
+#won i{font-family:var(--display);font-style:normal;font-weight:700;font-size:clamp(34px,9vw,72px);color:var(--brass-hi);line-height:1.05;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+#won span{font-size:15px;letter-spacing:3px;text-transform:uppercase;font-weight:700;color:var(--sky)}
+.petal{position:absolute;top:-6%;width:16px;height:22px;border-radius:80% 0 80% 0;background:linear-gradient(135deg,#f6c9d8,#c2557c);opacity:0;pointer-events:none}
+@media (min-width:700px){h1 i{font-size:50px}h1 span{font-size:13px}#status{font-size:27px}}
+@media (prefers-reduced-motion:no-preference){
+  #won.show{animation:rise .7s cubic-bezier(.2,.8,.2,1)}@keyframes rise{from{opacity:0;transform:scale(.92)}}
+  .pulse{animation:pulse 1.5s ease-in-out infinite}@keyframes pulse{50%{opacity:.3}}
+  .fly{animation:fly .5s cubic-bezier(.25,.8,.3,1)}@keyframes fly{0%{transform:translate(var(--dx),var(--dy)) scale(1.14)}78%{transform:translate(0,0) scale(1.07)}100%{transform:none}}
+  .fly,.deal{transform-box:fill-box;transform-origin:center}
+  .deal{animation:deal .55s cubic-bezier(.2,.9,.3,1.15) both;animation-delay:var(--w)}@keyframes deal{from{opacity:0;transform:translateY(-46px) scale(.7)}}
+  .dice{animation:tumble .4s cubic-bezier(.2,.9,.3,1.2);transform-box:fill-box;transform-origin:center}@keyframes tumble{from{transform:rotate(-160deg) scale(.5);opacity:0}}
+  .petal{animation:drift var(--t) ease-in var(--d) 1 both}@keyframes drift{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:.95}100%{opacity:0;transform:translate(var(--sx),110vh) rotate(540deg)}}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1><i id="title">Ladaku's</i><span>Backgammon</span></h1>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span id="tally"></span>
+      <button class="quiet" id="menuBtn" aria-haspopup="dialog">Menu</button>
+    </div>
+  </header>
+  <div class="strip" id="stripTop"><span><i class="dot sun"></i><b id="nameTop"></b><span class="score" id="scoreTop"></span><em>to play</em></span><span id="infoTop"></span></div>
+  <div id="boardwrap"><svg id="board" viewBox="0 0 868 668" role="img" aria-label="Backgammon board"><defs id="defs"></defs><g id="static"></g><g id="dyn"></g><g id="drag" pointer-events="none"></g></svg><div id="won" aria-hidden="true"><i id="wonName"></i><span id="wonSub"></span></div></div>
+  <div class="strip" id="stripBot"><span><i class="dot lotus"></i><b id="nameBot"></b><span class="score" id="scoreBot"></span><em>to play</em></span><span id="infoBot"></span></div>
+  <div id="status" aria-live="polite"></div>
+  <div id="controls">
+    <button id="undoBtn">Undo</button>
+    <button id="hintBtn">Hint</button>
+    <button id="dblBtn">Double</button>
+    <button id="mainBtn" class="primary">Roll</button>
+  </div>
+</div>
+
+<div id="menu" role="dialog" aria-modal="true" aria-label="Menu">
+  <div id="sheet">
+    <h2>Menu</h2>
+    <div><div class="lbl">Play against</div>
+      <div class="row" id="modeRow"><button data-mode="ai">The computer</button><button data-mode="two">A friend, same device</button></div></div>
+    <div id="levelBox"><div class="lbl">Computer plays</div>
+      <div class="row" id="levelRow"><button data-level="0">Gentle</button><button data-level="1">Steady</button></div></div>
+    <div><div class="lbl">Sound</div>
+      <div class="row" id="soundRow"><button data-sound="1">On</button><button data-sound="0">Off</button></div></div>
+    <div><div class="lbl">How to play</div>
+      <ol>
+        <li>Your lotus checkers travel from the top right, around the board, to your home at the bottom right.</li>
+        <li>Tap Roll. Tap one of your checkers, then tap a marked spot, or drag the checker there. Doubles give four moves.</li>
+        <li>You can land on an empty point, your own checkers, or a single sunflower checker, which goes to the bar.</li>
+        <li>A checker on the bar has to come back in before anything else moves.</li>
+        <li>Once all fifteen are home, tap a checker and then the tray on the right to bear it off. First to bear off all fifteen wins.</li>
+        <li>A win counts 1 point, a gammon 2 (the other side bore off nothing), a backgammon 3 (and still has a checker on the bar or in your home).</li>
+        <li>With the cube on, tap Double before you roll to double the stakes. The other side takes, or drops and loses the game. In a match, the game after someone gets within one point is played without doubling.</li>
+      </ol></div>
+    <details id="more"><summary>More options</summary><div class="more">
+    <div id="shakeBox"><div class="lbl">Shake the phone to roll</div>
+      <div class="row" id="shakeRow"><button data-shake="0">Off</button><button data-shake="1">On</button></div><p id="shakeNote"></p></div>
+    <div><div class="lbl">Play to</div>
+      <div class="row" id="matchRow"><button data-match="0">Single games</button><button data-match="3">3 points</button><button data-match="5">5 points</button><button data-match="7">7 points</button></div></div>
+    <div><div class="lbl">Doubling cube</div>
+      <div class="row" id="cubeRow"><button data-cube="0">Off</button><button data-cube="1">On</button></div></div>
+    <div><div class="lbl">The dice so far</div><p id="diceStats"></p><p>Every roll comes from your device's secure random generator, the same for both sides.</p></div>
+    </div></details>
+    <div class="row"><button id="newBtn">New game</button><button id="closeBtn" class="primary">Back to the board</button></div>
+  </div>
+</div>
+
+<script>
+/* ---------- Personal details: change these freely ---------- */
+const CONFIG = {
+  playerName: "Ladaku",          // lotus checkers, bottom of the board
+  computerName: "Computer",
+  friendName: "Guest",
+  engraving: "LADAKU VIMAAN"            // shown on the bar of the board
+};
+
+/* ===== ENGINE START (pure rules, no page access) ===== */
+const E = (() => {
+  function start(){
+    const p = new Array(24).fill(0);
+    p[23]=2; p[12]=5; p[7]=3; p[5]=5;        // player 0 (positive) moves 23 -> 0
+    p[0]=-2; p[11]=-5; p[16]=-3; p[18]=-5;   // player 1 (negative) moves 0 -> 23
+    return {p, bar:[0,0], off:[0,0]};
+  }
+  // Mover's view: own checkers positive, moving from index 23 down to 0, bearing off below 0.
+  function view(s, pl){
+    const v = new Array(24);
+    for (let i=0;i<24;i++) v[i] = pl===0 ? s.p[i] : -s.p[23-i];
+    return {v, bar:s.bar[pl], obar:s.bar[1-pl], off:s.off[pl], ooff:s.off[1-pl]};
+  }
+  function unview(B, pl){
+    const p = new Array(24), bar=[0,0], off=[0,0];
+    for (let i=0;i<24;i++) p[i] = pl===0 ? B.v[i] : -B.v[23-i];
+    bar[pl]=B.bar; bar[1-pl]=B.obar; off[pl]=B.off; off[1-pl]=B.ooff;
+    return {p, bar, off};
+  }
+  function flip(B){
+    const v = new Array(24);
+    for (let i=0;i<24;i++) v[i] = -B.v[23-i];
+    return {v, bar:B.obar, obar:B.bar, off:B.ooff, ooff:B.off};
+  }
+  const key = B => B.v.join(",")+"|"+B.bar+"|"+B.obar+"|"+B.off;
+  // from: 24 = bar. to: -1 = borne off.
+  function singles(B, d){
+    const out = [], v = B.v;
+    if (B.bar > 0){
+      const t = 24-d;
+      if (v[t] >= -1) out.push({f:24, t, d, hit:v[t]===-1});
+      return out;
+    }
+    let highest = -1;
+    for (let i=23;i>=0;i--) if (v[i]>0){ highest=i; break; }
+    const allHome = highest <= 5;
+    for (let f=23; f>=0; f--){
+      if (v[f] <= 0) continue;
+      const t = f-d;
+      if (t >= 0){ if (v[t] >= -1) out.push({f, t, d, hit:v[t]===-1}); }
+      else if (allHome && (t === -1 || f === highest)) out.push({f, t:-1, d, hit:false});
+    }
+    return out;
+  }
+  function apply(B, m){
+    const v = B.v.slice(); let bar=B.bar, obar=B.obar, off=B.off;
+    if (m.f === 24) bar--; else v[m.f]--;
+    if (m.t === -1) off++;
+    else { if (v[m.t] === -1){ v[m.t]=0; obar++; } v[m.t]++; }
+    return {v, bar, obar, off, ooff:B.ooff};
+  }
+  function without(arr, d){ const a=arr.slice(); a.splice(a.indexOf(d),1); return a; }
+  let memo = new Map();
+  function maxPlay(B, dice){
+    if (!dice.length) return 0;
+    const k = key(B)+"#"+dice.join("");
+    if (memo.has(k)) return memo.get(k);
+    let best = 0;
+    const seen = new Set();
+    for (const d of dice){
+      if (seen.has(d)) continue; seen.add(d);
+      for (const m of singles(B, d)){
+        const n = 1 + maxPlay(apply(B, m), without(dice, d));
+        if (n > best) best = n;
+        if (best === dice.length) break;
+      }
+      if (best === dice.length) break;
+    }
+    if (memo.size > 200000) memo = new Map();
+    memo.set(k, best);
+    return best;
+  }
+  // Legal next single moves, honouring "play as many dice as you can" and "play the higher die if only one fits".
+  function legal(B, left){
+    const total = maxPlay(B, left);
+    if (!total) return [];
+    let moves = [];
+    const seen = new Set();
+    for (const d of left){
+      if (seen.has(d)) continue; seen.add(d);
+      for (const m of singles(B, d))
+        if (1 + maxPlay(apply(B, m), without(left, d)) === total) moves.push(m);
+    }
+    if (left.length === 2 && left[0] !== left[1] && total === 1){
+      const big = Math.max(left[0], left[1]);
+      if (moves.some(m => m.d === big)) moves = moves.filter(m => m.d === big);
+    }
+    return moves;
+  }
+  // Every distinct position reachable with a full legal turn, with one move list for each.
+  function allTurns(B, dice){
+    const done = new Map(), seen = new Set();
+    (function walk(b, left, path){
+      const k = key(b)+"#"+left.length;
+      if (seen.has(k)) return; seen.add(k);
+      const ms = legal(b, left);
+      if (!ms.length){ const kk = key(b); if (!done.has(kk)) done.set(kk, {B:b, moves:path}); return; }
+      for (const m of ms) walk(apply(b, m), without(left, m.d), path.concat([m]));
+    })(B, dice, []);
+    return [...done.values()];
+  }
+  const SHOT = [0,11,12,14,15,15,17,6,6,5,3,2,3];
+  const PW = [.25,.35,.6,.85,1.1,1,.9,.5,.3,.3,.3,.3,.1,.1,.1,.1,.1,.5,.5,.9,.8,.5,.35,.25];
+  const PRIME = [0,0,.3,.9,1.8,3,4.5];
+  // Score a position for the player who has just moved (mover's view). Higher is better.
+  function evaluate(B){
+    const v = B.v;
+    let own = B.bar*25, opp = B.obar*25, maxOwn = B.bar ? 24 : -1, minOpp = B.obar ? -1 : 24;
+    for (let i=0;i<24;i++){
+      if (v[i]>0){ own += v[i]*(i+1); if (i>maxOwn) maxOwn=i; }
+      else if (v[i]<0){ opp += -v[i]*(24-i); if (i<minOpp) minOpp=i; }
+    }
+    if (maxOwn < minOpp){            // pure race
+      let home = 0; for (let i=0;i<6;i++) if (v[i]>0) home += v[i];
+      return (opp-own) + 8*B.off + .5*home + 40;
+    }
+    let s = .08*(opp-own) + .5*B.off;
+    let ownHome=0, oppHome=0;
+    for (let i=0;i<6;i++) if (v[i]>=2) ownHome++;
+    for (let i=18;i<24;i++) if (v[i]<=-2) oppHome++;
+    let run=0;
+    for (let i=0;i<24;i++){
+      const c = v[i];
+      if (c >= 2){ s += PW[i]; if (c > 5) s -= .2*(c-5)*(c-5); }
+      if (c === 1){
+        let safe = 1;
+        if (B.obar && i+1 <= 12) safe *= 1 - SHOT[i+1]/36;
+        for (let j=0;j<i;j++) if (v[j]<0 && i-j<=12) safe *= 1 - SHOT[i-j]/36;
+        s -= (1-safe) * (1 + (24-i)*.06 + .25*oppHome);
+      }
+      if (i < 12){
+        if (c >= 2) run++;
+        if (c < 2 || i === 11){
+          if (run >= 2 && (B.obar || minOpp < i)) s += PRIME[Math.min(run,6)];
+          run = 0;
+        }
+      }
+    }
+    s += B.obar*(.7 + .35*ownHome) + (ownHome===6 && B.obar ? 3 : 0);
+    s -= B.bar*(.8 + .4*oppHome);
+    return s;
+  }
+  const ROLLS = []; for (let a=1;a<=6;a++) for (let b=a;b<=6;b++) ROLLS.push([a,b]);
+  const diceList = (a,b) => a===b ? [a,a,a,a] : [a,b];
+  // level 0 gentle (noisy), 1 steady (one look ahead), 2 sharp (also weighs the reply)
+  function choose(B, dice, level, rnd){
+    const opts = allTurns(B, dice);
+    if (!opts.length) return {B, moves:[]};
+    for (const o of opts) o.score = evaluate(o.B) + (level===0 ? (rnd()-.5)*5 : 0);
+    opts.sort((x,y) => y.score-x.score);
+    if (level < 2 || opts.length === 1) return opts[0];
+    let best = null;
+    for (const o of opts.slice(0,6)){
+      const ob = flip(o.B); let sum = 0;
+      if (o.B.off === 15) { o.deep = 1e6; }
+      else {
+        for (const [a,b] of ROLLS){
+          let top = -Infinity;
+          for (const r of allTurns(ob, diceList(a,b))){ const e = evaluate(r.B); if (e > top) top = e; }
+          sum += (a===b ? 1 : 2) * top;
+        }
+        o.deep = -sum/36 + .15*o.score;
+      }
+      if (!best || o.deep > best.deep) best = o;
+    }
+    return best;
+  }
+  function result(s, winner){
+    const l = 1-winner;
+    if (s.off[l] > 0) return 1;
+    let deep = s.bar[l] > 0;
+    for (let i=0;i<6;i++){ const idx = winner===0 ? i : 23-i; if ((l===0 ? s.p[idx] : -s.p[idx]) > 0) deep = true; }
+    return deep ? 3 : 2;
+  }
+  return {start, view, unview, flip, key, singles, apply, without, maxPlay, legal, allTurns, evaluate, choose, result, diceList};
+})();
+/* ===== ENGINE END ===== */
+
+if (typeof document !== "undefined") (() => {
+  const $ = id => document.getElementById(id);
+  const SAVE = "ladaku-backgammon-v1";
+  const die = () => { const a = new Uint8Array(1); do crypto.getRandomValues(a); while (a[0] >= 252); return a[0]%6+1; };
+  let rattling = false, G, sel = null, dests = null, busy = false, fly = null, deal = true;
+
+  function fresh(keep){
+    deal = true;
+    const k = keep || {};
+    return {s:E.start(), turn:0, dice:null, left:[], phase:"open", hist:[], startS:null,
+            mode:k.mode||"ai", shake:!!k.shake, sound:k.sound!==false, level:k.level===0?0:1, score:k.score||[0,0], match:k.match||0, useCube:!!k.useCube,
+            cube:1, cubeOwner:-1, crawford:!!k.crawfordNext, crawfordDone:!!k.crawfordDone||!!k.crawfordNext, crawfordNext:false,
+            matchOver:false, offerBy:-1, stats:k.stats||[[0,0,0],[0,0,0]], msg:"Roll to see who starts."};
+  }
+  const names = () => [CONFIG.playerName, G.mode==="ai" ? CONFIG.computerName : CONFIG.friendName];
+  const isAI = pl => G.mode==="ai" && pl===1;
+  function snapshot(){
+    const g = {...G, hist:[]};
+    if (G.phase==="move" && G.startS){ g.s = G.startS; g.left = E.diceList(G.dice[0], G.dice[1]); }
+    if (G.phase==="ai"){ g.phase = "roll"; g.dice = null; g.left = []; if (G.startS) g.s = G.startS; }
+    return g;
+  }
+  function save(){ try{ localStorage.setItem(SAVE, JSON.stringify(snapshot())); }catch(e){} }
+  function load(hot){
+    let d = hot && hot.s ? hot : null;
+    if (!d) try{ d = JSON.parse(localStorage.getItem(SAVE)); }catch(e){}
+    if (d && d.s && d.s.p && d.s.p.length===24){ G = Object.assign(fresh(), d); G.hist=[]; if (G.level>1) G.level=1; if (G.phase==="move") G.startS = G.s; }
+    else G = fresh();
+  }
+
+  /* ----- geometry: 868 wide, H tall (668 on wide screens, taller on phones so the board fills the screen) ----- */
+  let H = 668;
+  const MID = () => H/2, BOT = () => H-14, LEN = () => (H-28)/2-48;
+  const colX = i => i<6 ? 430+(5-i)*60 : i<12 ? 14+(11-i)*60 : i<18 ? 14+(i-12)*60 : 430+(i-18)*60;
+  const isTop = i => i>=12;
+  function spot(i, k, n){
+    const sp = n>5 ? Math.min(54, (LEN()-36)/(n-1)) : 54;
+    return {x:colX(i)+30, y:isTop(i) ? 14+27+k*sp : BOT()-27-k*sp};
+  }
+  const barSpot = (pl,k) => ({x:402, y: pl===0 ? MID()-74-k*44 : MID()+74+k*44});
+  const offSpot = (pl,k) => ({x:827, y: pl===0 ? BOT()-12-k*17 : 26+k*17});
+  // where the mover's checker sits for a mover's-view location c (24 = bar, -1 = tray), before or after a move
+  function place(s, pl, c, after){
+    if (c === 24) return barSpot(pl, Math.max(0, s.bar[pl]-1));
+    if (c === -1) return offSpot(pl, Math.max(0, s.off[pl]-1));
+    const i = pl===0 ? c : 23-c, n = Math.abs(s.p[i]);
+    return spot(i, Math.max(0,n-1), Math.max(1,n));
+  }
+  function fit(){
+    const w = $("boardwrap").clientWidth, h = $("boardwrap").clientHeight;
+    if (!w || !h) return;
+    const nh = Math.round(Math.max(668, Math.min(1260, 868*h/w)));
+    const bw = Math.min(w, h*868/nh);
+    const svg = $("board"); svg.style.width = bw+"px"; svg.style.height = (bw*nh/868)+"px";
+    if (nh !== H || !$("static").firstChild){ H = nh; svg.setAttribute("viewBox", `0 0 868 ${H}`); buildBoard(); }
+  }
+  /* small synthesised sounds: no files to load */
+  let AC = null;
+  function sound(kind){
+    if (!G || G.sound === false) return;
+    try{
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume();
+      const t0 = AC.currentTime;
+      const knock = (t, f, vol, len) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f*.45, t+len);
+        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t+len); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+len+.02); };
+      const tone = (t, f, vol, len) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+.02); g.gain.exponentialRampToValueAtTime(.0001, t+len); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+len+.02); };
+      if (kind === "move"){ knock(t0, 520, .22, .07); knock(t0+.012, 180, .25, .09); }
+      else if (kind === "hit"){ knock(t0, 700, .25, .06); knock(t0+.05, 140, .32, .16); }
+      else if (kind === "dice"){ for (let i=0;i<6;i++) knock(t0+i*.045+Math.random()*.02, 900+Math.random()*700, .1, .035); }
+      else if (kind === "off"){ knock(t0, 420, .2, .08); tone(t0+.03, 880, .06, .25); }
+      else if (kind === "win"){ [523.25, 659.25, 783.99, 1046.5].forEach((f,i) => tone(t0+i*.16, f, .12, .9)); }
+    }catch(e){}
+  }
+  const piece = (pl,x,y) => `<use href="#ck${pl}" x="${x}" y="${y}"/>`;
+  function buildBoard(){
+    const petal = "M0,-15 C6.5,-8 6.5,1 0,7 C-6.5,1 -6.5,-8 0,-15Z";
+    const lot = [[-66,.72],[66,.72],[-36,.88],[36,.88],[0,1]].map(([a,k]) => `<path d="${petal}" transform="translate(0,7) rotate(${a}) scale(${k}) translate(0,-7)" fill="url(#gWine)" stroke="#f3c6d6" stroke-width=".7"/>`).join("") + `<path d="M-13,9 Q0,15 13,9" fill="none" stroke="#7a1f3d" stroke-width="1.6" stroke-linecap="round"/>`;
+    let sun = ""; for (let r=0;r<2;r++) for (let a=0;a<14;a++) sun += `<ellipse cx="0" cy="${r?-13.5:-12}" rx="${r?3:3.4}" ry="${r?6.5:7.5}" transform="rotate(${a*360/14 + (r?12.86:0)})" fill="${r?"#f3c55a":"#ffe08a"}" stroke="#b07a18" stroke-width=".5"/>`;
+    let seeds = ""; for (let a=0;a<10;a++){ const t=a*2.4, d=1.6+a*.62; seeds += `<circle cx="${(Math.cos(t)*d).toFixed(1)}" cy="${(Math.sin(t)*d).toFixed(1)}" r=".9" fill="#8a5a1c"/>`; }
+    const disc = (g, rim) => `<ellipse cx="2" cy="7" rx="27" ry="26" fill="#000" opacity=".42"/><circle cy="3.4" r="26" fill="${rim}"/><circle cy="3.4" r="26" fill="#000" opacity=".28"/><circle r="26" fill="url(#${g})" stroke="${rim}" stroke-width="1.4"/><circle r="21" fill="none" stroke="${rim}" stroke-width="1" opacity=".55"/><path d="M-19,-13 A23,23 0 0 1 13,-19" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".5"/>`;
+    $("defs").innerHTML = `
+      <radialGradient id="gFelt" cx="50%" cy="50%" r="75%"><stop offset="0" stop-color="#1b3567"/><stop offset="1" stop-color="#0c1a3a"/></radialGradient>
+      <linearGradient id="gFrame" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a1d27"/><stop offset=".5" stop-color="#07090f"/><stop offset="1" stop-color="#14161f"/></linearGradient>
+      <linearGradient id="gBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0d89c"/><stop offset=".5" stop-color="#b88f45"/><stop offset="1" stop-color="#e6c983"/></linearGradient>
+      <linearGradient id="gWineT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a53660"/><stop offset="1" stop-color="#5a142e"/></linearGradient>
+      <linearGradient id="gWineB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#a53660"/><stop offset="1" stop-color="#5a142e"/></linearGradient>
+      <linearGradient id="gSkyT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fa6de"/><stop offset="1" stop-color="#2c4a85"/></linearGradient>
+      <linearGradient id="gSkyB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7fa6de"/><stop offset="1" stop-color="#2c4a85"/></linearGradient>
+      <linearGradient id="gWine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c2557c"/><stop offset="1" stop-color="#7a1f3d"/></linearGradient>
+      <linearGradient id="gWell" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#050912"/><stop offset=".25" stop-color="#0c1730"/><stop offset=".75" stop-color="#0c1730"/><stop offset="1" stop-color="#050912"/></linearGradient>
+      <radialGradient id="gLotus" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#cfe2f8"/><stop offset="1" stop-color="#86a9da"/></radialGradient>
+      <radialGradient id="gSun" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#fff0bd"/><stop offset=".5" stop-color="#e7b54a"/><stop offset="1" stop-color="#a9741b"/></radialGradient>
+      <radialGradient id="gSeed" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#6b4313"/><stop offset="1" stop-color="#2c1a05"/></radialGradient>
+      <linearGradient id="gDie0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9dcf4"/></linearGradient>
+      <linearGradient id="gDie1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffeaa8"/><stop offset="1" stop-color="#d49a2c"/></linearGradient>
+      <radialGradient id="gGlow"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".95"/><stop offset=".55" stop-color="#f6c9d8" stop-opacity=".5"/><stop offset="1" stop-color="#f6c9d8" stop-opacity="0"/></radialGradient>
+      <linearGradient id="gWood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a2f1f"/><stop offset=".5" stop-color="#2a1810"/><stop offset="1" stop-color="#3b2418"/></linearGradient>
+      <filter id="wood" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".006 .22" numOctaves="3" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 .08  0 0 0 0 .04  0 0 0 0 .02  0 0 0 -1.6 1.05"/></filter>
+      <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".09"/></feComponentTransfer></filter>
+      <g id="ck0">${disc("gLotus","#5b7fb8")}<g transform="translate(0,-1)">${lot}</g></g>
+      <g id="ck1">${disc("gSun","#7b5510")}${sun}<circle r="8.6" fill="url(#gSeed)" stroke="#2c1a05" stroke-width=".8"/>${seeds}</g>`;
+    let h = `<rect width="868" height="${H}" rx="14" fill="url(#gWood)"/><rect width="868" height="${H}" rx="14" filter="url(#wood)"/><rect x="1.5" y="1.5" width="865" height="${H-3}" rx="13" fill="none" stroke="#7a5236" stroke-width="1.5" opacity=".8"/>`;
+    for (const [cx,cy,sx,sy] of [[0,0,1,1],[868,0,-1,1],[0,H,1,-1],[868,H,-1,-1]]) h += `<g transform="translate(${cx},${cy}) scale(${sx},${sy})"><path d="M0,14 Q0,0 14,0 L46,0 L46,6 Q10,6 6,46 L0,46 Z" fill="url(#gBrass)" stroke="#5c4317" stroke-width=".8"/><circle cx="9" cy="9" r="2.2" fill="#5c4317"/></g>`;
+    h += `<rect x="14" y="14" width="776" height="${H-28}" rx="3" fill="url(#gFelt)"/><rect x="14" y="14" width="776" height="${H-28}" filter="url(#grain)"/>`;
+    for (let i=0;i<24;i++){
+      const x = colX(i), t = isTop(i), g = (i%2 ? "gWine" : "gSky") + (t ? "T" : "B");
+      const pts = t ? `${x+4},14 ${x+56},14 ${x+30},${14+LEN()}` : `${x+4},${BOT()} ${x+56},${BOT()} ${x+30},${BOT()-LEN()}`;
+      const tip = t ? 14+LEN()-34 : BOT()-LEN()+34, base = t ? 20 : BOT()-6;
+      h += `<polygon points="${pts}" fill="url(#${g})" stroke="#000" stroke-opacity=".35" stroke-width="1"/><polygon points="${x+11},${base} ${x+49},${base} ${x+30},${tip}" fill="none" stroke="#f6ead0" stroke-opacity=".5" stroke-width="1.1" stroke-dasharray="5 4" stroke-linecap="round"/>`;
+    }
+    h += `<rect x="374" y="14" width="56" height="${H-28}" fill="url(#gWood)"/><rect x="374" y="14" width="56" height="${H-28}" filter="url(#wood)"/><line x1="374.5" y1="14" x2="374.5" y2="${BOT()}" stroke="url(#gBrass)" stroke-width="1"/><line x1="429.5" y1="14" x2="429.5" y2="${BOT()}" stroke="url(#gBrass)" stroke-width="1"/>`;
+    for (const y of [H*.22, H*.78]) h += `<rect x="395" y="${y-16}" width="14" height="32" rx="3" fill="url(#gBrass)"/><circle cx="402" cy="${y-9}" r="2" fill="#5c4317"/><circle cx="402" cy="${y+9}" r="2" fill="#5c4317"/>`;
+    h += `<rect x="800" y="14" width="54" height="${H-28}" rx="5" fill="url(#gWell)" stroke="url(#gBrass)" stroke-width="1" stroke-opacity=".6"/><line x1="800" y1="${MID()}" x2="854" y2="${MID()}" stroke="url(#gBrass)" stroke-width="1" stroke-opacity=".6"/>`;
+    h += `<rect x="14" y="14" width="776" height="${H-28}" rx="3" fill="none" stroke="#000" stroke-opacity=".6" stroke-width="4"/><rect x="18" y="18" width="352" height="${H-36}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="6"/><rect x="434" y="18" width="352" height="${H-36}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="6"/><rect x="12.5" y="12.5" width="779" height="${H-25}" rx="4" fill="none" stroke="url(#gBrass)" stroke-width="1"/>`;
+    $("static").innerHTML = h;
+  }
+  const flown = (q, inner) => { const f = fly && fly.find(f => Math.abs(f.to.x-q.x)<1 && Math.abs(f.to.y-q.y)<1);
+    return f ? `<g class="fly" style="--dx:${(f.from.x-q.x).toFixed(0)}px;--dy:${(f.from.y-q.y).toFixed(0)}px">${inner}</g>` : inner; };
+  function pips(n){
+    const P = {1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
+    return P[n];
+  }
+  function dieSvg(x,y,n,dim,pl){
+    const ink = pl===0 ? "#7a1f3d" : "#3a2606";
+    return `<g class="${dim||rattling?"":"dice"}" ${rattling?`transform="rotate(${(Math.random()*40-20).toFixed(0)} ${x} ${y})"`:""} opacity="${dim?.3:1}"><rect x="${x-19}" y="${y-15}" width="44" height="44" rx="10" fill="#000" opacity=".45"/><rect x="${x-22}" y="${y-19}" width="44" height="44" rx="10" fill="${pl===0?"#7f9fcf":"#9a6c14"}"/><rect x="${x-22}" y="${y-22}" width="44" height="44" rx="10" fill="url(#gDie${pl})" stroke="${pl===0?"#5b7fb8":"#7b5510"}" stroke-width="1.5"/>${pips(n).map(([a,b])=>`<circle cx="${x+a*12}" cy="${y+b*12}" r="4.6" fill="${ink}"/>`).join("")}</g>`;
+  }
+  const canDouble = pl => G.useCube && !G.crawford && G.cube<64 && G.phase==="roll" && (G.cubeOwner===-1 || G.cubeOwner===pl) && !(G.match && G.cube >= G.match-G.score[pl]);
+  function pipCount(pl){ const b = E.view(G.s,pl); let t = b.bar*25; b.v.forEach((c,i)=>{ if (c>0) t += c*(i+1); }); return t; }
+  const lead = pl => (pipCount(1-pl) - pipCount(pl) + 4) / Math.max(1, pipCount(pl));   // the player about to roll is about 4 pips better off
+
+  function draw(){
+    const s = G.s, human = G.phase==="move" && !isAI(G.turn) && !busy;
+    const B = human ? E.view(s, G.turn) : null;
+    const moves = human ? E.legal(B, G.left) : [];
+    const toAbs = c => G.turn===0 ? c : 23-c;
+    const srcs = new Set(moves.map(m => m.f));
+    let h = ""; const dealing = deal; deal = false;
+    if (G.useCube){
+      const cy = G.cubeOwner===-1 ? MID() : G.cubeOwner===0 ? H-38 : 38, dimmed = G.crawford;
+      h += `<g opacity="${dimmed?.3:1}"><rect x="384" y="${cy-17}" width="40" height="40" rx="8" fill="#000" opacity=".4"/><rect x="382" y="${cy-20}" width="40" height="40" rx="8" fill="url(#gBrass)" stroke="#5c4317" stroke-width="1.5"/><text x="402" y="${cy+7}" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="800" font-size="20" fill="#2a1c05">${G.cubeOwner===-1 && G.cube===1 ? 64 : G.cube}</text></g>`;
+    } else h += `<text x="402" y="${MID()+6}" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="800" font-size="13" letter-spacing="6" fill="#ecd296" transform="rotate(-90 402 ${MID()})">${CONFIG.engraving}</text>`;
+    let top = "";
+    for (let i=0;i<24;i++){
+      const c = s.p[i], n = Math.abs(c), pl = c>0 ? 0 : 1;
+      for (let k=0;k<n;k++){ const q = spot(i,k,n), g = flown(q, piece(pl,q.x,q.y)); if (g.startsWith("<g")) top += g; else h += dealing ? `<g class="deal" style="--w:${((isTop(i)?i-12:11-i)*45+k*35)}ms">${g}</g>` : g; }
+      if (human && n){
+        const cidx = toAbs(i), q = spot(i,n-1,n);
+        if (sel===cidx) h += `<circle cx="${q.x}" cy="${q.y}" r="30" fill="none" stroke="#ffe9b0" stroke-width="4.5"/>`;
+        else if (sel===null && srcs.has(cidx) && pl===G.turn) h += `<circle class="pulse" cx="${q.x}" cy="${q.y}" r="30" fill="none" stroke="#ffe9b0" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"/>`;
+      }
+    }
+    for (let pl=0;pl<2;pl++) for (let k=0;k<s.bar[pl];k++){
+      const q = barSpot(pl,k); h += flown(q, piece(pl,q.x,q.y));
+      if (human && pl===G.turn && k===s.bar[pl]-1) h += `<circle class="${sel===24?"":"pulse"}" cx="${q.x}" cy="${q.y}" r="30" fill="none" stroke="#ffe9b0" stroke-width="${sel===24?4.5:2.5}" ${sel===24?"":'stroke-dasharray="3 7" stroke-linecap="round"'}/>`;
+    }
+    for (let pl=0;pl<2;pl++) for (let k=0;k<s.off[pl];k++){
+      const q = offSpot(pl,k);
+      h += flown(q, `<rect x="806" y="${q.y-6}" width="42" height="13" rx="5" fill="url(#gDie${pl})" stroke="${pl===0?"#5b7fb8":"#7b5510"}" stroke-width="1"/>`);
+    }
+    h += top;
+    if (human && dests) for (const [t] of dests){
+      if (t === -1){ h += `<rect class="pulse" x="802" y="${G.turn===1?16:MID()+4}" width="50" height="${MID()-20}" rx="6" fill="#ffe9b0" fill-opacity=".14" stroke="#ffe9b0" stroke-width="3"/>`; }
+      else { const i = toAbs(t), n = Math.abs(s.p[i]), own = (s.p[i]>0) === (G.turn===0) && n>0; const q = spot(i, own?n:0, own?n+1:1);
+        h += `<circle class="pulse" cx="${q.x}" cy="${q.y}" r="27" fill="url(#gGlow)"/><circle cx="${q.x}" cy="${q.y}" r="9" fill="#ffe9b0" stroke="#7a1f3d" stroke-width="1.5"/>`; }
+    }
+    if (G.dice){
+      const all = G.phase==="open" || rattling ? G.dice : E.diceList(G.dice[0], G.dice[1]);
+      const left = G.left.slice();
+      if (G.phase==="open") h += dieSvg(610,MID(),G.dice[0],false,0) + dieSvg(194,MID(),G.dice[1],false,1);
+      else all.forEach((d,j) => { const k = left.indexOf(d); const dim = k<0; if (!dim) left.splice(k,1);
+        const cx = (G.turn===0 ? 610 : 194) + (j-(all.length-1)/2)*54; h += dieSvg(cx,MID(),d,dim,G.turn); });
+    }
+    for (let i=0;i<24;i++) h += `<rect class="hit" data-i="${i}" x="${colX(i)}" y="${isTop(i)?14:MID()+30}" width="60" height="${MID()-44}" fill="transparent"/>`;
+    h += `<rect class="hit" data-i="bar" x="374" y="14" width="56" height="${H-28}" fill="transparent"/><rect class="hit" data-i="off" x="796" y="14" width="62" height="${H-28}" fill="transparent"/>`;
+    $("dyn").innerHTML = h; fly = null;
+
+    const nm = names();
+    $("nameTop").textContent = nm[1]; $("nameBot").textContent = nm[0];
+    $("infoTop").textContent = `${pipCount(1)} to go · ${s.off[1]} off`; $("infoBot").textContent = `${pipCount(0)} to go · ${s.off[0]} off`;
+    const live = G.phase!=="open" && G.phase!=="over";
+    $("stripTop").classList.toggle("on", live && G.turn===1); $("stripBot").classList.toggle("on", live && G.turn===0);
+    $("tally").textContent = G.match ? `First to ${G.match}` : ""; $("scoreTop").textContent = G.score[1]; $("scoreBot").textContent = G.score[0];
+    $("won").classList.toggle("show", G.phase==="over");
+    $("status").textContent = G.msg + (G.crawford && G.useCube && live ? " No doubling this game." : "");
+    const main = $("mainBtn"), undo = $("undoBtn"), hint = $("hintBtn"), dbl = $("dblBtn");
+    undo.textContent = "Undo"; undo.disabled = !(human && G.hist.length);
+    hint.disabled = !(human && moves.length);
+    dbl.style.display = !busy && !isAI(G.turn) && canDouble(G.turn) ? "" : "none";
+    hint.style.display = dbl.style.display === "" ? "none" : "";
+    if (G.phase==="open"){ main.textContent = "Roll to start"; main.disabled = busy; }
+    else if (G.phase==="over"){ main.textContent = G.matchOver ? "New match" : G.match ? "Next game" : "Play again"; main.disabled = false; }
+    else if (G.phase==="offer"){ main.textContent = "Take"; main.disabled = false; undo.textContent = "Drop"; undo.disabled = false; }
+    else if (G.phase==="roll"){ main.textContent = "Roll"; main.disabled = busy || isAI(G.turn); }
+    else if (G.phase==="move"){ main.textContent = (moves.length || G.hist.length) ? "Done" : "Pass"; main.disabled = busy || isAI(G.turn) || moves.length>0; }
+    else { main.textContent = "Roll"; main.disabled = true; }
+    const press = (sel_, f) => document.querySelectorAll(sel_).forEach(b => b.setAttribute("aria-pressed", f(b.dataset)));
+    press("#modeRow button", d => d.mode===G.mode); press("#levelRow button", d => +d.level===G.level);
+    press("#matchRow button", d => +d.match===G.match); press("#cubeRow button", d => (d.cube==="1")===G.useCube); press("#shakeRow button", d => (d.shake==="1")===!!G.shake);
+    $("shakeBox").style.display = typeof DeviceMotionEvent !== "undefined" && matchMedia("(pointer: coarse)").matches ? "" : "none"; press("#soundRow button", d => (d.sound==="1")===(G.sound!==false));
+    $("levelBox").style.display = G.mode==="ai" ? "" : "none";
+    const st = pl => { const [n,sum,dbl2] = G.stats[pl]; return n ? `${nm[pl]}: ${n} rolls, average ${(sum/n).toFixed(1)}, ${dbl2} doubles` : `${nm[pl]}: no rolls yet`; };
+    $("diceStats").textContent = `${st(0)}. ${st(1)}. The expected average is 7.0, with a double about once in six rolls.`;
+  }
+
+  /* ----- turn flow ----- */
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const rollText = () => G.dice[0]===G.dice[1] ? `double ${G.dice[0]}s` : `${G.dice[0]} and ${G.dice[1]}`;
+  function describe(){
+    const nm = names()[G.turn], you = G.mode==="ai";
+    const ms = E.legal(E.view(G.s, G.turn), G.left);
+    if (!ms.length && !G.hist.length) return `${you?"You":nm} rolled ${rollText()}. No move fits this time.`;
+    if (!ms.length) return you ? "That's your turn. Tap Done, or Undo to change it." : `${nm}: tap Done, or Undo to change it.`;
+    return you ? `You rolled ${rollText()}. Tap a checker, then where it goes.` : `${nm} rolled ${rollText()}.`;
+  }
+  function beginMove(){
+    G.phase = "move"; G.hist = []; G.startS = G.s; sel = null; dests = null;
+    G.msg = describe(); save(); draw();
+  }
+  function tallyRoll(pl, a, b){ const t = G.stats[pl]; t[0]++; t[1] += a+b; if (a===b) t[2]++; }
+  async function openRoll(){
+    busy = true; sound("dice");
+    let a, b; do { a = die(); b = die(); } while (a === b);
+    G.dice = [a,b]; G.left = []; G.turn = a>b ? 0 : 1;
+    G.msg = `${names()[0]} rolled ${a}, ${names()[1]} rolled ${b}. ${names()[G.turn]} starts.`;
+    draw(); await wait(1500);
+    G.dice = a>b ? [a,b] : [b,a]; G.left = G.dice.slice(); busy = false;
+    if (isAI(G.turn)) aiPlay(); else beginMove();
+  }
+  async function roll(){
+    if (busy) return; busy = true; sound("dice");
+    const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    for (let i=0; i<(quiet?0:6); i++){ G.dice = [die(), die()]; G.left = G.dice.slice(); G.phase = "ai"; rattling = true; draw(); await wait(65); }
+    rattling = false; busy = false;
+    const a = die(), b = die(); tallyRoll(G.turn, a, b);
+    G.dice = [a,b]; G.left = E.diceList(a,b);
+    if (isAI(G.turn)) aiPlay(); else beginMove();
+  }
+  function finishGame(winner, kind, text){
+    const pts = kind * G.cube, nm = names();
+    G.score[winner] += pts; G.phase = "over"; G.dice = null; G.left = []; G.hist = []; sel = null; dests = null;
+    let msg = `${nm[winner]} ${text}` + (G.match || pts>1 ? ` for ${pts} point${pts>1?"s":""}.` : ".");
+    if (G.match){
+      if (G.score[winner] >= G.match){ G.matchOver = true; msg += ` ${nm[winner]} takes the match ${G.score[winner]} to ${G.score[1-winner]}.`; }
+      else if (!G.crawfordDone && G.score[winner] === G.match-1) G.crawfordNext = true;
+    }
+    G.msg = msg; save(); draw();
+    $("wonName").textContent = `${nm[winner]} wins`; $("wonSub").textContent = G.matchOver ? "the match" : kind===3 ? "a backgammon" : kind===2 ? "a gammon" : G.match ? `${pts} point${pts>1?"s":""}` : "this game";
+    draw(); if (winner === 0 || G.mode !== "ai"){ petals(); sound("win"); }
+  }
+  function petals(){
+    const wrap = $("boardwrap");
+    for (let i=0;i<22;i++){
+      const p = document.createElement("i"); p.className = "petal";
+      p.style.cssText = `left:${4+Math.random()*92}%;--t:${(2.6+Math.random()*2).toFixed(2)}s;--d:${(Math.random()*1.2).toFixed(2)}s;--sx:${(Math.random()*160-80).toFixed(0)}px`;
+      wrap.appendChild(p); setTimeout(() => p.remove(), 6500);
+    }
+  }
+  function startTurn(){
+    if (!isAI(G.turn)) return;
+    if (canDouble(1) && lead(1) >= .09 && G.s.bar[1] === 0){
+      G.phase = "offer"; G.offerBy = 1; G.msg = `${names()[1]} doubles the stakes to ${G.cube*2}. Take it, or drop and give up ${G.cube} point${G.cube>1?"s":""}?`;
+      save(); draw(); return;
+    }
+    setTimeout(roll, 800);
+  }
+  function endTurn(){
+    const pl = G.turn;
+    sel = null; dests = null; G.hist = [];
+    if (G.s.off[pl] === 15){
+      const r = E.result(G.s, pl);
+      finishGame(pl, r, r===3 ? "won with a backgammon" : r===2 ? "won with a gammon" : "won"); return;
+    }
+    G.turn = 1-pl; G.phase = "roll"; G.dice = null; G.left = []; G.startS = G.s;
+    G.msg = isAI(G.turn) ? `${names()[G.turn]} is rolling…` : (G.mode==="ai" ? "Your turn. Tap Roll." : `${names()[G.turn]}'s turn. Tap Roll.`);
+    save(); draw(); startTurn();
+  }
+  function offerDouble(){
+    const pl = G.turn; if (busy || !canDouble(pl)) return;
+    if (isAI(1-pl)){
+      if (lead(pl) > .13){ finishGame(pl, 1, "won: the double was dropped"); return; }
+      G.cube *= 2; G.cubeOwner = 1-pl; G.msg = `${names()[1-pl]} takes. The cube is on ${G.cube}. Tap Roll.`; save(); draw(); return;
+    }
+    G.phase = "offer"; G.offerBy = pl; G.msg = `${names()[pl]} doubles to ${G.cube*2}. ${names()[1-pl]}: take or drop?`; save(); draw();
+  }
+  function answerDouble(take){
+    const by = G.offerBy; G.offerBy = -1;
+    if (!take){ finishGame(by, 1, "won: the double was dropped"); return; }
+    G.cube *= 2; G.cubeOwner = 1-by; G.phase = "roll"; G.turn = by;
+    G.msg = isAI(by) ? `${names()[by]} is rolling…` : `Taken. The cube is on ${G.cube}. ${names()[by]}: tap Roll.`;
+    save(); draw(); if (isAI(by)) setTimeout(roll, 800);
+  }
+  async function aiPlay(){
+    busy = true; G.phase = "ai"; G.startS = G.s;
+    const nm = names()[1];
+    G.msg = `${nm} rolled ${rollText()}.`; draw(); await wait(900);
+    let B = E.view(G.s, 1);
+    const pick = E.choose(B, G.left.slice(), G.level, Math.random);
+    if (!pick.moves.length){ G.msg = `${nm} rolled ${rollText()} and can't move.`; draw(); await wait(1300); }
+    for (const m of pick.moves){
+      const from = place(G.s, 1, m.f), spotHit = m.hit ? place(G.s, 0, 23-m.t) : null;
+      B = E.apply(B, m); G.s = E.unview(B, 1); G.left = E.without(G.left, m.d);
+      fly = [{from, to: place(G.s, 1, m.t)}]; if (m.hit) fly.push({from:spotHit, to:barSpot(0, G.s.bar[0]-1)});
+      sound(m.hit ? "hit" : m.t === -1 ? "off" : "move"); draw(); await wait(650);
+    }
+    busy = false; endTurn();
+  }
+  function pathsFrom(B, left, f){
+    const out = new Map();
+    (function go(b, l, from, path){
+      const ms = E.legal(b, l).filter(m => m.f === from).sort((x,y) => y.d-x.d);
+      for (const m of ms){
+        const p = path.concat([m]);
+        if (!out.has(m.t)) out.set(m.t, p);
+        if (m.t >= 0 && p.length < 4) go(E.apply(b, m), E.without(l, m.d), m.t, p);
+      }
+    })(B, left, f, []);
+    return out;
+  }
+  function tap(target, dropped){
+    if (busy || G.phase!=="move" || isAI(G.turn)) return;
+    const B = E.view(G.s, G.turn);
+    const c = target==="bar" ? 24 : target==="off" ? -1 : (G.turn===0 ? +target : 23-(+target));
+    if (sel !== null && dests && dests.has(c)){
+      let b = B; const from = place(G.s, G.turn, sel), me = G.turn; let hit = false; fly = [];
+      for (const m of dests.get(c)){ G.hist.push({s:G.s, left:G.left.slice()});
+        const spotHit = m.hit ? place(G.s, 1-me, 23-m.t) : null;
+        b = E.apply(b, m); G.s = E.unview(b, me); G.left = E.without(G.left, m.d);
+        if (m.hit){ hit = true; fly.push({from:spotHit, to:barSpot(1-me, G.s.bar[1-me]-1)}); } }
+      if (dropped) fly = fly.filter(f => f.to.x === 402); else fly.push({from, to: place(G.s, me, c)});
+      sound(hit ? "hit" : c === -1 ? "off" : "move");
+      sel = null; dests = null; G.msg = describe(); draw(); return;
+    }
+    const ms = E.legal(B, G.left);
+    if (c !== sel && ms.some(m => m.f === c)){ sel = c; dests = pathsFrom(B, G.left, c); }
+    else { sel = null; dests = null; }
+    draw();
+  }
+  const board = $("board"); let drag = null;
+  const zoneAt = (x, y) => { const el = document.elementFromPoint(x, y); const z = el && el.closest && el.closest(".hit"); return z ? z.dataset.i : null; };
+  const svgPt = e => { const p = board.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(board.getScreenCTM().inverse()); };
+  board.addEventListener("pointerdown", e => {
+    const z = zoneAt(e.clientX, e.clientY); if (z === null) return;
+    drag = {z, x:e.clientX, y:e.clientY, moving:false, pl:G.turn};
+    try{ board.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  board.addEventListener("pointermove", e => {
+    if (!drag) return;
+    if (!drag.moving && Math.hypot(e.clientX-drag.x, e.clientY-drag.y) > 9){
+      const c = drag.z==="bar" ? 24 : drag.z==="off" ? -1 : (G.turn===0 ? +drag.z : 23-(+drag.z));
+      if (sel !== c){ sel = null; dests = null; tap(drag.z); }
+      if (sel === c) drag.moving = true; else { drag = null; return; }
+    }
+    if (drag.moving){ const p = svgPt(e); $("drag").innerHTML = `<g opacity=".92" transform="translate(${p.x.toFixed(0)},${(p.y-30).toFixed(0)}) scale(1.18)"><use href="#ck${drag.pl}"/></g>`; }
+  });
+  const drop = e => {
+    if (!drag) return; const d = drag; drag = null; $("drag").innerHTML = "";
+    const z = zoneAt(e.clientX, e.clientY);
+    if (!d.moving){ if (z === d.z) tap(z); return; }
+    const c = z === null ? null : z==="bar" ? 24 : z==="off" ? -1 : (G.turn===0 ? +z : 23-(+z));
+    if (c !== null && dests && dests.has(c)) tap(z, true);
+  };
+  board.addEventListener("pointerup", drop); board.addEventListener("pointercancel", () => { drag = null; $("drag").innerHTML = ""; });
+  $("mainBtn").addEventListener("click", () => {
+    if (busy) return;
+    if (G.phase==="open") openRoll();
+    else if (G.phase==="over"){ if (G.matchOver){ G = fresh({mode:G.mode, shake:G.shake, sound:G.sound, level:G.level, match:G.match, useCube:G.useCube, stats:G.stats}); } else G = fresh(G); save(); draw(); }
+    else if (G.phase==="offer") answerDouble(true);
+    else if (G.phase==="roll") roll();
+    else if (G.phase==="move") endTurn();
+  });
+  $("undoBtn").addEventListener("click", () => {
+    if (busy) return;
+    if (G.phase==="offer"){ answerDouble(false); return; }
+    if (!G.hist.length) return;
+    const h = G.hist.pop(); G.s = h.s; G.left = h.left; sel = null; dests = null; G.msg = describe(); draw();
+  });
+  $("hintBtn").addEventListener("click", () => {
+    if (busy || G.phase!=="move" || isAI(G.turn)) return;
+    const B = E.view(G.s, G.turn), pick = E.choose(B, G.left.slice(), 1, Math.random);
+    if (!pick.moves.length) return;
+    const m = pick.moves[0]; sel = m.f; dests = new Map([[m.t, [m]]]);
+    G.msg = "One good move is marked. Tap the marked spot to play it."; draw();
+  });
+  $("dblBtn").addEventListener("click", offerDouble);
+  const menu = $("menu");
+  $("menuBtn").addEventListener("click", () => menu.classList.add("open"));
+  $("closeBtn").addEventListener("click", () => menu.classList.remove("open"));
+  menu.addEventListener("click", e => { if (e.target === menu) menu.classList.remove("open"); });
+  const restart = extra => { G = fresh(Object.assign({mode:G.mode, shake:G.shake, sound:G.sound, level:G.level, match:G.match, useCube:G.useCube, stats:G.stats}, extra)); save(); draw(); };
+  $("newBtn").addEventListener("click", () => { if (busy) return; restart({}); menu.classList.remove("open"); });
+  const pick = (row, fn) => $(row).addEventListener("click", e => { const b = e.target.closest("button"); if (b && !busy) fn(b.dataset); });
+  pick("modeRow", d => { if (d.mode !== G.mode) restart({mode:d.mode}); });
+  pick("levelRow", d => { G.level = +d.level; save(); draw(); });
+  pick("matchRow", d => { if (+d.match !== G.match) restart({match:+d.match}); });
+  pick("soundRow", d => { G.sound = d.sound==="1"; save(); draw(); if (G.sound) sound("move"); });
+  // Shake to roll: optional, phones only. iPhones ask permission once, so it is never switched on without her choosing it.
+  let lastShake = 0, shakeOn = false;
+  function onMotion(e){
+    const a = e.accelerationIncludingGravity || e.acceleration; if (!a) return;
+    const m = Math.hypot(a.x||0, a.y||0, a.z||0), now = Date.now();
+    if (Math.abs(m - 9.8) > 14 && now - lastShake > 1200){ lastShake = now;
+      if (!busy && G.phase==="roll" && !isAI(G.turn) && !menu.classList.contains("open")) roll(); }
+  }
+  async function setShake(on){
+    $("shakeNote").textContent = "";
+    if (on){
+      try{
+        if (typeof DeviceMotionEvent !== "undefined" && DeviceMotionEvent.requestPermission){
+          if (await DeviceMotionEvent.requestPermission() !== "granted"){ on = false; $("shakeNote").textContent = "The phone didn't allow motion, so tap Roll as usual."; }
+        }
+      }catch(e){ on = false; $("shakeNote").textContent = "Shaking isn't available here, so tap Roll as usual."; }
+    }
+    if (on && !shakeOn) addEventListener("devicemotion", onMotion);
+    if (!on && shakeOn) removeEventListener("devicemotion", onMotion);
+    shakeOn = on; G.shake = on; save(); draw();
+  }
+  pick("shakeRow", d => setShake(d.shake==="1"));
+  pick("cubeRow", d => { const on = d.cube==="1"; if (on !== G.useCube) restart({useCube:on}); });
+
+  function boot(hot){
+    load(hot); $("title").textContent = `${CONFIG.playerName}'s`; fit(); addEventListener("resize", () => { fit(); draw(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); draw(); });
+    if (G.shake){ if (typeof DeviceMotionEvent !== "undefined" && !DeviceMotionEvent.requestPermission){ shakeOn = true; addEventListener("devicemotion", onMotion); } else G.shake = false; }
+    draw();
+    if (G.phase==="roll") startTurn();
+  }
+  // offline play and Add to Home Screen, only on the real website
+  if ("serviceWorker" in navigator && location.protocol === "https:" && !/claude/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {});
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(() => snapshot());
+  if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
+})();
+if (typeof module !== "undefined") module.exports = E;
+</script>
+</body>
+</html>

@@ -728,7 +728,7 @@ if (typeof document !== "undefined") (() => {
     G.msg = msg; save(); draw();
     $("wonName").textContent = `${nm[winner]} wins`; $("wonSub").textContent = G.matchOver ? "the match" : kind===3 ? "a backgammon" : kind===2 ? "a gammon" : G.match ? `${pts} point${pts>1?"s":""}` : "this game";
     draw(); if (winner === 0 || G.mode !== "ai"){ petals(); sound("win"); }
-    if (winner === 0) radio(true, VICTORY);
+    if (winner === 0) victory();
     const f = G.facts !== false ? nextFact() : null; $("wonFact").innerHTML = f ? `<b>Did you know · ${f[0]}</b><span></span>` : ""; if (f) $("wonFact").querySelector("span").textContent = f[1];
   }
   function petals(){
@@ -850,7 +850,7 @@ if (typeof document !== "undefined") (() => {
   $("mainBtn").addEventListener("click", () => {
     if (busy) return;
     if (G.phase==="open") openRoll();
-    else if (G.phase==="over"){ if (G.matchOver){ G = fresh({mode:G.mode, facts:G.facts, shake:G.shake, sound:G.sound, level:G.level, match:G.match, useCube:G.useCube, stats:G.stats}); } else G = fresh(G); save(); draw(); }
+    else if (G.phase==="over"){ stopVictory(); if (G.matchOver){ G = fresh({mode:G.mode, facts:G.facts, shake:G.shake, sound:G.sound, level:G.level, match:G.match, useCube:G.useCube, stats:G.stats}); } else G = fresh(G); save(); draw(); }
     else if (G.phase==="offer") answerDouble(true);
     else if (G.phase==="roll") roll();
     else if (G.phase==="move") endTurn();
@@ -871,7 +871,6 @@ if (typeof document !== "undefined") (() => {
   $("dblBtn").addEventListener("click", offerDouble);
   // Radio: songs from Coke Studio India's own "Best of" playlists, played in YouTube's official player. Nothing is copied or stored here.
   const SONGS = "t7wSjy9Lv-o,mYWQ9dyBFlQ,5U9uP6riAZM,wlaZSx6tqRo,1gukvtH_a3I,L-9s4nTLSdA,tL5sYdlk20I,pjQyBF2gwjQ,L9CfCjedhPE,lypisKZEcdQ,O_H2xVrCVKk,h89PrRNHV-E,xj6FfNmzCHY,ZwR-SyuhN6I,_Zo38OLmbRQ,5QFL3JzEgrc,0Ehp0lTRHuM,dS_wr57Zpis".split(",");
-  const VICTORY = "coJk0K40wqE";   // Ishqyaun Dhishqyaun, Sony Music India's official upload
   let yt = null, ytOK = false, ytReady = null, queue = [], qi = 0, firstId = null, radioOn = false;
   const shuffled = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const k = Math.floor(Math.random()*(i+1)); [a[i],a[k]] = [a[k],a[i]]; } return a; };
   function loadYT(){
@@ -901,6 +900,12 @@ if (typeof document !== "undefined") (() => {
               onStateChange:e => { if (e.data === 0) nextSong(); radioUI(); },
               onError:() => nextSong()}});
   }
+  // Her victory song: plays the file at win.mp3 when she wins; stops when the next game starts.
+  let winSong = null;
+  function victory(){
+    try{ if (playing()) yt.pauseVideo(); winSong = winSong || new Audio("win.mp3"); winSong.currentTime = 0; winSong.volume = .9; winSong.play().catch(() => {}); }catch(e){}
+  }
+  function stopVictory(){ if (winSong && !winSong.paused) winSong.pause(); }
   // Radio button: off -> on; when on, it tucks the video away or brings it back. Music keeps playing either way.
   $("radioBtn").addEventListener("click", () => { if (!radioOn) radio(true); else $("radio").classList.toggle("mini"); });
   $("nowPlaying").addEventListener("click", () => $("radio").classList.toggle("mini"));

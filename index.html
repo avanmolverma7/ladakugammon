@@ -79,7 +79,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 @media (max-width:520px){h1 span{display:none}h1 i{font-size:34px}header{gap:8px}header button.quiet{padding:8px 12px}}
 #radio{display:flex;gap:10px;align-items:center}
 #radio[hidden]{display:none}
-#radioFrame{flex:none;width:112px;height:63px;border-radius:10px;overflow:hidden;background:#000;border:1px solid var(--line)}
+#radioFrame{flex:none;width:150px;height:84px;border-radius:10px;overflow:hidden;background:#000;border:1px solid var(--line)}
 #radioFrame iframe{width:100%;height:100%;border:0;display:block}
 #radioSide{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
 #nowPlaying{font-size:13px;font-weight:700;color:var(--ivory);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -87,6 +87,10 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 #radioCtl button{min-height:36px;padding:4px 6px;font-size:13px;min-width:0;flex:1}
 #rPlay{background:linear-gradient(#efd699,#c9a45c 55%,#a98238);color:#1d1404;border-color:#8a6a2a}
 #radioBtn[aria-pressed="true"]{background:linear-gradient(#a03058,#74203c);border-color:#b8496f}
+#facts{display:block;width:100%;height:74px;overflow:hidden;padding:8px 14px;border-radius:14px;text-align:left;background:rgba(16,27,54,.7);border:1px solid var(--line);box-shadow:none;font-family:var(--body);font-size:13px;font-weight:600;line-height:1.3;color:var(--ivory);transition:opacity .35s}
+#facts[hidden]{display:none}
+#facts.swap{opacity:0}
+#facts b{display:block;font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass);margin-bottom:1px}
 #status.fact{font-family:var(--body);font-size:14.5px;font-weight:600;line-height:1.35;color:var(--mist);cursor:pointer}
 #status.fact b{display:block;font-size:10.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass);margin-bottom:2px}
 #status.fact span{display:block}
@@ -99,7 +103,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 #won span{font-size:15px;letter-spacing:3px;text-transform:uppercase;font-weight:700;color:var(--sky)}
 .petal{position:absolute;top:-6%;width:16px;height:22px;border-radius:80% 0 80% 0;background:linear-gradient(135deg,#f6c9d8,#c2557c);opacity:0;pointer-events:none}
 @media (min-width:900px) and (min-aspect-ratio:5/4){
-  #app{max-width:1700px;display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto auto 1fr auto auto;grid-template-areas:"board head" "board top" "board radio" "board status" "board ctrl" "board bot";gap:14px 28px;padding-top:18px;padding-bottom:18px}
+  #app{max-width:1700px;display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto auto auto 1fr auto auto;grid-template-areas:"board head" "board top" "board radio" "board facts" "board status" "board ctrl" "board bot";gap:14px 28px;padding-top:18px;padding-bottom:18px}
   header{grid-area:head;flex-direction:column;align-items:flex-start}
   header > div{flex-wrap:wrap}
   header h1{flex-direction:column;gap:2px}
@@ -107,6 +111,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
   #radio{grid-area:radio;flex-direction:column;align-items:stretch}#radioFrame{width:100%;height:168px}#radioCtl{flex-wrap:wrap}#nowPlaying{white-space:normal}
   .strip{flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:rgba(16,27,54,.6)}
   #boardwrap{grid-area:board}
+  #facts{grid-area:facts;align-self:start;height:auto;min-height:96px;font-size:15px;padding:14px 16px}
   #status{grid-area:status;align-self:center;justify-content:flex-start;text-align:left;font-size:30px}
   #controls{grid-area:ctrl;flex-direction:column}
   #controls button{max-width:none;flex:none}
@@ -143,6 +148,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
   <div class="strip" id="stripTop"><span><i class="dot sun"></i><b id="nameTop"></b><span class="score" id="scoreTop"></span><em>to play</em></span><span id="infoTop"></span></div>
   <div id="boardwrap"><svg id="board" viewBox="0 0 868 668" role="img" aria-label="Backgammon board"><defs id="defs"></defs><g id="static"></g><g id="dyn"></g><g id="drag" pointer-events="none"></g></svg><div id="won" aria-hidden="true"><i id="wonName"></i><span id="wonSub"></span><p id="wonFact"></p></div></div>
   <div class="strip" id="stripBot"><span><i class="dot lotus"></i><b id="nameBot"></b><span class="score" id="scoreBot"></span><em>to play</em></span><span id="infoBot"></span></div>
+  <button id="facts" type="button"><b id="factTag"></b><span id="factText"></span></button>
   <div id="status" aria-live="polite"></div>
   <div id="controls">
     <button id="undoBtn">Undo</button>
@@ -440,7 +446,7 @@ if (typeof document !== "undefined") (() => {
   const $ = id => document.getElementById(id);
   const SAVE = "ladaku-backgammon-v1";
   const die = () => { const a = new Uint8Array(1); do crypto.getRandomValues(a); while (a[0] >= 252); return a[0]%6+1; };
-  let rattling = false, G, sel = null, dests = null, busy = false, fly = null, deal = true;
+  let aiHitYou = false, rattling = false, G, sel = null, dests = null, busy = false, fly = null, deal = true;
 
   function fresh(keep){
     deal = true;
@@ -626,7 +632,7 @@ if (typeof document !== "undefined") (() => {
     $("stripTop").classList.toggle("on", live && G.turn===1); $("stripBot").classList.toggle("on", live && G.turn===0);
     $("tally").textContent = G.match ? `First to ${G.match}` : ""; $("scoreTop").textContent = G.score[1]; $("scoreBot").textContent = G.score[0];
     $("won").classList.toggle("show", G.phase==="over");
-    const stEl = $("status"), showFact = fact && G.facts !== false && G.phase === "ai" && !rattling;
+    const stEl = $("status"), showFact = false; $("facts").hidden = G.facts === false;
     stEl.classList.toggle("fact", !!showFact);
     if (showFact){ stEl.innerHTML = `<div><b>Did you know · ${fact[0]}</b><span></span></div>`; stEl.querySelector("span").textContent = fact[1]; }
     else stEl.textContent = G.msg + (G.crawford && G.useCube && live ? " No doubling this game." : "");
@@ -652,12 +658,29 @@ if (typeof document !== "undefined") (() => {
 
   /* ----- turn flow ----- */
   const wait = ms => new Promise(r => setTimeout(r, ms));
+  // Banter: the game talks back. Light teasing only, and never at her expense for long.
+  const pickLine = a => a[Math.floor(Math.random()*a.length)];
+  const BANTER = {
+    yourRoll: ["Your turn. Haule haule.", "Your roll, boss.", "Dice are warm. Go on.", "Your turn. No pressure. Okay, a little pressure."],
+    doubles: ["Double {n}s. Show-off.", "Double {n}s! The dice clearly like you.", "Double {n}s. Four moves. Be gentle."],
+    stuck: ["Nothing fits this time. Chai break.", "No move. Even the dice need a nap sometimes.", "Blocked. Rude of them, honestly."],
+    done: ["Nice. Tap Done, or Undo if you're having second thoughts.", "Looks good. Done? Or one more think?", "That's your turn. Done seals it."],
+    youHit: ["Ouch. One sunflower sent to the bar to think about its choices.", "Hit! That sunflower will sulk for a while.", "Savage. The sunflower never saw it coming."],
+    theyHit: ["Rude. One lotus to the bar. Revenge is allowed.", "The computer hit you. Note it down. We don't forget.", "A lotus got bumped. It'll be back, angrier."],
+    aiStuck: ["The computer is stuck. Enjoy this.", "Computer can't move. Try not to smile.", "No move for the computer. Karma."],
+    aiDoubles: ["Double {n}s for the computer. Suspicious.", "The computer rolled double {n}s. It's very pleased with itself."],
+    youWin: ["won. The computer is filing a complaint", "won. Was there ever any doubt", "won. The computer wants a rematch and a hug"],
+    youGammon: ["won with a gammon. Was that necessary? Yes", "won with a gammon. Absolute scenes"],
+    youBackgammon: ["won with a backgammon. Somebody check on the computer"],
+    aiWin: ["won. It got lucky and we both know it", "won this one. Enjoy it, computer. It won't last", "won. The dice were clearly bribed"]
+  };
   const rollText = () => G.dice[0]===G.dice[1] ? `double ${G.dice[0]}s` : `${G.dice[0]} and ${G.dice[1]}`;
   function describe(){
     const nm = names()[G.turn], you = G.mode==="ai";
     const ms = E.legal(E.view(G.s, G.turn), G.left);
-    if (!ms.length && !G.hist.length) return `${you?"You":nm} rolled ${rollText()}. No move fits this time.`;
-    if (!ms.length) return you ? "That's your turn. Tap Done, or Undo to change it." : `${nm}: tap Done, or Undo to change it.`;
+    if (!ms.length && !G.hist.length) return you ? `You rolled ${rollText()}. ${pickLine(BANTER.stuck)}` : `${nm} rolled ${rollText()}. No move fits this time.`;
+    if (!ms.length) return you ? pickLine(BANTER.done) : `${nm}: tap Done, or Undo to change it.`;
+    if (you && G.dice[0]===G.dice[1] && !G.hist.length) return pickLine(BANTER.doubles).replace("{n}", G.dice[0]);
     return you ? `You rolled ${rollText()}. Tap a checker, then where it goes.` : `${nm} rolled ${rollText()}.`;
   }
   function beginMove(){
@@ -694,6 +717,7 @@ if (typeof document !== "undefined") (() => {
     G.msg = msg; save(); draw();
     $("wonName").textContent = `${nm[winner]} wins`; $("wonSub").textContent = G.matchOver ? "the match" : kind===3 ? "a backgammon" : kind===2 ? "a gammon" : G.match ? `${pts} point${pts>1?"s":""}` : "this game";
     draw(); if (winner === 0 || G.mode !== "ai"){ petals(); sound("win"); }
+    if (winner === 0) tune("win");
     const f = G.facts !== false ? nextFact() : null; $("wonFact").innerHTML = f ? `<b>Did you know · ${f[0]}</b><span></span>` : ""; if (f) $("wonFact").querySelector("span").textContent = f[1];
   }
   function petals(){
@@ -717,11 +741,12 @@ if (typeof document !== "undefined") (() => {
     sel = null; dests = null; G.hist = [];
     if (G.s.off[pl] === 15){
       const r = E.result(G.s, pl);
-      finishGame(pl, r, r===3 ? "won with a backgammon" : r===2 ? "won with a gammon" : "won"); return;
+      const ai = G.mode==="ai";
+      finishGame(pl, r, !ai ? (r===3 ? "won with a backgammon" : r===2 ? "won with a gammon" : "won") : pl===1 ? pickLine(BANTER.aiWin) : pickLine(r===3 ? BANTER.youBackgammon : r===2 ? BANTER.youGammon : BANTER.youWin)); return;
     }
     G.turn = 1-pl; G.phase = "roll"; G.dice = null; G.left = []; G.startS = G.s;
-    G.msg = isAI(G.turn) ? `${names()[G.turn]} is rolling…` : (G.mode==="ai" ? "Your turn. Tap Roll." : `${names()[G.turn]}'s turn. Tap Roll.`);
-    save(); draw(); startTurn();
+    G.msg = isAI(G.turn) ? `${names()[G.turn]} is rolling…` : (G.mode==="ai" ? (aiHitYou ? pickLine(BANTER.theyHit) : pickLine(BANTER.yourRoll)) : `${names()[G.turn]}'s turn. Tap Roll.`);
+    aiHitYou = false; save(); draw(); startTurn();
   }
   function offerDouble(){
     const pl = G.turn; if (busy || !canDouble(pl)) return;
@@ -740,19 +765,19 @@ if (typeof document !== "undefined") (() => {
   }
   async function aiPlay(){
     busy = true; G.phase = "ai"; G.startS = G.s;
-    fact = (aiTurns++ % 2 === 0) ? nextFact() : null;   // every other turn, so it stays a treat
     const nm = names()[1];
     G.msg = `${nm} rolled ${rollText()}.`; draw(); await wait(900);
     let B = E.view(G.s, 1);
     const pick = E.choose(B, G.left.slice(), G.level, Math.random);
-    if (!pick.moves.length){ G.msg = `${nm} rolled ${rollText()} and can't move.`; draw(); await wait(1300); }
+    if (!pick.moves.length){ G.msg = pickLine(BANTER.aiStuck); draw(); await wait(1500); }
+    else if (G.dice[0]===G.dice[1]){ G.msg = pickLine(BANTER.aiDoubles).replace("{n}", G.dice[0]); draw(); }
     for (const m of pick.moves){
       const from = place(G.s, 1, m.f), spotHit = m.hit ? place(G.s, 0, 23-m.t) : null;
       B = E.apply(B, m); G.s = E.unview(B, 1); G.left = E.without(G.left, m.d);
       fly = [{from, to: place(G.s, 1, m.t)}]; if (m.hit) fly.push({from:spotHit, to:barSpot(0, G.s.bar[0]-1)});
+      if (m.hit) aiHitYou = true;
       sound(m.hit ? "hit" : m.t === -1 ? "off" : "move"); draw(); await wait(650);
     }
-    if (fact && G.facts !== false) await wait(1400);
     busy = false; endTurn();
   }
   function pathsFrom(B, left, f){
@@ -779,7 +804,7 @@ if (typeof document !== "undefined") (() => {
         if (m.hit){ hit = true; fly.push({from:spotHit, to:barSpot(1-me, G.s.bar[1-me]-1)}); } }
       if (dropped) fly = fly.filter(f => f.to.x === 402); else fly.push({from, to: place(G.s, me, c)});
       sound(hit ? "hit" : c === -1 ? "off" : "move");
-      sel = null; dests = null; G.msg = describe(); draw(); return;
+      sel = null; dests = null; G.msg = hit && G.mode==="ai" ? pickLine(BANTER.youHit) : describe(); draw(); return;
     }
     const ms = E.legal(B, G.left);
     if (c !== sel && ms.some(m => m.f === c)){ sel = c; dests = pathsFrom(B, G.left, c); }
@@ -833,35 +858,51 @@ if (typeof document !== "undefined") (() => {
     G.msg = "One good move is marked. Tap the marked spot to play it."; draw();
   });
   $("dblBtn").addEventListener("click", offerDouble);
-  // Radio: Coke Studio's official YouTube uploads, played in YouTube's own player. Nothing is copied or stored here.
-  const STATIONS = {pk:"UUM1VesJtJ9vTXcMLLr_FfdQ", in:"UUXuO_AmrcE16fDoNiq9JZZg"};
-  let station = null, yt = null, ytReady = null;
+  // Radio: songs from Coke Studio's official YouTube channels, played in YouTube's own player. Nothing is copied or stored here.
+  const STATIONS = {
+    pk:"-FGmU0YwPaA,-_ffFTGF8PE,-gD5ocQWyjU,-vAW6pFexXc,-ygfJNnGmNM,0GREXC24EKA,0p1UiUD1y6I,11Z0HzGtxL0,23m1hFcrT84,2OGc4VWQZ0Q,2UCwrjPwn4o,37bjcBcwb9g".split(","),
+    in:"--_P7oIInn8,-aQWZdwCOvQ,0JPTry2ix7w,2yo4PRLUfTU,4395wPEa0OU,4_PlutApZ4w,6CEBSwsAy-U,6IrKO1tn9vA,6T9wu_WDQWA,6_cuNJSc8OY,7HXNtluHI7M,7y37yUyKs78".split(",")
+  };
+  const VICTORY = "coJk0K40wqE";   // Ishqyaun Dhishqyaun, Sony Music India's official upload
+  let station = null, yt = null, ytOK = false, ytReady = null, pending = null;
+  const shuffled = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const k = Math.floor(Math.random()*(i+1)); [a[i],a[k]] = [a[k],a[i]]; } return a; };
   function loadYT(){
     if (ytReady) return ytReady;
     ytReady = new Promise(res => { window.onYouTubeIframeAPIReady = res; const t = document.createElement("script"); t.src = "https://www.youtube.com/iframe_api"; t.onerror = () => { $("nowPlaying").textContent = "The radio needs an internet connection."; }; document.head.appendChild(t); });
     return ytReady;
   }
-  const playing = () => yt && yt.getPlayerState && yt.getPlayerState() === 1;
+  const playing = () => ytOK && yt.getPlayerState() === 1;
   function radioUI(){
     $("rPlay").textContent = playing() ? "Pause" : "Play";
-    const d = yt && yt.getVideoData && yt.getVideoData();
-    $("nowPlaying").textContent = d && d.title ? d.title : "Coke Studio radio";
+    const d = ytOK && yt.getVideoData();
+    $("nowPlaying").textContent = d && d.title ? d.title : (station === "win" ? "Your victory song" : "Coke Studio radio. Tap Play.");
     document.querySelectorAll("#radioCtl [data-st]").forEach(b => b.setAttribute("aria-pressed", b.dataset.st === station));
   }
-  async function tune(st, play){
-    station = st; $("radio").hidden = !st; $("radioBtn").setAttribute("aria-pressed", !!st);
-    try{ localStorage.setItem("ladaku-station", st || ""); }catch(e){}
-    if (!st){ if (yt && yt.pauseVideo) yt.pauseVideo(); return; }
-    radioUI(); await loadYT();
-    const opts = {listType:"playlist", list:STATIONS[st], index:Math.floor(Math.random()*40)};
-    if (!yt) yt = new YT.Player("ytp", {width:"100%", height:"100%", host:"https://www.youtube-nocookie.com", playerVars:Object.assign({playsinline:1, rel:0, controls:0}, opts),
-      events:{onReady:() => { if (play) yt.playVideo(); radioUI(); }, onStateChange:radioUI, onError:() => { try{ yt.nextVideo(); }catch(e){} }}});
-    else if (yt.loadPlaylist){ play ? yt.loadPlaylist(opts) : yt.cuePlaylist(opts); }
+  function cue(st){
+    if (st === "win") yt.loadVideoById(VICTORY); else yt.loadPlaylist(shuffled(STATIONS[st]));
   }
-  $("radioBtn").addEventListener("click", () => { let last = "in"; try{ last = localStorage.getItem("ladaku-station") || "in"; }catch(e){} tune(station ? null : last, true); });
-  $("rPlay").addEventListener("click", () => { if (!yt || !yt.playVideo) return; playing() ? yt.pauseVideo() : yt.playVideo(); });
-  $("rNext").addEventListener("click", () => { if (yt && yt.nextVideo) yt.nextVideo(); });
-  $("radioCtl").addEventListener("click", e => { const b = e.target.closest("[data-st]"); if (b && b.dataset.st !== station) tune(b.dataset.st, true); });
+  async function tune(st){
+    station = st; $("radio").hidden = !st; $("radioBtn").setAttribute("aria-pressed", !!st);
+    if (st && st !== "win") try{ localStorage.setItem("ladaku-station", st); }catch(e){}
+    if (!st){ if (ytOK) yt.pauseVideo(); return; }
+    radioUI();
+    if (ytOK){ cue(st); return; }
+    pending = st; await loadYT();
+    if (!yt) yt = new YT.Player("ytp", {width:"100%", height:"100%", playerVars:{playsinline:1, rel:0, origin:location.origin},
+      events:{onReady:() => { ytOK = true; cue(pending); radioUI(); }, onStateChange:radioUI, onError:() => { try{ yt.nextVideo(); }catch(e){} }}});
+  }
+  $("radioBtn").addEventListener("click", () => { let last = "in"; try{ last = localStorage.getItem("ladaku-station") || "in"; }catch(e){} tune(station ? null : last); });
+  $("rPlay").addEventListener("click", () => { if (!ytOK) return; playing() ? yt.pauseVideo() : yt.playVideo(); });
+  $("rNext").addEventListener("click", () => { if (!ytOK) return; if (station === "win"){ let last = "in"; try{ last = localStorage.getItem("ladaku-station") || "in"; }catch(e){} tune(last); } else yt.nextVideo(); });
+  $("radioCtl").addEventListener("click", e => { const b = e.target.closest("[data-st]"); if (b && b.dataset.st !== station) tune(b.dataset.st); });
+  // always-on fun facts: a quiet line that changes every 12 seconds; tap for the next one
+  let factTimer = 0;
+  function rotateFact(){
+    const el = $("facts"); el.classList.add("swap");
+    setTimeout(() => { const f = nextFact(); $("factTag").textContent = "Did you know · " + f[0]; $("factText").textContent = f[1]; el.classList.remove("swap"); }, 350);
+    clearInterval(factTimer); factTimer = setInterval(rotateFact, 12000);
+  }
+  $("facts").addEventListener("click", rotateFact); rotateFact();
   const menu = $("menu");
   $("menuBtn").addEventListener("click", () => menu.classList.add("open"));
   $("closeBtn").addEventListener("click", () => menu.classList.remove("open"));

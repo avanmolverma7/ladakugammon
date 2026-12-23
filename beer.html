@@ -59,7 +59,7 @@ canvas{height:100%;max-width:100%;aspect-ratio:360/560;display:block;touch-actio
 const $ = id => document.getElementById(id), pick = a => a[Math.floor(Math.random() * a.length)];
 const W = 360, H = 560, L = 22, R = 338, FLOOR = 546, RIM = 96, DROPY = 52;
 // emoji, name, radius, colour
-const T = [["🌾","rice",14,"#e9dcc0"],["💧","paani",19,"#9fd4ff"],["🍋","nimbu",25,"#ffe45c"],["🥜","chakhna",31,"#dfae6c"],["☕","cutting chai",38,"#c98d55"],["🧃","ganne ka ras",45,"#b4dc72"],["🍹","mocktail",52,"#ff9a84"],["🥂","bubbly",59,"#ffe9a8"],["🍷","red",66,"#c2557a"],["🍺","schooner",73,"#f2bf45"],["🍺","RICE LAGER",82,"#fff3c4"]];
+const T = [["🌾","rice",18,"#e9dcc0"],["🍋","nimbu",26,"#ffe45c"],["🥜","chakhna",34,"#dfae6c"],["☕","cutting chai",43,"#c98d55"],["🍹","mocktail",52,"#ff9a84"],["🥂","bubbly",62,"#ffe9a8"],["🍺","schooner",73,"#f2bf45"],["🍺","RICE LAGER",84,"#fff3c4"]];
 const TOP = T.length - 1;
 const CAST = [
   ["🖥️", "The Computer", "One {x}. I lost at backgammon. Again.", "The Computer tips nothing and thanks you in binary."],
@@ -80,9 +80,9 @@ function say(t, ms){ const e = $("say"); e.textContent = t; e.classList.add("on"
 function beep(f, d, vol){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), v = AC.createGain(); o.type = "triangle"; o.frequency.value = f; v.gain.value = vol || .06; v.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.connect(v).connect(AC.destination); o.start(); o.stop(AC.currentTime + d); }catch(e){} }
 const buzz = n => { try{ navigator.vibrate && navigator.vibrate(n); }catch(e){} };
 
-function rndTier(){ const cap = Math.min(4, Math.max(2, st.max - 2)); const w = [5, 4, 3, 2, 1].slice(0, cap + 1); let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < w.length; i++){ if ((r -= w[i]) < 0) return i; } return 0; }
+function rndTier(){ const cap = Math.min(3, Math.max(2, st.max - 1)); const w = [4, 4, 3, 2].slice(0, cap + 1); let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < w.length; i++){ if ((r -= w[i]) < 0) return i; } return 0; }
 function newOrder(){
-  const lo = Math.max(3, st.max - 1), hi = Math.min(TOP, st.max + 1), t = Math.max(3, lo + Math.floor(Math.random() * (hi - lo + 1)));
+  const lo = Math.max(2, st.max), hi = Math.min(TOP, st.max + 1), t = Math.max(2, lo + Math.floor(Math.random() * (hi - lo + 1)));
   let c; do c = pick(CAST); while (st.order && c === st.order.c);
   st.order = {c, t};
   $("order").querySelector(".av").textContent = c[0];
@@ -102,7 +102,7 @@ function add(t, x, y){ const b = {t, r:T[t][2], x, y, vx:0, vy:0, age:0, pop:1};
 function drop(){
   if (st.mode !== "play" || st.cool > 0) return; const r = T[st.hold.t][2];
   const b = add(st.hold.t, Math.max(L + r, Math.min(R - r, st.hold.x)), DROPY); b.pop = 0; b.vy = 120;
-  st.hold.t = st.next; st.next = rndTier(); st.cool = .45; beep(260, .06, .04);
+  st.hold.t = st.next; st.next = rndTier(); st.cool = .3; beep(260, .06, .04);
 }
 function merge(a, b){
   a.dead = b.dead = true; const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2, t = a.t + 1;
@@ -141,7 +141,7 @@ function tick(dt){
 }
 function end(){
   st.mode = "over"; hud(); buzz(80); const nb = st.score > best; if (nb){ best = st.score; localStorage.setItem("lastcall-best", best); }
-  const m = st.max, line = m >= TOP ? "You made the rice lager. The bar is yours." : m >= 8 ? `You got to ${T[m][1]}. The rice lager was two merges away.` : `You got to ${T[m][1]}. The rice lager is waiting further up.`;
+  const m = st.max, line = m >= TOP ? "You made the rice lager. The bar is yours." : m >= TOP - 2 ? `You got to ${T[m][1]}. The rice lager was two merges away.` : `You got to ${T[m][1]}. The rice lager is waiting further up.`;
   setTimeout(() => sheet(`<p class="eyebrow">Glass overflowed</p><h1>${nb ? "New best." : "Last call."}</h1><p class="big">${st.score} points · ${st.served} served</p><p>${line}</p><div class="row">${T.map((t, i) => `<span style="opacity:${i <= m ? 1 : .25}">${i === TOP ? "👑" : t[0]}</span>`).join("")}</div><button id="again">One more round</button><a href="./">Back to the lane</a>`, start), 700);
 }
 function sheet(html, go){ $("sheet").innerHTML = html; $("card").hidden = false; const b = $("sheet").querySelector("button"); if (b) b.onclick = go; }

@@ -92,7 +92,7 @@ button{font:inherit;font-weight:800;color:var(--ivory);border-radius:20px;cursor
 <canvas id="map" class="glass" width="208" height="300"></canvas>
 <div id="side"><button id="view" class="glass" aria-label="Change view">👁</button><button id="honk" class="glass" aria-label="Honk">📯</button><button id="music" class="glass" aria-label="Car radio">🎵</button><button id="rant" class="glass" aria-label="Rant">🤬</button></div>
 <div id="rage"></div>
-<div id="radio" class="glass" hidden><div id="rf"><div id="ytp"></div></div><div id="rrow"><button id="stP">ਪੰਜਾਬੀ · Punjabi</button><button id="stC">Coke Studio</button></div><div id="np">Pick a station</div><div id="rrow2"><button id="rPlay" aria-label="Play or pause">▶</button><button id="rNext" aria-label="Next song">⏭</button><button id="rHide">Tuck away</button></div></div>
+<div id="radio" class="glass" hidden><div id="rf"><div id="ytp"></div></div><div id="rrow"><button id="stM">Mine 💙</button><button id="stP">ਪੰਜਾਬੀ · Punjabi</button><button id="stC">Coke Studio</button></div><div id="np">Pick a station</div><div id="rrow2"><button id="rPlay" aria-label="Play or pause">▶</button><button id="rNext" aria-label="Next song">⏭</button><button id="rHide">Tuck away</button></div></div>
 <div id="say" class="glass"></div>
 <div id="dash" class="glass"><div id="spd">0</div><small>KM/H</small><div id="meta"><span id="gear">P</span><span id="batt">⚡ 86%</span><span id="range">248 km</span></div></div>
 <div id="steer" class="ctl"><button id="left" class="glass" aria-label="Steer left">◀</button><button id="right" class="glass" aria-label="Steer right">▶</button></div>
@@ -458,6 +458,7 @@ function size(){ renderer.setSize(innerWidth, innerHeight, false); cam.aspect = 
 
 
 /* ---------- the car radio: Punjabi and Coke Studio, through YouTube's own player ---------- */
+const MINE = ["pcAZG-efk1c", "emEbv18hm7A", "B-puUaF7hEE", "JNf6yKLbGk8", "FPoDwu3odT8", "i52TYO13Nyg", "-YlmnPh-6rE", "bye9GqbMTdM", "69-yupf0pAY", "bP8ATWCvqzw", "mG_bs463P8g", "LUgpPmj6nR8", "LV_wiOhO40Q", "2Lj29QFS25w", "y8CYtCgghvE", "R1XIXSXKuCw", "krC4-FiG-rM", "ccviI2q9HTE", "Mc2-YM9Bhu4", "to87p7Lj0W4", "wIhMK0G2lPY", "JCqHquSW9QQ", "YnVOVkLzbGs", "OnyunGuIhJ8", "RatDV50alQE", "52XrMv3Vu2Q", "KJk42z9AzGU", "BVi_9_uE1jg", "1OAjeECW90E", "hs6wbW3TRmw", "ozG0O5DOmPk", "OWl9p3oFKgg", "Js4CLSsH--c", "LhOkdYtqUVQ", "Ho0iZGbLOAA", "vsdyNhH8DfA", "i-PZyCWMTA4", "ohz9mrCATUI", "JvJejtRc13U", "OD7d1e1mwyQ", "ALZzTBqDvL4", "1_zgKRBrT0Y", "h2zgB93KANE", "4NJlUribp3c", "aWb8z-KhZdo", "WGj2RBRltEM", "SVk8_HoQ4eA", "Ikr8TRvP9Xo", "wjMAT9y9ju4", "KMS2t2BsezE", "dvLm14-zDM8", "zSWNWWREtsI", "mSxy1LjNiJQ", "R0TPoMzak4Q", "jSPpbOGnFgk", "zSGhyrF7YVo", "FcdOLKx2XG8", "GIuZUCpm9hc", "LrkMczxtmS4", "SloVvZdNuXA", "dxp6sdHJ8kA", "wJ2Uqer6vcQ", "9wT1s96JIb0", "uck5s156F4I", "2Hwp0tA7IAM", "Cx3QmqV2pHg", "qdHu50MToWE", "FT3D1Cu6g10", "w44dlsnJ1no", "7NcVNt7zQJM", "AlZEdyo6uwY", "qoX6AKuYWL8", "RhD0YjG1vZA", "zON0hoRwqSw", "LpmVp6s-UiY", "9tDzvJMXDRw", "B7PnQBn5k_E", "KrT_0J6m6y8", "XIJHg1XWR7o", "tT4d1LQy4es", "JQbjS0_ZfJ0", "rT7aDgdPDYQ", "DRjWU5BdO-g", "dMs1g2fZgN4", "XsSQ00g7EX8", "HAQQUDbuudY", "L4sbDxR22z4", "zWGLC-YVcv4", "xQNzHASFlnw", "qgt-Z-aVlZg", "ImKY6TZEyrI", "ABf-95xn5b0", "-E4ZyRzS8Z8"];
 const PUNJABI = ["dCmp56tSSmA","cl0a3i2wFcc","mH_LFkWxpI0","jADTdg-o8i0","MsTW5cyWKj4","RQaVzbxZqXY","_83lS5rKrOw","G8PU1HjZZj4","mZQH8CPQ-wo","kqh7WidGwc4","cXUndHRKmXQ","9wTEmuv6SvU","p0eOkWEAheE","YwtvQ23_-34","vsWxs1tuwDk"];
 const COKE = ["t7wSjy9Lv-o","mYWQ9dyBFlQ","5U9uP6riAZM","wlaZSx6tqRo","1gukvtH_a3I","L-9s4nTLSdA","tL5sYdlk20I","pjQyBF2gwjQ","L9CfCjedhPE","lypisKZEcdQ","O_H2xVrCVKk","h89PrRNHV-E","xj6FfNmzCHY","ZwR-SyuhN6I","_Zo38OLmbRQ","5QFL3JzEgrc","0Ehp0lTRHuM","dS_wr57Zpis"];
 let yt = null, ytOK = false, ytP = null, q = [], qi = 0, musicOn = false, pending = null;
@@ -465,7 +466,7 @@ const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const
 const loadYT = () => ytP || (ytP = new Promise(res => { window.onYouTubeIframeAPIReady = res; const t = document.createElement("script"); t.src = "https://www.youtube.com/iframe_api"; t.onerror = () => { $("np").textContent = "The radio needs internet."; }; document.head.appendChild(t); }));
 const nextSong = () => { if (!q.length) return; qi = (qi + 1) % q.length; if (ytOK) yt.loadVideoById(q[qi]); };
 async function tune(which){
-  $("stP").classList.toggle("on", which === "P"); $("stC").classList.toggle("on", which === "C"); q = shuf(which === "P" ? PUNJABI : COKE); qi = 0;
+  $("stM").classList.toggle("on", which === "M"); $("stP").classList.toggle("on", which === "P"); $("stC").classList.toggle("on", which === "C"); q = shuf(which === "M" ? MINE : which === "P" ? PUNJABI : COKE); qi = 0;
   if (ytOK){ yt.loadVideoById(q[0]); return; } pending = q[0]; $("np").textContent = "Tuning in… tap the video once if it stays quiet"; await loadYT();
   if (!yt) yt = new YT.Player("ytp", {width:"100%", height:"100%", videoId:pending, playerVars:{playsinline:1, rel:0, origin:location.origin},
     events:{onReady:() => { ytOK = true; try{ if (pending !== yt.getVideoData().video_id) yt.loadVideoById(pending); else yt.playVideo(); }catch(e){} },
@@ -474,7 +475,7 @@ async function tune(which){
 }
 const tap = (id, fn) => $(id).addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); fn(); });
 tap("music", () => { const r = $("radio"); if (r.hidden){ r.hidden = false; r.classList.remove("mini"); } else r.classList.toggle("mini"); });
-tap("rant", rant); tap("stP", () => tune("P")); tap("stC", () => tune("C")); tap("rNext", nextSong); tap("rHide", () => $("radio").classList.add("mini"));
+tap("rant", rant); tap("stM", () => tune("M")); tap("stP", () => tune("P")); tap("stC", () => tune("C")); tap("rNext", nextSong); tap("rHide", () => $("radio").classList.add("mini"));
 tap("rPlay", () => { if (!ytOK) return tune("P"); musicOn ? yt.pauseVideo() : yt.playVideo(); });
 
 /* ---------- controls ---------- */

@@ -4,58 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#070b18">
-<title>Ladaku's Round · The cards decide when you sip</title>
+<title>Last Call, Ladaku · Merge your way to a rice lager</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@600;800&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <style>
-:root{--brass:#c9a45c;--brass-hi:#f0d79a;--ivory:#f4ecdf;--sky:#bfd7f2;--ink:#070b18;--gold:#f2bf45;--sway:0deg}
+:root{--brass:#c9a45c;--brass-hi:#f0d79a;--ivory:#f4ecdf;--sky:#bfd7f2;--ink:#070b18;--gold:#f2bf45}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:radial-gradient(120% 80% at 50% 0%,#1b2a5c 0%,#0b1330 45%,var(--ink) 100%);color:var(--ivory);font-family:Nunito,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:radial-gradient(120% 80% at 50% 0%,#1b2a5c 0%,#0b1330 45%,var(--ink) 100%);color:var(--ivory);font-family:Nunito,system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center}
 #hud{width:100%;max-width:520px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 4px}
 #hud a{color:var(--ivory);text-decoration:none;font-weight:800;font-size:22px;line-height:1;padding:6px 13px;border:1px solid #33457a;border-radius:999px;background:#14224a}
 #title{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:19px;line-height:1.1}
 #title small{display:block;font-family:Nunito,sans-serif;font-size:12px;font-weight:800;color:var(--sky)}
-#dots{display:flex;gap:3px;flex-wrap:wrap;max-width:96px;justify-content:flex-end}
-#dots i{width:7px;height:7px;border-radius:50%;background:#26376e}#dots i.on{background:var(--gold)}
-#bar{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:flex-end;padding:2px 22px 0}
-.who{display:flex;align-items:flex-end;gap:8px}.who.r{flex-direction:row-reverse;text-align:right}
-.who svg{width:54px;height:74px;overflow:visible}.who.r svg{width:42px;height:58px}
-.who b{display:block;font-family:"Baloo 2",sans-serif;font-size:15px;line-height:1}
-.who span{font-size:12px;font-weight:800;color:var(--sky)}
-.liq{transition:transform .9s cubic-bezier(.3,1.3,.5,1)}
-.wave{animation:wave 2.4s linear infinite}@keyframes wave{to{transform:translateX(-40px)}}
-.gulp svg{animation:gulp .7s ease}@keyframes gulp{30%{transform:rotate(-16deg) translateY(-6px)}60%{transform:rotate(-16deg) translateY(-6px)}}
-.who.r.gulp svg{animation-name:gulpR}@keyframes gulpR{30%,60%{transform:rotate(16deg) translateY(-6px)}}
-#stage{flex:1;min-height:0;width:100%;max-width:520px;position:relative;display:flex;align-items:center;justify-content:center;padding:10px 18px}
-#deck{position:relative;width:100%;height:100%;max-height:440px;animation:sway 5s ease-in-out infinite}
-@keyframes sway{0%,100%{transform:rotate(calc(var(--sway) * -1))}50%{transform:rotate(var(--sway))}}
-.c{position:absolute;inset:0;border-radius:26px;padding:20px 20px 18px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(160deg,#fbf3e2,#efe0c0);color:#231a0a;box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 0 0 5px #fff8,inset 0 0 0 6px #c9a45c;touch-action:none;will-change:transform}
-.c.back{transform:translateY(10px) scale(.95);filter:brightness(.72)}
-.c.in{animation:deal .38s cubic-bezier(.2,1.2,.4,1)}@keyframes deal{from{transform:translateY(40px) scale(.9);opacity:0}}
-.c.out{transition:transform .38s ease-in,opacity .38s}
-.c .k{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:#9a6a12;display:flex;justify-content:space-between}
-.c h2{margin:0;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(24px,7vw,32px);line-height:1.12;flex:1;display:flex;align-items:center}
-.c .how{margin:0;font-size:14px;font-weight:800;color:#6b5324}
-.c .res{margin:0;font-family:Caveat,cursive;font-size:26px;line-height:1.1;color:#8a2f1c;min-height:30px}
-.stamp{position:absolute;top:22px;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:22px;padding:2px 12px;border:3px solid;border-radius:10px;opacity:0;pointer-events:none}
-.stamp.l{right:18px;color:#3f6aa8;transform:rotate(12deg)}.stamp.r{left:18px;color:#b5741a;transform:rotate(-12deg)}
-.opts{display:flex;flex-direction:column;gap:8px}
-.opts button{min-height:50px;border-radius:14px;border:2px solid #c9a45c;background:#fffaf0;color:#231a0a;font:inherit;font-weight:800;font-size:16px;padding:6px 12px;text-align:left}
-.opts button.ok{background:#cfeecb;border-color:#3d8a3a}.opts button.no{background:#f6cfc6;border-color:#b0452f}
-.mg{flex:1;min-height:120px;position:relative;border-radius:16px;background:#231a0a;overflow:hidden}
-.mg .fill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#f6d873,#d59a22)}
-.mg .fill:before{content:"";position:absolute;left:0;right:0;top:-10px;height:12px;background:#fff8e6;border-radius:8px 8px 0 0}
-.mg .band{position:absolute;left:0;right:0;bottom:70%;height:13%;border-top:3px dashed #7fe7ff;border-bottom:3px dashed #7fe7ff;background:rgba(127,231,255,.16)}
-.mg .band:after{content:"stop here";position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:800;color:#7fe7ff}
-.bub{position:absolute;bottom:-56px;width:52px;height:52px;border-radius:50%;border:2px solid #fff8e6;background:radial-gradient(circle at 35% 30%,#fff8e6,#f2bf45 60%,#c98a1a);animation:rise linear forwards;padding:0}
-@keyframes rise{to{transform:translateY(-330px)}}
-#say{position:absolute;left:50%;top:0;transform:translateX(-50%);max-width:94%;padding:5px 16px;border-radius:999px;background:rgba(7,11,24,.9);border:1px solid rgba(240,215,154,.4);font-family:Caveat,cursive;font-size:23px;line-height:1.1;color:var(--brass-hi);text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;z-index:4}
+#score{text-align:right;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:24px;line-height:1;color:var(--brass-hi)}
+#score small{display:block;font-family:Nunito,sans-serif;font-size:11px;font-weight:800;color:var(--sky)}
+#order{width:calc(100% - 24px);max-width:496px;display:flex;gap:10px;align-items:center;padding:7px 12px;border-radius:16px;background:rgba(20,34,74,.9);border:1px solid #33457a;min-height:54px}
+#order .av{font-size:30px;line-height:1}
+#order .tx{flex:1;font-size:14px;font-weight:800;line-height:1.25}
+#order .tx i{display:block;font-style:normal;font-family:Caveat,cursive;font-size:20px;line-height:1.05;color:var(--brass-hi)}
+#order .want{font-size:13px;font-weight:800;text-align:center;color:var(--sky);white-space:nowrap}
+#order .want b{display:block;font-size:30px;line-height:1.1}
+#order.hit{animation:hit .5s}@keyframes hit{40%{transform:scale(1.05);background:#2c6a3a}}
+#stage{flex:1;min-height:0;width:100%;display:flex;justify-content:center;position:relative;padding-top:6px}
+canvas{height:100%;max-width:100%;aspect-ratio:360/560;display:block;touch-action:none}
+#say{position:absolute;left:50%;top:12px;transform:translateX(-50%);max-width:92%;padding:5px 16px;border-radius:999px;background:rgba(7,11,24,.9);border:1px solid rgba(240,215,154,.4);font-family:Caveat,cursive;font-size:23px;line-height:1.1;color:var(--brass-hi);text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;z-index:4}
 #say.on{opacity:1}
-#pad{width:100%;max-width:520px;display:flex;gap:10px;padding:6px 14px calc(12px + env(safe-area-inset-bottom,0px));min-height:84px}
-#pad button{flex:1;min-height:64px;border-radius:20px;font:inherit;font-weight:800;font-size:17px;color:var(--ivory);background:linear-gradient(#1c2c5a,#14224a);border:1px solid #33457a;touch-action:manipulation}
-#pad button.sip{background:linear-gradient(#f6d873,#c9992e);color:#1d1404;border-color:#8a6a2a}
-#pad button:active{transform:translateY(2px)}
+#foot{width:100%;max-width:520px;display:flex;gap:8px;align-items:center;padding:6px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+#chain{flex:1;display:flex;gap:1px;align-items:center;justify-content:space-between;font-size:17px}
+#chain span{opacity:.28;filter:grayscale(1);transition:all .3s}#chain span.on{opacity:1;filter:none}#chain span.now{transform:scale(1.35)}
+#shake{font:inherit;font-weight:800;font-size:14px;min-height:46px;padding:0 12px;border-radius:16px;border:1px solid #a3402c;background:linear-gradient(#c8553a,#8a2f1c);color:#fff}
+#shake:disabled{opacity:.35}
 #card{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,7,16,.86);z-index:6}
 #card[hidden]{display:none}
 #sheet{width:100%;max-width:410px;max-height:100%;overflow:auto;background:linear-gradient(#14224a,#0e1832);border:1px solid #33457a;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 44px rgba(0,0,0,.6)}
@@ -64,163 +42,155 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 80% at 50% 0%,#1b
 #sheet p{margin:0;font-size:16px;line-height:1.45;font-weight:600;color:var(--sky)}
 #sheet ol{margin:0;padding-left:20px;font-size:16px;font-weight:700;line-height:1.5}
 #sheet .big{font-family:Caveat,cursive;font-size:32px;color:var(--brass-hi);line-height:1.1}
+#sheet .row{font-size:22px;letter-spacing:1px;text-align:center}
 #sheet button,#sheet a{min-height:54px;font:inherit;font-size:18px;font-weight:800;background:linear-gradient(#e2c27a,#b88e3e);color:#1d1404;border:1px solid #8a6a2a;border-radius:18px;display:flex;align-items:center;justify-content:center;text-decoration:none}
 #sheet a{background:linear-gradient(#1c2c5a,#14224a);color:var(--ivory);border-color:#33457a;font-size:15px;min-height:46px}
 </style>
 </head>
 <body>
 <div id="wrap">
-  <div id="hud"><a href="./" aria-label="Back to the lane">‹</a><div id="title">Ladaku's Round<small id="sub">The cards decide when you sip</small></div><div id="dots"></div></div>
-  <div id="bar">
-    <div class="who" id="me"><svg viewBox="0 0 80 110"></svg><div><b>Ladaku</b><span id="meN">0 sips</span></div></div>
-    <div class="who r" id="pc"><svg viewBox="0 0 80 110"></svg><div><b>Computer</b><span id="pcN">0 sips</span></div></div>
-  </div>
-  <div id="stage"><div id="deck"></div><div id="say"></div></div>
-  <div id="pad"></div>
-  <div id="card" hidden><div id="sheet"></div></div>
+  <div id="hud"><a href="./" aria-label="Back to the lane">‹</a><div id="title">Last Call, Ladaku<small>Same + same = something better</small></div><div id="score">0<small>best 0</small></div></div>
+  <div id="order"><div class="av"></div><div class="tx"></div><div class="want"></div></div>
+  <div id="stage"><canvas id="c" width="360" height="560"></canvas><div id="say"></div><div id="card"><div id="sheet"></div></div></div>
+  <div id="foot"><div id="chain"></div><button id="shake">🤬 Shake</button></div>
 </div>
 <script>
 "use strict";
 const $ = id => document.getElementById(id), pick = a => a[Math.floor(Math.random() * a.length)];
-const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const W = 360, H = 560, L = 22, R = 338, FLOOR = 546, RIM = 96, DROPY = 52;
+// emoji, name, radius, colour
+const T = [["🌾","rice",14,"#e9dcc0"],["💧","paani",19,"#9fd4ff"],["🍋","nimbu",25,"#ffe45c"],["🥜","chakhna",31,"#dfae6c"],["☕","cutting chai",38,"#c98d55"],["🧃","ganne ka ras",45,"#b4dc72"],["🍹","mocktail",52,"#ff9a84"],["🥂","bubbly",59,"#ffe9a8"],["🍷","red",66,"#c2557a"],["🍺","schooner",73,"#f2bf45"],["🍺","RICE LAGER",82,"#fff3c4"]];
+const TOP = T.length - 1;
+const CAST = [
+  ["🖥️", "The Computer", "One {x}. I lost at backgammon. Again.", "The Computer tips nothing and thanks you in binary."],
+  ["🐈", "The lane cat", "{x}. In a saucer. Now.", "A slow blink. From a cat, that's a tip."],
+  ["🦘", "A kangaroo from Sydney", "Oi, one {x}, mate.", "Too easy. Legend."],
+  ["🛺", "The auto-wala who cut you off", "Madam, sorry for earlier. Ek {x}?", "He indicated on the way out. Progress."],
+  ["🚙", "Your Punch EV", "{x}. I'm at 19%. Don't ask.", "The Punch beeps twice. That means love."],
+  ["🎲", "The dice", "{x}. We owe you a double six.", "The dice promise nothing. As usual."],
+  ["🐄", "The cow from the Koba road", "{x}. I have all day. So does the traffic.", "The cow does not move. But it is pleased."],
+  ["🧑‍🍳", "The pani puri bhaiya", "{x} for me. Teekha for you.", "He adds one extra puri. Sukha, free."],
+  ["📻", "The radio", "{x}, and turn me up.", "Next song's on the house."]
+];
+const MERGE = ["Oho!", "Smooth.", "Kya baat.", "Bartender hands.", "Ek dum mast.", "That's the stuff."];
 
-const GUILTY = [
-  "you've ever said “bas ek” and then had two.",
-  "“arvo” or “no worries” still slips out of you.",
-  "you've turned a price into Aussie dollars in your head this year.",
-  "you've thought of the perfect comeback three hours after the argument.",
-  "someone cut you off on the road this month and heard about it.",
-  "you've blamed the dice.",
-  "you know one Coke Studio song word for word.",
-  "you've typed “on my way” while still at home.",
-  "you miss a proper flat white.",
-  "you've turned a Punjabi song all the way up, alone in the car.",
-  "a cold rice lager has ever fixed a bad day.",
-  "you've looked something up mid-argument just to win.",
-  "you've opened the fridge, shut it, and opened it again hoping.",
-  "you've said “five minutes” and taken forty.",
-  "you've watched the Punch's battery drop under 20% and kept going.",
-  "you've ordered “just something small” and then eaten off another plate.",
-  "you've replayed a voice note of yourself before sending it.",
-  "you've said “I'm not hungry” and then finished the fries."
-];
-const QUIZ = [
-  ["What does the rice do in a rice lager?", ["Makes it lighter and crisper", "Makes it heavier and sweeter", "Adds the bubbles"], 0, "Rice ferments clean, so the beer comes out light and dry."],
-  ["Lager yeast does its best work when it's…", ["Cold", "Warm"], 0, "Lagers ferment cold and slow. Ales like it warm."],
-  ["“Lager” comes from a German word meaning…", ["To store", "Light", "Golden"], 0, "Lagern: to store. It was kept in cold cellars for weeks."],
-  ["The foam on top of a beer is called the…", ["Head", "Cap", "Crown"], 0, "A good head keeps the smell in the glass."],
-  ["A schooner in Sydney holds about…", ["285 ml", "425 ml", "570 ml"], 1, "425 ml. 570 is a pint."],
-  ["Which country drinks the most beer per person?", ["Australia", "Germany", "Czech Republic"], 2, "The Czechs, by a long way, year after year."],
-  ["The right way to pour:", ["Glass straight, pour fast", "Tilt the glass, straighten at the end"], 1, "Tilt first, straighten to build the head."],
-  ["Asahi Super Dry comes from…", ["Japan", "South Korea", "Thailand"], 0, "Japan, 1987. Brewed with rice."]
-];
-const DARES = [
-  ["Say “kaccha papad, pakka papad” five times, fast.", "Out loud. No one's judging. The Computer is."],
-  ["Name five Aussie animals in five seconds.", "Kangaroo is free. The other four are on you."],
-  ["Stand on one leg and count to ten.", "Glass stays in your hand."],
-  ["Say “rice lager” in your best Aussie accent.", "Then your best Gujarati-aunty accent."],
-  ["Hum a Coke Studio song for ten seconds.", "Humming only. No words."]
-];
-const RULES = [
-  ["Double trouble", "Your next 3 sips count double.", s => { s.mult = 2; s.multLeft = 3; }],
-  ["Lefty", "Glass in your left hand till the round ends. Caught using the right one? Sip.", () => {}],
-  ["Cheers first", "Before every sip this round, say “cheers” out loud. Even alone.", () => {}]
-];
-const YES = ["Knew it.", "Noted. Filed. Will be used.", "No hesitation at all.", "The Computer saw that coming.", "Pakdi gayi.", "Honesty. Rare. Respect."];
-const NO = ["Hmm. The Computer is suspicious.", "Sure. Sure.", "Clean record. For now.", "Bilkul innocent. Of course.", "The Computer will ask around."];
-
-let st, sayT, AC;
-function say(t, ms){ const e = $("say"); e.textContent = t; e.classList.add("on"); clearTimeout(sayT); sayT = setTimeout(() => e.classList.remove("on"), ms || 2400); }
+const cv = $("c"), g = cv.getContext("2d");
+let st, sayT, AC, last = 0, best = +(localStorage.getItem("lastcall-best") || 0);
+function say(t, ms){ const e = $("say"); e.textContent = t; e.classList.add("on"); clearTimeout(sayT); sayT = setTimeout(() => e.classList.remove("on"), ms || 2200); }
 function beep(f, d, vol){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), v = AC.createGain(); o.type = "triangle"; o.frequency.value = f; v.gain.value = vol || .06; v.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.connect(v).connect(AC.destination); o.start(); o.stop(AC.currentTime + d); }catch(e){} }
-const clink = () => { beep(1900, .25); setTimeout(() => beep(2500, .3), 60); navigator.vibrate && navigator.vibrate(18); };
+const buzz = n => { try{ navigator.vibrate && navigator.vibrate(n); }catch(e){} };
 
-function glass(el, id){ el.querySelector("svg").innerHTML = `<defs><clipPath id="cp${id}"><path d="M12 6H68L60 104H20Z"/></clipPath><linearGradient id="lg${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8dc7a"/><stop offset="1" stop-color="#d1941d"/></linearGradient></defs><g clip-path="url(#cp${id})"><g class="liq"><rect x="0" y="14" width="80" height="100" fill="url(#lg${id})"/><path class="wave" d="M0 14 Q10 8 20 14 T40 14 T60 14 T80 14 T100 14 T120 14 V2 H0Z" fill="#fff8e6"/><rect x="0" y="4" width="120" height="8" fill="#fff8e6"/></g></g><path d="M12 6H68L60 104H20Z" fill="rgba(255,255,255,.07)" stroke="#bfd7f2" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 16L27 92" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-linecap="round"/>`; }
-function paint(){
-  $("me").querySelector(".liq").style.transform = `translateY(${(1 - st.level) * 92}px)`;
-  $("pc").querySelector(".liq").style.transform = `translateY(${(1 - st.clevel) * 92}px)`;
-  $("meN").textContent = st.sips + (st.sips === 1 ? " sip" : " sips"); $("pcN").textContent = st.comp + (st.comp === 1 ? " sip" : " sips");
-  $("dots").innerHTML = st.deck.map((_, i) => `<i class="${i <= st.i ? "on" : ""}"></i>`).join("");
-  document.documentElement.style.setProperty("--sway", Math.min(2.4, st.sips * .22) + "deg");
+function rndTier(){ const cap = Math.min(4, Math.max(2, st.max - 2)); const w = [5, 4, 3, 2, 1].slice(0, cap + 1); let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < w.length; i++){ if ((r -= w[i]) < 0) return i; } return 0; }
+function newOrder(){
+  const lo = Math.max(3, st.max - 1), hi = Math.min(TOP, st.max + 1), t = Math.max(3, lo + Math.floor(Math.random() * (hi - lo + 1)));
+  let c; do c = pick(CAST); while (st.order && c === st.order.c);
+  st.order = {c, t};
+  $("order").querySelector(".av").textContent = c[0];
+  $("order").querySelector(".tx").innerHTML = `${c[1]}<i>“${c[2].replace("{x}", T[t][1][0].toUpperCase() + T[t][1].slice(1).toLowerCase())}”</i>`;
+  $("order").querySelector(".want").innerHTML = `make a<b>${t === TOP ? "👑" : ""}${T[t][0]}</b>`;
 }
-function sip(who, n){
-  const el = $(who === "me" ? "me" : "pc"); el.classList.remove("gulp"); void el.offsetWidth; el.classList.add("gulp"); clink();
-  if (who === "me"){ if (st.multLeft > 0){ n *= st.mult; st.multLeft--; } st.sips += n; st.level -= .14 * n; if (st.level < .05){ st.pints++; setTimeout(() => { st.level = 1; paint(); say("Glass empty. Bhaiya, ek aur!"); }, 1100); st.level = 0; } }
-  else { st.comp += n; st.clevel -= .2 * n; if (st.clevel < .05){ st.clevel = 0; setTimeout(() => { st.clevel = 1; paint(); }, 1100); } }
-  paint();
+function hud(){
+  $("score").innerHTML = `${st.score}<small>best ${Math.max(best, st.score)}</small>`;
+  $("chain").innerHTML = T.map((t, i) => `<span class="${i <= st.max ? "on" : ""} ${i === st.max ? "now" : ""}">${i === TOP ? "👑" : t[0]}</span>`).join("");
+  $("shake").disabled = st.shakes < 1 || st.mode !== "play"; $("shake").textContent = `🤬 Shake ×${st.shakes}`;
 }
+function start(){
+  st = {mode:"play", b:[], fx:[], bub:[], score:0, max:0, served:0, shakes:1, hold:{t:0, x:W / 2}, next:1, cool:0, danger:0, order:null, t:0};
+  st.hold.t = rndTier(); st.next = rndTier(); newOrder(); hud(); $("card").hidden = true;
+}
+function add(t, x, y){ const b = {t, r:T[t][2], x, y, vx:0, vy:0, age:0, pop:1}; st.b.push(b); return b; }
+function drop(){
+  if (st.mode !== "play" || st.cool > 0) return; const r = T[st.hold.t][2];
+  const b = add(st.hold.t, Math.max(L + r, Math.min(R - r, st.hold.x)), DROPY); b.pop = 0; b.vy = 120;
+  st.hold.t = st.next; st.next = rndTier(); st.cool = .45; beep(260, .06, .04);
+}
+function merge(a, b){
+  a.dead = b.dead = true; const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2, t = a.t + 1;
+  st.fx.push({k:"ring", x, y, r:T[Math.min(t, TOP)][2], life:.45, c:T[Math.min(t, TOP)][3]});
+  if (a.t === TOP){ st.score += 5000; st.shakes++; say("Two rice lagers. CHEERS! 🍻", 3200); beep(1900, .3); setTimeout(() => beep(2500, .4), 70); buzz([30, 40, 60]); return; }
+  const n = add(t, x, y); n.vy = -60; st.score += (t + 1) * (t + 2) * 5; beep(330 + t * 70, .16); buzz(12);
+  if (t > st.max){ st.max = t; say(t === TOP ? "RICE LAGER. That's the one. 👑" : `New: ${T[t][0]} ${T[t][1]}!`, t === TOP ? 3600 : 1800); if (t === TOP) st.score += 2000; }
+  else if (Math.random() < .25) say(pick(MERGE), 1100);
+  if (st.order && t === st.order.t){ st.fx.push({k:"fly", x, y, t, life:.7}); st.served++; st.score += t * 60; st.shakes = Math.min(3, st.shakes + 1); const c = st.order.c; $("order").classList.remove("hit"); void $("order").offsetWidth; $("order").classList.add("hit"); setTimeout(() => say(c[3], 2600), 250); setTimeout(newOrder, 900); }
+  hud();
+}
+function physics(dt){
+  const B = st.b;
+  for (const b of B){ b.age += dt; b.pop = Math.min(1, b.pop + dt * 6); b.vy += 1500 * dt; b.vx *= .995; b.x += b.vx * dt; b.y += b.vy * dt; }
+  for (let it = 0; it < 6; it++){
+    for (let i = 0; i < B.length; i++){ const a = B[i]; if (a.dead) continue;
+      for (let j = i + 1; j < B.length; j++){ const b = B[j]; if (b.dead) continue;
+        const dx = b.x - a.x, dy = b.y - a.y, rr = a.r + b.r, d2 = dx * dx + dy * dy; if (d2 >= rr * rr) continue;
+        if (a.t === b.t && it === 0){ merge(a, b); if (a.dead) break; continue; }
+        const d = Math.sqrt(d2) || .01, nx = dx / d, ny = dy / d, ov = rr - d, ma = a.r * a.r, mb = b.r * b.r, wa = mb / (ma + mb), wb = ma / (ma + mb);
+        a.x -= nx * ov * wa; a.y -= ny * ov * wa; b.x += nx * ov * wb; b.y += ny * ov * wb;
+        const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (vn < 0){ const j2 = -1.12 * vn; a.vx -= nx * j2 * wa; a.vy -= ny * j2 * wa; b.vx += nx * j2 * wb; b.vy += ny * j2 * wb; }
+      }
+    }
+    for (const b of B){ if (b.x < L + b.r){ b.x = L + b.r; if (b.vx < 0) b.vx *= -.25; } if (b.x > R - b.r){ b.x = R - b.r; if (b.vx > 0) b.vx *= -.25; } if (b.y > FLOOR - b.r){ b.y = FLOOR - b.r; if (b.vy > 0) b.vy *= -.15; b.vx *= .9; } }
+  }
+  st.b = B.filter(b => !b.dead);
+}
+function tick(dt){
+  st.t += dt; st.cool = Math.max(0, st.cool - dt);
+  for (const f of st.fx) f.life -= dt; st.fx = st.fx.filter(f => f.life > 0);
+  if (st.mode !== "play") return;
+  physics(dt / 2); physics(dt / 2);
+  const over = st.b.some(b => b.age > 1.1 && b.y - b.r < RIM); st.danger = over ? st.danger + dt : Math.max(0, st.danger - dt * 2);
+  if (st.danger > 2.4) end();
+}
+function end(){
+  st.mode = "over"; hud(); buzz(80); const nb = st.score > best; if (nb){ best = st.score; localStorage.setItem("lastcall-best", best); }
+  const m = st.max, line = m >= TOP ? "You made the rice lager. The bar is yours." : m >= 8 ? `You got to ${T[m][1]}. The rice lager was two merges away.` : `You got to ${T[m][1]}. The rice lager is waiting further up.`;
+  setTimeout(() => sheet(`<p class="eyebrow">Glass overflowed</p><h1>${nb ? "New best." : "Last call."}</h1><p class="big">${st.score} points · ${st.served} served</p><p>${line}</p><div class="row">${T.map((t, i) => `<span style="opacity:${i <= m ? 1 : .25}">${i === TOP ? "👑" : t[0]}</span>`).join("")}</div><button id="again">One more round</button><a href="./">Back to the lane</a>`, start), 700);
+}
+function sheet(html, go){ $("sheet").innerHTML = html; $("card").hidden = false; const b = $("sheet").querySelector("button"); if (b) b.onclick = go; }
 
-function build(){
-  const d = [...shuffle(GUILTY).slice(0, 6).map(t => ({k:"g", t})), ...shuffle(QUIZ).slice(0, 3).map(q => ({k:"q", q})), ...shuffle(DARES).slice(0, 2).map(x => ({k:"d", x})), {k:"pour"}, {k:"pop"}];
-  const deck = shuffle(d); deck.splice(3, 0, {k:"rule", r:pick(RULES)}); deck.splice(9, 0, {k:"water"}); deck.push({k:"toast"}); return deck;
+function ball(t, x, y, s, alpha){
+  const r = T[t][2] * s; g.save(); g.globalAlpha = alpha == null ? 1 : alpha;
+  const gr = g.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); gr.addColorStop(0, "#fff"); gr.addColorStop(.25, T[t][3]); gr.addColorStop(1, shade(T[t][3]));
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.lineWidth = t === TOP ? 3 : 1.5; g.strokeStyle = t === TOP ? "#f2bf45" : "rgba(0,0,0,.25)"; g.stroke();
+  g.font = `${r * 1.05}px serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#000"; g.fillText(T[t][0], x, y + r * .08);
+  if (t === TOP){ g.font = `${r * .5}px serif`; g.fillText("👑", x, y - r * .72); }
+  g.restore();
 }
-function start(){ st = {deck:build(), i:-1, sips:0, comp:0, level:1, clevel:1, pints:0, mult:1, multLeft:0, busy:false}; $("deck").innerHTML = ""; $("card").hidden = true; paint(); next(); }
-const pad = html => { $("pad").innerHTML = html; };
-function next(){
-  st.i++; st.busy = false; if (st.i >= st.deck.length) return finish();
-  const c = st.deck[st.i], el = document.createElement("div"); el.className = "c in"; $("deck").innerHTML = ""; $("deck").appendChild(el); paint();
-  const head = (k, n) => `<div class="k"><span>${k}</span><span>${st.i + 1} / ${st.deck.length}</span></div>`;
-  if (c.k === "g"){
-    el.innerHTML = head("🍺 Sip if…") + `<div class="stamp r">GUILTY</div><div class="stamp l">NOT ME</div><h2>Sip if ${c.t}</h2><p class="res"></p><p class="how">True? Swipe right and take a sip of your real one. Not you? Swipe left.</p>`;
-    pad(`<button id="bL">Not me</button><button id="bR" class="sip">Guilty · sip 🍺</button>`);
-    const done = right => { if (st.busy) return; st.busy = true; fly(el, right ? 1 : -1); if (right){ sip("me", 1); say(pick(YES)); } else say(pick(NO)); setTimeout(next, 1000); };
-    $("bL").onclick = () => done(false); $("bR").onclick = () => done(true); drag(el, done);
-  } else if (c.k === "q"){
-    const [q, opts, ok, fact] = c.q;
-    el.innerHTML = head("🧠 Beat the Computer") + `<h2>${q}</h2><div class="opts">${opts.map((o, i) => `<button data-i="${i}">${o}</button>`).join("")}</div><p class="res"></p><p class="how">Right: the Computer drinks. Wrong: you do.</p>`; pad("");
-    el.querySelectorAll(".opts button").forEach(b => b.onclick = () => { if (st.busy) return; st.busy = true; const i = +b.dataset.i, right = i === ok; el.querySelectorAll(".opts button")[ok].classList.add("ok"); if (!right) b.classList.add("no"); el.querySelector(".res").textContent = fact; sip(right ? "pc" : "me", 1); say(right ? "Correct. The Computer drinks. Grudgingly." : "Wrong. Sip. The Computer is delighted."); pad(`<button id="bN" class="sip">Next card</button>`); $("bN").onclick = () => { fly(el, 1); setTimeout(next, 350); }; });
-  } else if (c.k === "d"){
-    el.innerHTML = head("🎤 Dare") + `<h2>${c.x[0]}</h2><p class="res">${c.x[1]}</p><p class="how">Do it for real. Then be honest about how it went.</p>`;
-    pad(`<button id="bL">Fumbled · sip 🍺</button><button id="bR" class="sip">Nailed it</button>`);
-    const done = ok => { if (st.busy) return; st.busy = true; fly(el, ok ? 1 : -1); if (ok){ sip("pc", 1); say("Fine. The Computer drinks."); } else { sip("me", 1); say("Fumble accepted. Sip."); } setTimeout(next, 1000); };
-    $("bL").onclick = () => done(false); $("bR").onclick = () => done(true);
-  } else if (c.k === "pour") pourGame(el, head);
-  else if (c.k === "pop") popGame(el, head);
-  else if (c.k === "rule"){
-    el.innerHTML = head("📜 House rule") + `<h2>${c.r[0]}: ${c.r[1]}</h2><p class="how">House rules stay till this round ends.</p>`; c.r[2](st);
-    pad(`<button id="bN" class="sip">Got it</button>`); $("bN").onclick = () => { fly(el, 1); setTimeout(next, 350); };
-  } else if (c.k === "water"){
-    el.innerHTML = head("💧 Paani break") + `<h2>Put the beer down. A few gulps of water.</h2><p class="res">The Computer is watching. It has nothing else to do.</p><p class="how">No sips counted on this one.</p>`;
-    pad(`<button id="bN" class="sip">Done. Hydrated.</button>`); $("bN").onclick = () => { say("Good. Carry on."); fly(el, 1); setTimeout(next, 350); };
-  } else {
-    el.innerHTML = head("🥂 Last card") + `<h2>Raise it. To Ladaku Vimaan: flew halfway round the world and landed right back.</h2><p class="how">Finish what's in the glass, or don't. Your round, your rules.</p>`;
-    pad(`<button id="bN" class="sip">Cheers 🍻</button>`); $("bN").onclick = () => { sip("me", 1); sip("pc", 1); fly(el, 1); setTimeout(next, 900); };
+const shadeC = {}; function shade(c){ if (shadeC[c]) return shadeC[c]; const n = parseInt(c.slice(1), 16), f = v => Math.round(v * .62); return shadeC[c] = `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; }
+function draw(){
+  g.clearRect(0, 0, W, H);
+  // glass
+  const gl = g.createLinearGradient(0, RIM, 0, FLOOR); gl.addColorStop(0, "rgba(242,191,69,.10)"); gl.addColorStop(1, "rgba(242,191,69,.30)");
+  g.fillStyle = gl; g.beginPath(); g.roundRect(L - 4, RIM - 30, R - L + 8, FLOOR - RIM + 38, [6, 6, 26, 26]); g.fill();
+  if (Math.random() < .25) st.bub.push({x:L + 10 + Math.random() * (R - L - 20), y:FLOOR, r:1 + Math.random() * 2.5, v:30 + Math.random() * 50});
+  g.fillStyle = "rgba(255,248,230,.35)"; for (const u of st.bub){ u.y -= u.v / 60; g.beginPath(); g.arc(u.x + Math.sin(u.y / 14) * 3, u.y, u.r, 0, 7); g.fill(); } st.bub = st.bub.filter(u => u.y > RIM);
+  g.lineWidth = 4; g.strokeStyle = "rgba(191,215,242,.75)"; g.beginPath(); g.roundRect(L - 4, RIM - 30, R - L + 8, FLOOR - RIM + 38, [6, 6, 26, 26]); g.stroke();
+  g.strokeStyle = "rgba(255,255,255,.25)"; g.lineWidth = 5; g.lineCap = "round"; g.beginPath(); g.moveTo(L + 10, RIM); g.lineTo(L + 10, FLOOR - 40); g.stroke();
+  // rim line
+  const hot = st.danger > 0; g.setLineDash([8, 7]); g.lineWidth = 2.5; g.strokeStyle = hot ? `rgba(255,90,70,${.5 + .5 * Math.sin(st.t * 14)})` : "rgba(255,248,230,.45)"; g.beginPath(); g.moveTo(L, RIM); g.lineTo(R, RIM); g.stroke(); g.setLineDash([]);
+  g.font = "800 11px Nunito, sans-serif"; g.textAlign = "right"; g.textBaseline = "bottom"; g.fillStyle = hot ? "#ff6a55" : "rgba(255,248,230,.55)"; g.fillText(hot ? "TOO FULL!" : "don't stack past this line", R - 6, RIM - 3);
+  for (const b of st.b) ball(b.t, b.x, b.y, .6 + .4 * b.pop);
+  for (const f of st.fx){ if (f.k === "ring"){ const p = 1 - f.life / .45; g.strokeStyle = f.c; g.globalAlpha = 1 - p; g.lineWidth = 6 * (1 - p); g.beginPath(); g.arc(f.x, f.y, f.r * (1 + p * .9), 0, 7); g.stroke(); g.globalAlpha = 1; } else { const p = 1 - f.life / .7; ball(f.t, f.x + (W / 2 - f.x) * p, f.y - (f.y + 60) * p * p, 1 - p * .5, 1 - p * .6); } }
+  if (st.mode === "play"){
+    const r = T[st.hold.t][2], x = Math.max(L + r, Math.min(R - r, st.hold.x));
+    g.strokeStyle = "rgba(255,248,230,.22)"; g.lineWidth = 2; g.setLineDash([3, 8]); g.beginPath(); g.moveTo(x, DROPY + r); g.lineTo(x, FLOOR); g.stroke(); g.setLineDash([]);
+    ball(st.hold.t, x, DROPY, 1, st.cool > 0 ? .35 : 1);
+    g.font = "800 11px Nunito, sans-serif"; g.textAlign = "left"; g.textBaseline = "middle"; g.fillStyle = "rgba(191,215,242,.8)"; g.fillText("next", 4, 14); ball(st.next, 46, 16, Math.min(1, 13 / T[st.next][2]));
   }
 }
-function fly(el, dir){ el.classList.remove("in"); el.classList.add("out"); el.style.transform = `translate(${dir * 130}%, 30px) rotate(${dir * 24}deg)`; el.style.opacity = 0; }
-function drag(el, done){
-  let x0 = null, dx = 0; const sR = el.querySelector(".stamp.r"), sL = el.querySelector(".stamp.l");
-  el.addEventListener("pointerdown", e => { if (st.busy) return; x0 = e.clientX; dx = 0; el.setPointerCapture(e.pointerId); el.classList.remove("in"); });
-  el.addEventListener("pointermove", e => { if (x0 === null) return; dx = e.clientX - x0; el.style.transform = `translate(${dx}px, ${Math.abs(dx) * .08}px) rotate(${dx / 16}deg)`; sR.style.opacity = Math.max(0, dx / 90); sL.style.opacity = Math.max(0, -dx / 90); });
-  const up = () => { if (x0 === null) return; x0 = null; if (Math.abs(dx) > 85) done(dx > 0); else { el.style.transition = "transform .25s"; el.style.transform = ""; sR.style.opacity = sL.style.opacity = 0; setTimeout(() => el.style.transition = "", 260); } };
-  el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
-}
-function pourGame(el, head){
-  el.innerHTML = head("🚰 Bartender test") + `<h2 style="flex:none">Pour it to the blue line.</h2><div class="mg"><div class="band"></div><div class="fill"></div></div><p class="res"></p><p class="how">Hold the button to pour. Let go inside the blue band. Land it and the Computer drinks.</p>`;
-  pad(`<button id="bH" class="sip">HOLD TO POUR</button>`);
-  let lvl = 0, iv = null, over = false; const fill = el.querySelector(".fill");
-  const end = () => { if (over) return; over = true; clearInterval(iv); const ok = lvl >= .70 && lvl <= .83; el.querySelector(".res").textContent = ok ? "Perfect pour. Bartender hands." : lvl > .83 ? "Too much. That's on the counter now." : "Half a glass? Kanjoos pour."; sip(ok ? "pc" : "me", 1); say(ok ? "The Computer drinks. And tips." : "You pour, you sip."); pad(`<button id="bN" class="sip">Next card</button>`); $("bN").onclick = () => { fly(el, 1); setTimeout(next, 350); }; };
-  const go = e => { e.preventDefault(); if (over || iv) return; iv = setInterval(() => { lvl += .016 * (.45 + lvl * 1.3); fill.style.height = Math.min(100, lvl * 100) + "%"; if (lvl >= 1) end(); }, 16); };
-  $("bH").addEventListener("pointerdown", go); ["pointerup", "pointerleave", "pointercancel"].forEach(t => $("bH").addEventListener(t, () => { if (iv) end(); }));
-  st.mini = {set:v => { lvl = v; iv = 1; end(); }};
-}
-function popGame(el, head){
-  el.innerHTML = head("🫧 Bubble burst") + `<h2 style="flex:none">Pop 8 bubbles before they get away.</h2><div class="mg" style="background:linear-gradient(#f6d873,#c98a1a)"></div><p class="res"></p><p class="how">Tap the bubbles. 8 or more and the Computer drinks.</p>`;
-  pad(`<button id="bH" class="sip">Start the bubbles</button>`);
-  const box = el.querySelector(".mg"); let got = 0, sent = 0, over = false;
-  const end = () => { if (over) return; over = true; const ok = got >= 8; el.querySelector(".res").textContent = `${got} popped. ` + (ok ? "Quick fingers." : "They got away."); sip(ok ? "pc" : "me", 1); say(ok ? "The Computer drinks." : "Slow hands. Sip."); pad(`<button id="bN" class="sip">Next card</button>`); $("bN").onclick = () => { fly(el, 1); setTimeout(next, 350); }; };
-  $("bH").onclick = () => { pad(`<button disabled style="opacity:.5">Tap the bubbles!</button>`); const iv = setInterval(() => { if (sent++ >= 13){ clearInterval(iv); return setTimeout(end, 1900); } const b = document.createElement("button"); b.className = "bub"; b.style.left = (4 + Math.random() * 78) + "%"; b.style.animationDuration = (1.5 + Math.random() * .6) + "s"; b.addEventListener("pointerdown", e => { e.preventDefault(); if (over) return; got++; beep(900 + got * 90, .08); b.remove(); el.querySelector(".res").textContent = got + " popped"; }); b.addEventListener("animationend", () => b.remove()); box.appendChild(b); }, 380); };
-  st.mini = {set:v => { got = v; end(); }};
-}
-function sheet(html){ $("sheet").innerHTML = html; $("card").hidden = false; }
-function finish(){
-  pad(""); const s = st.sips, v = s <= 4 ? ["Chai level.", "Suspiciously well behaved. The Computer wants a recount."] : s <= 9 ? ["Happy hour.", "Exactly the right amount of guilty."] : ["Cleared for take-off.", "Ladaku Vimaan is airborne. Water next, then another round."];
-  sheet(`<p class="eyebrow">Round over</p><h1>${v[0]}</h1><p class="big">${s} sips for you · ${st.comp} for the Computer</p><p>${v[1]}</p><button id="again">Deal another round</button><a href="./">Back to the lane</a>`); $("again").onclick = start;
-}
-glass($("me"), "a"); glass($("pc"), "b");
-st = {deck:[], i:-1, sips:0, comp:0, level:1, clevel:1}; paint();
-sheet(`<p class="eyebrow">ठेका · Ladaku's Round</p><h1>A drinking game. With an actual drink.</h1><ol><li>Get a real cold one. Rice lager, obviously. (Chai or nimbu pani also counts.)</li><li>Each card tells you what to do. Sometimes you sip.</li><li>Beat the Computer and it has to drink instead.</li></ol><p>16 cards. About five minutes. One paani break, non-negotiable.</p><button id="go">I've got my drink</button>`);
-$("go").onclick = () => { clink(); start(); };
-window.__round = {get st(){ return st; }, start, next};
+function loop(ms){ const t = ms / 1000, dt = Math.min(.033, t - last || 0); last = t; if (st) { tick(dt); draw(); } requestAnimationFrame(loop); }
+
+const px = e => (e.clientX - cv.getBoundingClientRect().left) / cv.getBoundingClientRect().width * W;
+let aiming = false;
+cv.addEventListener("pointerdown", e => { e.preventDefault(); if (st.mode !== "play") return; aiming = true; st.hold.x = px(e); try{ cv.setPointerCapture(e.pointerId); }catch(_){} });
+cv.addEventListener("pointermove", e => { if (aiming || e.pointerType === "mouse") st.hold.x = px(e); });
+cv.addEventListener("pointerup", e => { if (!aiming) return; aiming = false; st.hold.x = px(e); drop(); });
+cv.addEventListener("pointercancel", () => aiming = false);
+$("shake").addEventListener("click", () => { if (st.mode !== "play" || st.shakes < 1) return; st.shakes--; st.danger = 0; for (const b of st.b){ b.vy = -420 - Math.random() * 260; b.vx = (Math.random() - .5) * 520; b.age = 0; } say(pick(["LADAKU VIMAAN MODE!", "Hatt! Sab side ho jao!", "Glass ko bhi sunna padega."]), 1800); beep(140, .3, .1); buzz([40, 30, 40]); hud(); });
+
+st = {mode:"intro", b:[], fx:[], bub:[], score:0, max:0, shakes:0, hold:{t:0, x:W / 2}, next:0, cool:0, danger:0, t:0}; hud();
+$("order").querySelector(".tx").innerHTML = `The bar is open<i>“Regulars are on their way.”</i>`;
+sheet(`<p class="eyebrow">ठेका · Last Call, Ladaku</p><h1>Merge your way to a rice lager.</h1><ol><li>Slide your finger to aim. Lift to drop.</li><li>Two of the same thing touch and become the next thing up.</li><li>Regulars turn up with orders. Make what they want for bonus points and an extra shake.</li><li>Don't let the glass fill past the line.</li></ol><div class="row">${T.map((t, i) => i === TOP ? "👑" : t[0]).join(" › ")}</div><p>Stuck? 🤬 Shake rattles the whole glass.</p><button>Open the bar</button>`, () => { beep(1900, .2); start(); });
+requestAnimationFrame(loop);
+window.__bar = {get st(){ return st; }, start, drop, tick, draw, add, end};
 </script>
 </body>
 </html>

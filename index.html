@@ -156,7 +156,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 #qOpts button.wrong{background:linear-gradient(#a03058,#74203c);border-color:#b8496f}
 #qNote{margin:0;min-height:26px;font-family:var(--display);font-size:24px;color:var(--brass-hi)}
 #qNext{align-self:flex-start}
-#songs{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+#songs,.songs{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .song{border-radius:999px;padding:10px 16px;min-height:44px;font-size:15px;font-weight:700;background:#1a2a52}
 .song::before{content:"▶ ";color:var(--brass-hi)}
 @media (max-width:899px){
@@ -243,7 +243,7 @@ body.onLane #radio{position:fixed;left:10px;right:10px;bottom:calc(10px + env(sa
       <p class="tag">गली नंबर एक · Lane no. 1</p>
       <h2><i>Ladaku's</i> gali</h2>
       <p class="sub">Three games, a radio and your own road. Pick one, or wander down.</p>
-      <nav id="quick" aria-label="Go straight to"><button class="primary" data-go="play">🎲 Backgammon</button><button class="primary" data-go="drive">🚗 Drive</button><button class="primary" data-go="beer">🍺 Beer round</button><button data-go="journey">Her journey</button><button data-go="facts">Fact or fiction</button><button data-go="quiz">Quiz</button><button data-go="radio">Radio</button></nav>
+      <nav id="quick" aria-label="Go straight to"><button class="primary" data-go="play">🎲 Backgammon</button><button class="primary" data-go="drive">🚗 Drive</button><button class="primary" data-go="beer">🍺 Last call</button><button data-go="journey">Her journey</button><button data-go="facts">Fact or fiction</button><button data-go="quiz">Quiz</button><button data-go="radio">Radio</button></nav>
       <p class="swipe">Or swipe along the lane →</p>
     </div>
     <div id="street"><p id="laneNote" hidden></p><svg id="streetSvg" viewBox="0 0 1500 560" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A lane of small shops at night"></svg></div>
@@ -276,7 +276,7 @@ body.onLane #radio{position:fixed;left:10px;right:10px;bottom:calc(10px + env(sa
     <div class="inner"><p class="eyebrow">गाड़ी · Ladaku's Drive</p><h3>Gandhinagar to Ahmedabad, in your Punch EV.</h3><p class="lead">A 3D drive along the real road from Sector 1: the CH-0 circle, the flyover, Koba, Indira Bridge, Airport Road, Shahibaug and over Nehru Bridge to Ashram Road. Punjabi on the radio. Nothing can go wrong: a bump only slows you down.</p><div class="row"><button class="primary" data-go="drive">Start the car</button></div></div>
   </section>
   <section class="band alt" id="beerBand">
-    <div class="inner"><p class="eyebrow">ठेका · Ladaku's Round</p><h3>A drinking game. With an actual drink.</h3><p class="lead">Get a real cold one. Sixteen cards decide when you sip: “sip if…” confessions, dares, a bartender test, and beer questions where the Computer drinks if you beat it.</p><div class="row"><button class="primary" data-go="beer">Deal me in</button></div></div>
+    <div class="inner"><p class="eyebrow">ठेका · Last Call, Ladaku</p><h3>Merge your way to a rice lager.</h3><p class="lead">Drop things into the glass. Two of the same become the next thing up: rice, paani, nimbu, chakhna, cutting chai… all the way to a crowned rice lager. The lane's regulars turn up with orders. Don't let the glass overflow.</p><div class="row"><button class="primary" data-go="beer">Open the bar</button></div></div>
   </section>
   <section class="band" id="stories">
     <div class="inner"><p class="eyebrow">सच या गप · Fact or fiction</p><h3>Two true, one made up.</h3><p class="lead">Three claims. One of them is made up. You, of all people, will know.</p><div id="lieBox"><p id="lieTopic"></p><div id="lieOpts"></div><p id="lieNote"></p><button id="lieNext" class="primary" hidden>Next three</button></div><p id="lieCount"></p></div>
@@ -286,7 +286,7 @@ body.onLane #radio{position:fixed;left:10px;right:10px;bottom:calc(10px + env(sa
       <div id="quizBox"><p id="qCount"></p><p id="qText"></p><div id="qOpts"></div><p id="qNote"></p><button id="qNext" class="primary" hidden>Next</button></div></div>
   </section>
   <section class="band alt" id="songsBand">
-    <div class="inner"><p class="eyebrow">संगीत · Radio</p><h3>Coke Studio, on tap.</h3><p class="lead">Pick a song. It keeps playing while you scroll, quiz or play backgammon.</p><div id="songs"></div></div>
+    <div class="inner"><p class="eyebrow">संगीत · Radio</p><h3>Your playlist, on tap.</h3><p class="lead">93 songs from your own “Mine 💙” list. Pick one or shuffle the lot. It keeps playing while you scroll, quiz or play backgammon.</p><div class="row"><button class="primary" id="mineShuffle">▶ Shuffle Mine 💙</button></div><div id="mine" class="songs"></div><div class="row"><button id="mineAll">Show all 93</button></div><h3 style="margin-top:28px">And some Coke Studio.</h3><div id="songs" class="songs"></div></div>
   </section>
   <section class="band" id="endBand"><div class="inner"><p class="lead" style="text-align:center">That's the whole lane. The cat says come back tomorrow. The Computer says please don't.</p></div></section>
 </div>
@@ -302,7 +302,7 @@ body.onLane #radio{position:fixed;left:10px;right:10px;bottom:calc(10px + env(sa
   </header>
   <div id="radio" hidden>
     <div id="radioFrame"><div id="ytp"></div></div>
-    <button id="nowPlaying" type="button" aria-label="Show or hide the video">Coke Studio radio</button>
+    <button id="nowPlaying" type="button" aria-label="Show or hide the video">Ladaku radio</button>
     <button id="rPlay" aria-label="Play or pause">Play</button><button id="rNext" aria-label="Next song">Next</button><button id="rOff" aria-label="Turn the radio off">Off</button>
   </div>
   <div id="players">
@@ -1126,6 +1126,9 @@ if (typeof document !== "undefined") (() => {
   $("dblBtn").addEventListener("click", offerDouble);
   // Radio: songs from Coke Studio India's own "Best of" playlists, played in YouTube's official player. Nothing is copied or stored here.
   const SONGS = "t7wSjy9Lv-o,mYWQ9dyBFlQ,5U9uP6riAZM,wlaZSx6tqRo,1gukvtH_a3I,L-9s4nTLSdA,tL5sYdlk20I,pjQyBF2gwjQ,L9CfCjedhPE,lypisKZEcdQ,O_H2xVrCVKk,h89PrRNHV-E,xj6FfNmzCHY,ZwR-SyuhN6I,_Zo38OLmbRQ,5QFL3JzEgrc,0Ehp0lTRHuM,dS_wr57Zpis".split(",");
+  // Her own playlist, song by song, each found on YouTube and played in YouTube's player.
+  const MINE = [["pcAZG-efk1c", "Zamaana Lage · Pritam"], ["emEbv18hm7A", "Zulfe · Saahel"], ["B-puUaF7hEE", "Aadat · Yo Yo Honey Singh"], ["JNf6yKLbGk8", "Mi Amor · Sharn"], ["FPoDwu3odT8", "O Sanam · Akhil Sachdeva"], ["i52TYO13Nyg", "Sheesha · Mitta Ror"], ["-YlmnPh-6rE", "For A Reason · Karan Aujla"], ["bye9GqbMTdM", "Sharam Da Chola · Abu Jani Sandeep Khosla"], ["69-yupf0pAY", "Knife Brows · Dhanda Nyoliwala"], ["bP8ATWCvqzw", "Arz Kiya Hai · Anuv Jain"], ["mG_bs463P8g", "Judai · Pritam"], ["LUgpPmj6nR8", "Khat · Navjot Ahuja"], ["LV_wiOhO40Q", "Dooron Dooron · Paresh Pahuja"], ["2Lj29QFS25w", "Ehsaas · Faheem Abdullah"], ["y8CYtCgghvE", "Ishq · Faheem Abdullah"], ["R1XIXSXKuCw", "Pashmina · Amit Trivedi"], ["krC4-FiG-rM", "Parindey · Sumit Goswami"], ["ccviI2q9HTE", "她 · 刘宇宁"], ["Mc2-YM9Bhu4", "Hislerim · Serhat Durmus"], ["to87p7Lj0W4", "We Cut the Night · AaRON"], ["wIhMK0G2lPY", "Outlaw · Sidhu Moose Wala"], ["JCqHquSW9QQ", "Lela · Bohemia"], ["YnVOVkLzbGs", "Desi Put Javaan · Bohemia"], ["OnyunGuIhJ8", "Rooh · Tej Gill"], ["RatDV50alQE", "SPACESHIP · AP Dhillon"], ["52XrMv3Vu2Q", "Rao Sahab Drill · Vkey"], ["KJk42z9AzGU", "Ishq · Donn Bhat"], ["BVi_9_uE1jg", "Brownprint · AP Dhillon"], ["1OAjeECW90E", "Russian Bandana · Dhanda Nyoliwala"], ["hs6wbW3TRmw", "Tamally Maak · Amr Diab"], ["ozG0O5DOmPk", "Purple Hat · SOFI TUKKER"], ["OWl9p3oFKgg", "HIGHEST IN THE ROOM · Travis Scott"], ["Js4CLSsH--c", "People Everywhere (Still Alive) · Khruangbin"], ["LhOkdYtqUVQ", "Flip Ya Lid · Nightmares On Wax"], ["Ho0iZGbLOAA", "Jerusalema · Master KG"], ["vsdyNhH8DfA", "Take Your Shirt Off · T-Pain"], ["i-PZyCWMTA4", "Temperature · Après Minuit"], ["ohz9mrCATUI", "Chamba Kitni Duur · Harshdeep Kaur"], ["JvJejtRc13U", "Chaap Tilak · Shujaat Khan"], ["OD7d1e1mwyQ", "Jogi · Swastik The Band"], ["ALZzTBqDvL4", "Kitse · Nyn Music"], ["1_zgKRBrT0Y", "Calma · Pedro Capó"], ["h2zgB93KANE", "Shimmy Shimmy Ya · Ol' Dirty Bastard"], ["4NJlUribp3c", "Panda · Desiigner"], ["aWb8z-KhZdo", "Mask Off · Future"], ["WGj2RBRltEM", "Notorious Thugs · The Notorious B.I.G."], ["SVk8_HoQ4eA", "Gassed Up · Wombat"], ["Ikr8TRvP9Xo", "German · No Money Enterprise"], ["wjMAT9y9ju4", "Don't Cha · The Pussycat Dolls"], ["KMS2t2BsezE", "NAH · Qveen Herby"], ["dvLm14-zDM8", "Not Your Barbie Girl · Ava Max"], ["zSWNWWREtsI", "Texas Sun · Khruangbin"], ["mSxy1LjNiJQ", "Ain't No Sunshine · Michael Jackson"], ["R0TPoMzak4Q", "Slightly Hung Over · Bob Walsh"], ["jSPpbOGnFgk", "Be My Baby · The Ronettes"], ["zSGhyrF7YVo", "Step by Step in Time · Benny Rivers"], ["FcdOLKx2XG8", "Song for Zula · Phosphorescent"], ["GIuZUCpm9hc", "Forty Six & 2 · TOOL"], ["LrkMczxtmS4", "The Dark of You · Breaking Benjamin"], ["SloVvZdNuXA", "Take It to the Limit · Eagles"], ["dxp6sdHJ8kA", "Emmylou · First Aid Kit"], ["wJ2Uqer6vcQ", "River · Bishop Briggs"], ["9wT1s96JIb0", "Black Magic Woman · Santana"], ["uck5s156F4I", "Desert Rose · Sting"], ["2Hwp0tA7IAM", "Shadow · Chromatics"], ["Cx3QmqV2pHg", "She's Always a Woman · Billy Joel"], ["qdHu50MToWE", "Deeper Conversation · Yuna"], ["FT3D1Cu6g10", "Your Song · Elton John"], ["w44dlsnJ1no", "Love & Hate · Michael Kiwanuka"], ["7NcVNt7zQJM", "Out Of Nowhere Girl · Luke Bryan"], ["AlZEdyo6uwY", "Bette Davis Eyes · Kim Carnes"], ["qoX6AKuYWL8", "Light My Fire · The Doors"], ["RhD0YjG1vZA", "The Last of the Mohicans (Metal Version) · METALHAWK"], ["zON0hoRwqSw", "You Made Me the Thief of Your Heart · Sinéad O'Connor"], ["LpmVp6s-UiY", "Broken Wings · Mr. Mister"], ["9tDzvJMXDRw", "Bad boy · Marwa Loud"], ["B7PnQBn5k_E", "Colors · Black Pumas"], ["KrT_0J6m6y8", "Bird Set Free · Sia"], ["XIJHg1XWR7o", "Bloodstream · Ed Sheeran"], ["tT4d1LQy4es", "Black Velvet · Alannah Myles"], ["JQbjS0_ZfJ0", "All The Stars · Kendrick Lamar"], ["rT7aDgdPDYQ", "Summer Romance (Anti-Gravity Love Song) · Incubus"], ["DRjWU5BdO-g", "Hysteria · Def Leppard"], ["dMs1g2fZgN4", "Losing My Religion · R.E.M."], ["XsSQ00g7EX8", "Wings of a Butterfly · HIM"], ["HAQQUDbuudY", "Hallowed Be Thy Name · Iron Maiden"], ["L4sbDxR22z4", "K. · Cigarettes After Sex"], ["zWGLC-YVcv4", "Sirra · Guru Randhawa"], ["xQNzHASFlnw", "Carnival of Rust · Poets of the Fall"], ["qgt-Z-aVlZg", "Yadav Brand 2 · Sunny Yaduvanshi"], ["ImKY6TZEyrI", "Fade Into You · Mazzy Star"], ["ABf-95xn5b0", "Follow Your Fire · Kodaline"], ["-E4ZyRzS8Z8", "Poetry: How Does It Feel? · Akua Naru"]];
+  const MINE_IDS = MINE.map(m => m[0]); let pool = MINE_IDS;
   let yt = null, ytOK = false, ytReady = null, queue = [], qi = 0, firstId = null, radioOn = false;
   const shuffled = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const k = Math.floor(Math.random()*(i+1)); [a[i],a[k]] = [a[k],a[i]]; } return a; };
   function loadYT(){
@@ -1141,11 +1144,12 @@ if (typeof document !== "undefined") (() => {
   }
   let radioTouched = false;
   function playId(id){ if (ytOK) yt.loadVideoById(id); else firstId = id; radioUI(); }
-  function nextSong(){ if (!queue.length) queue = shuffled(SONGS); qi = (qi + 1) % queue.length; playId(queue[qi]); }
+  function nextSong(){ if (!queue.length) queue = shuffled(pool); qi = (qi + 1) % queue.length; playId(queue[qi]); }
   async function radio(on, id){
     radioOn = on; $("radio").hidden = !on; $("radioBtn").setAttribute("aria-pressed", on);
     if (!on){ if (ytOK) yt.pauseVideo(); return; }
-    if (!queue.length){ queue = shuffled(SONGS); qi = 0; }
+    if (id){ const p2 = MINE_IDS.includes(id) ? MINE_IDS : SONGS; if (p2 !== pool || !queue.length){ pool = p2; queue = shuffled(pool); } qi = Math.max(0, queue.indexOf(id)); }
+    if (!queue.length){ queue = shuffled(pool); qi = 0; }
     firstId = id || queue[qi];
     if (ytOK){ yt.loadVideoById(firstId); return; }
     $("radio").classList.remove("mini"); radioUI(); await loadYT();
@@ -1235,7 +1239,7 @@ if (typeof document !== "undefined") (() => {
       {id:"radio", hi:"संगीत", en:"Radio",      wall:"#24437a", awn:"#bfd7f2", icon:"radio"},
       {id:"facts", hi:"सच या गप", en:"Fact or fiction",    wall:"#3a2a5e", awn:"#e8738f", icon:"book"},
       {id:"drive", hi:"गाड़ी",  en:"Drive",      wall:"#2f5390", awn:"#e8738f", icon:"car"},
-      {id:"beer",  hi:"ठेका",   en:"Beer round",    wall:"#7a4a1f", awn:"#f4ecdf", icon:"beer"},
+      {id:"beer",  hi:"ठेका",   en:"Last call",    wall:"#7a4a1f", awn:"#f4ecdf", icon:"beer"},
       {id:"quiz",  hi:"दिमाग़", en:"Quiz",       wall:"#1d5a57", awn:"#f4ecdf", icon:"quiz"},
       {id:"dance", hi:"जलवा",  en:"Victory song", wall:"#5a3a1f", awn:"#e2b046", icon:"dance"}
     ];
@@ -1300,7 +1304,11 @@ if (typeof document !== "undefined") (() => {
     $("lieNext").addEventListener("click", () => { rn++; if (rn >= rounds.length){ rounds = shuffled(LIES.map((_, i) => i)); rn = 0; caught = 0; played = 0; $("lieCount").textContent = ""; } lieShow(); $("stories").scrollIntoView({behavior:"smooth"}); });
     lieShow();
     const songs = $("songs"); songs.innerHTML = "";
-    SONGS.forEach(id => { const b = document.createElement("button"); b.type = "button"; b.className = "song"; b.textContent = TITLES[id] || "Song"; b.addEventListener("click", () => radio(true, id)); songs.appendChild(b); });
+    const chip = (id, t, box) => { const b = document.createElement("button"); b.type = "button"; b.className = "song"; b.textContent = t; b.addEventListener("click", () => radio(true, id)); box.appendChild(b); return b; };
+    SONGS.forEach(id => chip(id, TITLES[id] || "Song", songs));
+    const mine = $("mine"); mine.innerHTML = ""; shuffled(MINE).forEach((m, i) => { chip(m[0], m[1], mine).hidden = i >= 14; });
+    $("mineAll").addEventListener("click", () => { mine.querySelectorAll(".song").forEach(b => b.hidden = false); $("mineAll").hidden = true; });
+    $("mineShuffle").addEventListener("click", () => { pool = MINE_IDS; queue = shuffled(pool); qi = 0; radio(true, queue[0]); });
     let m = `<rect width="300" height="200" rx="12" fill="#2a1810"/><rect x="10" y="10" width="280" height="180" fill="#14274e"/><rect x="140" y="10" width="20" height="180" fill="#2a1810"/>`;
     for (let i=0;i<12;i++){ const x = 12 + i*21.5 + (i>5?22:0), c = i%2 ? "#a53660" : "#7fa6de"; m += `<path d="M${x},10 l10,70 l10,-70z" fill="${c}"/><path d="M${x},190 l10,-70 l10,70z" fill="${i%2?"#7fa6de":"#a53660"}"/>`; }
     [[22,22,0],[22,40,0],[22,58,0],[130,178,0],[130,160,0],[172,178,1],[172,160,1],[278,22,1],[278,40,1],[86,178,1]].forEach(([x,y,p]) => m += `<circle cx="${x}" cy="${y}" r="8.5" fill="${p?"#e2b046":"#cfe2f8"}" stroke="${p?"#7b5510":"#5b7fb8"}" stroke-width="1.5"/>`);

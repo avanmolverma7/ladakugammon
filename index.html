@@ -156,6 +156,15 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 #qOpts button.wrong{background:linear-gradient(#a03058,#74203c);border-color:#b8496f}
 #qNote{margin:0;min-height:26px;font-family:var(--display);font-size:24px;color:var(--brass-hi)}
 #qNext{align-self:flex-start}
+#streetSvg .board{animation:creak 5s ease-in-out infinite}
+@keyframes creak{50%{translate:0 -2px}}
+#streetSvg .eyes{animation:peek 4s steps(1) infinite}@keyframes peek{0%{transform:translateX(-4px)}30%{transform:translateX(4px)}55%{transform:translateX(0)}60%{opacity:0}63%{opacity:1}}
+#streetSvg .moonEyes{transform-box:fill-box;transform-origin:center;animation:blink 6s infinite}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+#streetSvg .zz{opacity:0;animation:zz 3.6s ease-out infinite}#streetSvg .z2{animation-delay:.6s}#streetSvg .z3{animation-delay:1.2s}
+@keyframes zz{0%{opacity:0;transform:translate(0,8px)}30%{opacity:.9}100%{opacity:0;transform:translate(10px,-18px)}}
+#streetSvg .shoot{opacity:0;animation:shoot 11s linear infinite}@keyframes shoot{0%,86%{opacity:0;transform:translate(1150px,20px)}88%{opacity:1}100%{opacity:0;transform:translate(700px,160px)}}
+#streetSvg .latAuto{animation:latAuto 19s linear infinite}@keyframes latAuto{0%,62%{transform:translateX(1600px)}100%{transform:translateX(-200px)}}
+@media (prefers-reduced-motion:reduce){#streetSvg .board,#streetSvg .eyes,#streetSvg .moonEyes,#streetSvg .zz,#streetSvg .shoot,#streetSvg .latAuto{animation:none}}
 /* visual gags: one small looping scene per section */
 .gag{position:relative;height:92px;max-width:560px;border-radius:20px;overflow:hidden;background:linear-gradient(#0a1230,#070b18);border:1px solid #26376e;font-size:34px;line-height:1}
 .gag > span{position:absolute;bottom:14px;display:block;will-change:transform}
@@ -1286,13 +1295,13 @@ if (typeof document !== "undefined") (() => {
       ${wheel(48)}${wheel(150)}`; })();
   function drawLane(){
     const shops = [
-      {id:"play",  hi:"खेल",   en:"Backgammon", wall:"#7a1f3d", awn:"#e2b046", icon:"board"},
-      {id:"radio", hi:"संगीत", en:"Radio",      wall:"#24437a", awn:"#bfd7f2", icon:"radio"},
+      {note:"Computer 0 · Ladaku lots", id:"play",  hi:"खेल",   en:"Backgammon", wall:"#7a1f3d", awn:"#e2b046", icon:"board"},
+      {note:"Requests taken. Ignored.", id:"radio", hi:"संगीत", en:"Radio",      wall:"#24437a", awn:"#bfd7f2", icon:"radio"},
       {id:"facts", hi:"सच या गप", en:"Fact or fiction",    wall:"#3a2a5e", awn:"#e8738f", icon:"book"},
-      {id:"drive", hi:"गाड़ी",  en:"Drive",      wall:"#2f5390", awn:"#e8738f", icon:"car"},
-      {id:"beer",  hi:"ठेका",   en:"Last call",    wall:"#7a4a1f", awn:"#f4ecdf", icon:"beer"},
-      {id:"quiz",  hi:"दिमाग़", en:"Quiz",       wall:"#1d5a57", awn:"#f4ecdf", icon:"quiz"},
-      {id:"dance", hi:"जलवा",  en:"Victory song", wall:"#5a3a1f", awn:"#e2b046", icon:"dance"}
+      {note:"Horn OK Please", id:"drive", hi:"गाड़ी",  en:"Drive",      wall:"#2f5390", awn:"#e8738f", icon:"car"},
+      {note:"Happy hour: always", id:"beer",  hi:"ठेका",   en:"Last call",    wall:"#7a4a1f", awn:"#f4ecdf", icon:"beer"},
+      {note:"No Googling", id:"quiz",  hi:"दिमाग़", en:"Quiz",       wall:"#1d5a57", awn:"#f4ecdf", icon:"quiz"},
+      {note:"Encore guaranteed", id:"dance", hi:"जलवा",  en:"Victory song", wall:"#5a3a1f", awn:"#e2b046", icon:"dance"}
     ];
     let h = `<defs><linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1226"/><stop offset="1" stop-color="#050912"/></linearGradient></defs>`;
     h += `<circle cx="1280" cy="70" r="46" fill="#f6ead0"/><circle cx="1262" cy="60" r="46" fill="#14274e" opacity=".0"/>`;
@@ -1318,6 +1327,8 @@ if (typeof document !== "undefined") (() => {
       g += `<rect x="${x+18}" y="${top+74}" width="${w-36}" height="62" rx="8" fill="#0b1226" stroke="${sp.awn}" stroke-width="3"/><text x="${x+w/2}" y="${top+97}" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-weight="600" font-size="17" fill="${sp.awn}">${sp.hi}</text><text x="${x+w/2}" y="${top+125}" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-weight="800" font-size="${sp.en.length>10?17:sp.en.length>7?21:26}" fill="#f4ecdf">${sp.en}</text>`;
       for (let k=0;k<9;k++) g += `<path d="M${x-10+k*((w+20)/9)},${top+146} h${(w+20)/9} v26 q-${(w+20)/18},16 -${(w+20)/9},0z" fill="${k%2?sp.awn:"#f4ecdf"}"/>`;
       g += `<rect x="${x+16}" y="${top+176}" width="${w-32}" height="94" fill="#0b1226" opacity=".55"/>${icon(sp.icon, x+w/2, top+222)}`;
+      if (sp.note){ const r = [-4, 3, -2, 4, -3, 2, -4][i]; g += `<g class="board" transform="rotate(${r} ${x+w/2} ${top-34})"><path d="M${x+40},${top-20} v8 M${x+w-40},${top-20} v8" stroke="#0b1226" stroke-width="5"/><rect x="${x+14}" y="${top-50}" width="${w-28}" height="30" rx="5" fill="#f4ecdf" stroke="#0b1226" stroke-width="3"/><text x="${x+w/2}" y="${top-30}" text-anchor="middle" font-family="Caveat, cursive" font-weight="700" font-size="19" fill="#7a1f3d">${sp.note}</text></g>`; }
+      if (sp.id === "play") g += `<g class="peek"><rect x="${x+w-74}" y="${top+36}" width="44" height="26" rx="4" fill="#0b1226"/><rect x="${x+w-70}" y="${top+40}" width="36" height="18" rx="2" fill="#7fe7ff" opacity=".85"/><g class="eyes"><circle cx="${x+w-58}" cy="${top+49}" r="3" fill="#0b1226"/><circle cx="${x+w-46}" cy="${top+49}" r="3" fill="#0b1226"/></g></g>`;
       g += `<rect x="${x}" y="${top+262}" width="${w}" height="10" fill="#0b1226"/></g>`;
       h += g;
     });
@@ -1331,6 +1342,11 @@ if (typeof document !== "undefined") (() => {
     // a little Thar that drives through
     h += `<g id="thar" data-poke="thar" style="cursor:pointer"><g transform="translate(0,438)">${THAR}</g></g>`;
     h += `<rect data-poke="cat" x="436" y="150" width="96" height="50" fill="transparent" style="cursor:pointer"/><circle data-poke="moon" cx="1280" cy="70" r="52" fill="transparent" style="cursor:pointer"/><rect data-poke="lotus" x="0" y="430" width="130" height="60" fill="transparent" style="cursor:pointer"/><rect data-poke="sun" x="1440" y="370" width="60" height="110" fill="transparent" style="cursor:pointer"/>`;
+    // the moon has a face, the cat is asleep, a star falls, and an auto is late for something
+    h += `<g pointer-events="none"><g class="moonEyes"><path d="M1262,62 q7,-7 14,0 M1286,62 q7,-7 14,0" fill="none" stroke="#8a7a52" stroke-width="3.5" stroke-linecap="round"/></g><path d="M1266,84 q15,12 30,0" fill="none" stroke="#8a7a52" stroke-width="3.5" stroke-linecap="round"/><circle cx="1256" cy="78" r="6" fill="#e8738f" opacity=".35"/><circle cx="1306" cy="78" r="6" fill="#e8738f" opacity=".35"/>
+      <g font-family="Caveat, cursive" font-weight="700" fill="#f6ead0"><text class="zz" x="500" y="150" font-size="20">z</text><text class="zz z2" x="512" y="134" font-size="26">z</text><text class="zz z3" x="528" y="114" font-size="32">Z</text></g>
+      <path class="shoot" d="M0,0 l-70,22" stroke="#f6ead0" stroke-width="3" stroke-linecap="round"/>
+      <g class="latAuto"><text x="0" y="508" font-size="46">🛺</text><text x="52" y="478" font-family="Caveat, cursive" font-weight="700" font-size="24" fill="#f6d77c">पों पों!</text></g></g>`;
     $("streetSvg").innerHTML = h;
   }
   const TOPICS = {Backgammon:["🎲","चौसर","#7a1f3d"], Bollywood:["🎬","बॉलीवुड","#24437a"], Hollywood:["🎥","हॉलीवुड","#3a2a5e"], Songs:["🎶","गाने","#1d5a57"], Travel:["🧭","सफ़र","#c9a45c"], Languages:["🗣️","भाषाएँ","#a03058"],

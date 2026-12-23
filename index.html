@@ -156,6 +156,36 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 #qOpts button.wrong{background:linear-gradient(#a03058,#74203c);border-color:#b8496f}
 #qNote{margin:0;min-height:26px;font-family:var(--display);font-size:24px;color:var(--brass-hi)}
 #qNext{align-self:flex-start}
+/* visual gags: one small looping scene per section */
+.gag{position:relative;height:92px;max-width:560px;border-radius:20px;overflow:hidden;background:linear-gradient(#0a1230,#070b18);border:1px solid #26376e;font-size:34px;line-height:1}
+.gag > span{position:absolute;bottom:14px;display:block;will-change:transform}
+.gag small{position:absolute;left:12px;top:8px;font-family:Caveat,cursive;font-size:19px;line-height:1;color:var(--brass-hi);opacity:.9}
+.eyebrow{display:inline-block;align-self:flex-start;transform:rotate(-2deg);padding:3px 12px;border-radius:999px;background:rgba(201,164,92,.14);border:1px dashed rgba(201,164,92,.55)}
+.gDice .d1{left:12%;animation:roll 4s cubic-bezier(.3,1.4,.5,1) infinite}.gDice .d2{left:27%;animation:roll 4s .15s cubic-bezier(.3,1.4,.5,1) infinite}
+@keyframes roll{0%{transform:translate(-90px,-50px) rotate(-540deg);opacity:0}25%,100%{transform:none;opacity:1}}
+.gDice .pc{right:16%;animation:shiver .22s linear infinite}.gDice .sw{right:11%;bottom:44px;font-size:18px;animation:drip 1.6s ease-in infinite}
+@keyframes shiver{50%{transform:translateX(2px) rotate(2deg)}}@keyframes drip{0%{transform:translateY(-6px);opacity:0}30%{opacity:1}100%{transform:translateY(30px);opacity:0}}
+.gRoad:after{content:"";position:absolute;left:-60px;right:0;bottom:10px;height:4px;background:repeating-linear-gradient(90deg,#c9a45c 0 26px,transparent 26px 60px);animation:dash .5s linear infinite}
+@keyframes dash{to{transform:translateX(60px)}}
+.gRoad .car{left:38%;animation:bob .5s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-2px)}}
+.gRoad .auto{left:100%;animation:cut 7s linear infinite}
+@keyframes cut{0%,35%{transform:translate(0,0)}50%{transform:translate(-190px,8px)}58%{transform:translate(-290px,0)}100%{transform:translate(-700px,0)}}
+.gRoad .mad{left:44%;bottom:50px;font-size:22px;opacity:0;animation:mad 7s linear infinite}@keyframes mad{0%,50%{opacity:0;transform:scale(.4)}56%,78%{opacity:1;transform:scale(1.2) rotate(8deg)}86%,100%{opacity:0}}
+.gRoad .cow{left:-50px;animation:scenery 9s linear infinite}@keyframes scenery{to{transform:translateX(700px)}}
+.gBeer > span{bottom:16px;animation:popin 5s ease-in-out infinite both}
+.gBeer .a{left:8%;font-size:20px}.gBeer .b{left:24%;font-size:26px;animation-delay:.5s}.gBeer .c{left:41%;font-size:32px;animation-delay:1s}.gBeer .d{left:59%;font-size:40px;animation-delay:1.5s}.gBeer .e{left:78%;font-size:50px;animation-delay:2s}
+.gBeer .k{left:80.5%;bottom:60px;font-size:24px;animation:crown 5s ease-in infinite both}
+@keyframes popin{0%{transform:scale(0)}8%{transform:scale(1.3)}14%,88%{transform:scale(1)}100%{transform:scale(0)}}
+@keyframes crown{0%,52%{transform:translateY(-70px) rotate(-30deg);opacity:0}62%{transform:translateY(4px);opacity:1}66%,88%{transform:none;opacity:1}100%{opacity:0}}
+.gFact .f1{left:14%}.gFact .f2{left:42%}.gFact .f3{left:70%;animation:fidget 2.2s ease-in-out infinite}.gFact .sw{left:80%;bottom:46px;font-size:18px;animation:drip 1.6s ease-in infinite}
+@keyframes fidget{0%,100%{transform:rotate(-7deg)}20%{transform:rotate(7deg) translateX(3px)}40%{transform:rotate(-5deg)}60%{transform:rotate(6deg) translateX(-3px)}}
+.gQuiz .br{left:44%;font-size:42px;animation:pump .9s ease-in-out infinite}.gQuiz .l{left:30%;animation:flex .9s ease-in-out infinite}.gQuiz .r{left:62%;animation:flex .9s ease-in-out infinite;scale:-1 1}
+@keyframes pump{50%{transform:translateY(-8px) scale(1.08)}}@keyframes flex{50%{transform:rotate(-18deg) scale(1.15)}}
+.gCat{background:none;border:0;height:54px}.gCat .cat{left:100%;bottom:4px;animation:stroll 16s linear infinite}@keyframes stroll{0%{transform:translateX(0)}45%,60%{transform:translateX(-300px)}100%{transform:translateX(-760px)}}
+#fmEq{display:inline-flex;gap:2px;align-items:flex-end;height:10px;margin-left:6px;vertical-align:baseline}#fmEq i{width:3px;height:3px;background:var(--brass-hi);border-radius:1px}
+body.onAir #fmEq i{animation:eq .5s ease-in-out infinite alternate}body.onAir #fmEq i:nth-child(2){animation-delay:.15s}body.onAir #fmEq i:nth-child(3){animation-delay:.3s}body.onAir #fmEq i:nth-child(4){animation-delay:.1s}
+@keyframes eq{to{height:10px}}
+@media (prefers-reduced-motion:reduce){.gag *,.gag:after,#fmEq i{animation:none!important}}
 #fm{max-width:560px;display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:24px;background:linear-gradient(#1c2c5a,#101a38);border:1px solid var(--brass);box-shadow:0 18px 36px rgba(0,0,0,.45)}
 #fmTop{display:flex;gap:8px;align-items:stretch}
 #fmDisp{flex:1;min-width:0;padding:8px 12px;border-radius:14px;background:#070b18;border:1px solid #33457a;display:flex;flex-direction:column;justify-content:center;gap:2px}
@@ -278,33 +308,33 @@ body.onLane #radio{position:fixed;left:10px;right:10px;bottom:calc(10px + env(sa
   </section>
   <section class="band" id="boardBand">
     <div class="inner two">
-      <div><p class="eyebrow">खेल · The board</p><h3>Fifteen lotuses, fifteen sunflowers, two dice.</h3><p class="lead">Play the Computer, which has been practising and is still nervous. Or hand the phone to a friend. It remembers where you stopped, and who was losing.</p>
+      <div><p class="eyebrow">खेल · The board</p><h3>Fifteen lotuses, fifteen sunflowers, two dice.</h3><p class="lead">Play the Computer, which has been practising and is still nervous. Or hand the phone to a friend. It remembers where you stopped, and who was losing.</p><div class="gag gDice" aria-hidden="true"><small>Live: the Computer, watching you open the board</small><span class="d1">🎲</span><span class="d2">🎲</span><span class="pc">🖥️</span><span class="sw">💧</span></div>
         <div class="row"><button class="primary" data-go="play">Take on the Computer</button><button data-go="friend">Humble a friend</button></div></div>
       <svg viewBox="0 0 300 200" class="mini" aria-hidden="true" id="miniBoard"></svg>
     </div>
   </section>
   <section class="band" id="driveBand">
-    <div class="inner"><p class="eyebrow">गाड़ी · Ladaku's Drive</p><h3>Gandhinagar to Ahmedabad, in your Punch EV.</h3><p class="lead">The real road from Sector 1: the CH-0 circle, the flyover, Koba, Indira Bridge, Airport Road and over the river to Ashram Road. Chai stops, a karaoke stop, autos that have never met an indicator, and a 🤬 button for them. A bump only slows you down. Nobody calls the insurance.</p><div class="row"><button class="primary" data-go="drive">Start the car. Quietly. It's an EV.</button></div></div>
+    <div class="inner"><p class="eyebrow">गाड़ी · Ladaku's Drive</p><h3>Gandhinagar to Ahmedabad, in your Punch EV.</h3><p class="lead">The real road from Sector 1: the CH-0 circle, the flyover, Koba, Indira Bridge, Airport Road and over the river to Ashram Road. Chai stops, a karaoke stop, autos that have never met an indicator, and a 🤬 button for them. A bump only slows you down. Nobody calls the insurance.</p><div class="gag gRoad" aria-hidden="true"><small>Ahmedabad 26 km · cow permitting</small><span class="cow">🐄</span><span class="car">🚙</span><span class="auto">🛺</span><span class="mad">💢</span></div><div class="row"><button class="primary" data-go="drive">Start the car. Quietly. It's an EV.</button></div></div>
   </section>
   <section class="band alt" id="beerBand">
-    <div class="inner"><p class="eyebrow">ठेका · Last Call, Ladaku</p><h3>Merge your way to a rice lager.</h3><p class="lead">Drop, match, upgrade: rice, nimbu, chakhna, cutting chai… all the way to a rice lager wearing a crown. The lane's regulars turn up with orders and opinions. Overflow the glass and it's last call.</p><div class="row"><button class="primary" data-go="beer">Open the bar</button></div></div>
+    <div class="inner"><p class="eyebrow">ठेका · Last Call, Ladaku</p><h3>Merge your way to a rice lager.</h3><p class="lead">Drop, match, upgrade: rice, nimbu, chakhna, cutting chai… all the way to a rice lager wearing a crown. The lane's regulars turn up with orders and opinions. Overflow the glass and it's last call.</p><div class="gag gBeer" aria-hidden="true"><small>The career ladder</small><span class="a">🌾</span><span class="b">🍋</span><span class="c">🥜</span><span class="d">☕</span><span class="e">🍺</span><span class="k">👑</span></div><div class="row"><button class="primary" data-go="beer">Open the bar</button></div></div>
   </section>
   <section class="band" id="stories">
-    <div class="inner"><p class="eyebrow">सच या गप · Fact or fiction</p><h3>Two true, one made up.</h3><p class="lead">Three claims walk into a bar. One of them is made up. You, of all people, will sniff it out.</p><div id="lieBox"><p id="lieTopic"></p><div id="lieOpts"></div><p id="lieNote"></p><button id="lieNext" class="primary" hidden>Next three</button></div><p id="lieCount"></p></div>
+    <div class="inner"><p class="eyebrow">सच या गप · Fact or fiction</p><h3>Two true, one made up.</h3><p class="lead">Three claims walk into a bar. One of them is made up. You, of all people, will sniff it out.</p><div class="gag gFact" aria-hidden="true"><small>One of these is nervous</small><span class="f1">😇</span><span class="f2">😇</span><span class="f3">🥸</span><span class="sw">💧</span></div><div id="lieBox"><p id="lieTopic"></p><div id="lieOpts"></div><p id="lieNote"></p><button id="lieNext" class="primary" hidden>Next three</button></div><p id="lieCount"></p></div>
   </section>
   <section class="band" id="quizBand">
-    <div class="inner"><p class="eyebrow">दिमाग़ी कसरत · Quiz</p><h3>Eight quick questions.</h3><p class="lead" id="quizLead">No timer, no prizes, no phoning a friend. Bragging rights only, and you will use them.</p>
+    <div class="inner"><p class="eyebrow">दिमाग़ी कसरत · Quiz</p><h3>Eight quick questions.</h3><p class="lead" id="quizLead">No timer, no prizes, no phoning a friend. Bragging rights only, and you will use them.</p><div class="gag gQuiz" aria-hidden="true"><small>दिमाग़, warming up</small><span class="l">💪</span><span class="br">🧠</span><span class="r">💪</span></div>
       <div id="quizBox"><p id="qCount"></p><p id="qText"></p><div id="qOpts"></div><p id="qNote"></p><button id="qNext" class="primary" hidden>Next</button></div></div>
   </section>
   <section class="band alt" id="songsBand">
     <div class="inner"><p class="eyebrow">संगीत · Radio</p>
       <div id="fm">
-        <div id="fmTop"><div id="fmDisp"><small>LADAKU FM · <span id="fmCount"></span></small><b id="fmNow">Dead air. Press play, RJ Ladaku.</b></div><button id="fmPlay" class="primary" aria-label="Play or pause">▶</button><button id="fmNext" aria-label="Next song">⏭</button></div>
+        <div id="fmTop"><div id="fmDisp"><small>LADAKU FM · <span id="fmCount"></span><span id="fmEq"><i></i><i></i><i></i><i></i></span></small><b id="fmNow">Dead air. Press play, RJ Ladaku.</b></div><button id="fmPlay" class="primary" aria-label="Play or pause">▶</button><button id="fmNext" aria-label="Next song">⏭</button></div>
         <div id="fmSt" role="tablist" aria-label="Stations"></div>
         <div id="fmSongs" aria-label="Songs on this station"></div>
       </div></div>
   </section>
-  <section class="band" id="endBand"><div class="inner"><p class="lead" style="text-align:center">That's the whole lane. The cat says come back tomorrow. The Computer says please don't.</p></div></section>
+  <section class="band" id="endBand"><div class="inner"><p class="lead" style="text-align:center">That's the whole lane. The cat says come back tomorrow. The Computer says please don't.</p><div class="gag gCat" aria-hidden="true"><span class="cat">🐈</span></div></div></section>
 </div>
 <div id="app">
   <header>
@@ -1161,7 +1191,7 @@ if (typeof document !== "undefined") (() => {
     const d = ytOK && yt.getVideoData();
     $("nowPlaying").textContent = d && d.title ? "♪ " + d.title.replace(/^Coke Studio Bharat \| /, "") : "♪ Tap the video once to start";
     const vid = d && d.video_id, sx = vid && STATIONS.find(x => x.ids.includes(vid));
-    if ($("fmNow")){ $("fmPlay").textContent = playing() ? "⏸" : "▶"; if (sx) $("fmNow").textContent = "♪ " + sx.title(vid); else if (!radioOn) $("fmNow").textContent = "Dead air. Press play, RJ Ladaku."; document.querySelectorAll("#fmSongs .song").forEach(b => b.classList.toggle("on", b.dataset.id === vid)); }
+    if ($("fmNow")){ document.body.classList.toggle("onAir", !!playing()); $("fmPlay").textContent = playing() ? "⏸" : "▶"; if (sx) $("fmNow").textContent = "♪ " + sx.title(vid); else if (!radioOn) $("fmNow").textContent = "Dead air. Press play, RJ Ladaku."; document.querySelectorAll("#fmSongs .song").forEach(b => b.classList.toggle("on", b.dataset.id === vid)); }
   }
   let radioTouched = false;
   function playId(id){ if (ytOK) yt.loadVideoById(id); else firstId = id; radioUI(); }

@@ -122,24 +122,25 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 #tally b{display:block;font-family:"Baloo 2",var(--body);font-weight:800;font-size:clamp(34px,7vw,56px);line-height:1;color:var(--brass-hi)}
 #tally span{font-size:13px;font-weight:700;color:var(--sky)}
 @media (min-width:900px){.chap{grid-template-columns:1.1fr 1fr;align-items:center}.chap:nth-of-type(even){direction:rtl}.chap:nth-of-type(even) > *{direction:ltr}}
-#chips{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px;margin-top:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-#chips::-webkit-scrollbar{display:none}
-#chips button{flex:none;border-radius:999px;padding:8px 14px;min-height:42px;font-size:14.5px;font-weight:800;background:#101b36;white-space:nowrap}
-#chips button[aria-selected=true]{background:var(--brass);color:#1d1404;border-color:#8a6a2a}
-#deck{perspective:1400px;max-width:560px}
-#story{position:relative;display:block;width:100%;height:290px;padding:0;border:0;background:none;box-shadow:none;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.8,.3,1);font-family:var(--body);border-radius:26px}
-#story.turned{transform:rotateY(180deg)}
-#story .face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:24px;border-radius:26px;text-align:left;color:#fff;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 18px 36px rgba(0,0,0,.45);background:var(--c)}
-#story .back{transform:rotateY(180deg);background:#f4ecdf;color:#1c1408}
-#story .emo{font-size:54px;line-height:1}
-#story .topic{font-size:12px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;opacity:.8}
-#story .hook{font-family:"Baloo 2",var(--body);font-weight:800;font-size:clamp(26px,6vw,34px);line-height:1.08;flex:1;text-wrap:balance}
-#story .body{font-size:clamp(17px,4.2vw,20px);font-weight:700;line-height:1.45;flex:1}
-#story .tapme{font-size:13px;font-weight:800;opacity:.7}
-#story .back .topic{color:#7a1f3d}
-#story.dark .front{color:#1d1404}
-#storyNav{max-width:560px}
-#storyCount{margin:0;font-family:var(--display);font-size:22px;color:var(--brass-hi)}
+#lieBox{margin-top:10px;max-width:720px;display:flex;flex-direction:column;gap:12px}
+#lieTopic{margin:0;font-family:"Baloo 2",var(--body);font-weight:800;font-size:20px;color:var(--brass-hi)}
+#lieOpts{display:flex;flex-direction:column;gap:12px}
+#lieOpts button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;border-radius:20px;padding:18px 18px;font-family:var(--body);background:#101b36;transition:background .3s,transform .2s}
+#lieOpts .say{font-family:"Baloo 2",var(--body);font-weight:800;font-size:clamp(19px,4.6vw,23px);line-height:1.15;color:var(--ivory)}
+#lieOpts .tag,#lieOpts .more{display:none}
+#lieOpts button.shown .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+#lieOpts button.shown .more{display:block;font-size:15.5px;font-weight:600;line-height:1.45;color:var(--sky)}
+#lieOpts button.shown.true .tag{background:#2f8a5a;color:#fff}
+#lieOpts button.shown.lie{background:#3a1226;border-color:#b8496f}
+#lieOpts button.shown.lie .tag{background:#b8496f;color:#fff}
+#lieOpts button.shown.lie .say{text-decoration:line-through;text-decoration-color:#e8738f;text-decoration-thickness:3px}
+#lieOpts button.picked{outline:3px solid var(--brass-hi);outline-offset:2px}
+#lieNote{margin:0;min-height:28px;font-family:var(--display);font-size:25px;color:var(--brass-hi)}
+#lieNext{align-self:flex-start}
+#lieCount{margin:0;font-size:14px;font-weight:700;color:var(--sky)}
+.signs{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.signs li{position:relative;padding:8px 12px 8px 14px;border-left:4px solid var(--brass);background:#0b1226;border-radius:0 10px 10px 0;font-size:14.5px;font-weight:600;line-height:1.4;color:var(--ivory)}
+.signs b{display:block;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--brass);font-weight:800}
 #quizBox{margin-top:10px;max-width:720px;background:#101b36;border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:14px}
 #qCount{margin:0;font-size:12px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass)}
 #qText{margin:0;font-family:"Baloo 2",var(--body);font-weight:800;font-size:clamp(22px,4vw,30px);line-height:1.15;color:var(--ivory)}
@@ -245,13 +246,13 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
       <div id="route">
         <div id="road"><div id="roadThar"><svg viewBox="0 0 40 64" aria-hidden="true"><rect x="2" y="8" width="8" height="14" rx="3" fill="#0b1226"/><rect x="30" y="8" width="8" height="14" rx="3" fill="#0b1226"/><rect x="2" y="42" width="8" height="14" rx="3" fill="#0b1226"/><rect x="30" y="42" width="8" height="14" rx="3" fill="#0b1226"/><rect x="6" y="2" width="28" height="60" rx="6" fill="#16181d" stroke="#f4ecdf" stroke-width="1.5"/><rect x="10" y="34" width="20" height="9" rx="2" fill="#bfd7f2"/><rect x="10" y="10" width="20" height="18" rx="2" fill="#2a2d35"/><circle cx="20" cy="5" r="4" fill="#0b1226"/><circle cx="11" cy="59" r="2" fill="#f6d77c"/><circle cx="29" cy="59" r="2" fill="#f6d77c"/></svg></div></div>
         <article class="chap"><svg class="scene" viewBox="0 0 600 220" id="sc1" aria-hidden="true"></svg>
-          <div class="chapTxt"><p class="age">Chapter 1 · age 0 to 21</p><h4>भारत · Made in India</h4><p>Twenty-one years of home. This is where the Ladaku was assembled: the opinions, the appetite, the dancing, and the firm belief that she does not lose.</p><p class="stamp">Status: fully charged, bags packed.</p></div></article>
+          <div class="chapTxt"><p class="age">Chapter 1 · age 0 to 21</p><h4>भारत · Made in India</h4><p>Twenty-one years of home. This is where the Ladaku was assembled: the opinions, the appetite, the dancing, and the firm belief that she does not lose.</p><ul class="signs"><li><b>Roadside · Kutch</b>The Rann of Kutch floods in the monsoon and dries into a white salt desert that glows under a full moon.</li><li><b>Roadside · Gir</b>The only place on Earth where Asiatic lions still live in the wild.</li></ul><p class="stamp">Status: fully charged, bags packed.</p></div></article>
         <div class="flight"><span class="plane">✈</span><p><b>Ladaku Vimaan, flight 21.</b> India → Australia. One passenger, zero doubts, slightly too much luggage.</p></div>
         <article class="chap"><svg class="scene" viewBox="0 0 600 220" id="sc2" aria-hidden="true"></svg>
-          <div class="chapTxt"><p class="age">Chapter 2 · age 21 to 30</p><h4>ऑस्ट्रेलिया · The Australia years</h4><p>Nine years on the other side of the world. Big skies, long arvos, a life built from scratch, and a backgammon board that started all of this.</p><p class="stamp">Status: honorary local. Accent negotiable.</p></div></article>
+          <div class="chapTxt"><p class="age">Chapter 2 · age 21 to 30</p><h4>ऑस्ट्रेलिया · The Australia years</h4><p>Nine years on the other side of the world. Big skies, long arvos, a life built from scratch, and a backgammon board that started all of this.</p><ul class="signs"><li><b>Roadside · everywhere</b>More kangaroos than people. Drive accordingly.</li><li><b>Roadside · the reef</b>The Great Barrier Reef is the largest coral reef system on the planet.</li></ul><p class="stamp">Status: honorary local. Accent negotiable.</p></div></article>
         <div class="flight back"><span class="plane">✈</span><p><b>Ladaku Vimaan, flight 30.</b> Australia → India. Same passenger, nine years of stories in the hold.</p></div>
         <article class="chap"><svg class="scene" viewBox="0 0 600 220" id="sc3" aria-hidden="true"></svg>
-          <div class="chapTxt"><p class="age">Chapter 3 · age 30 onwards</p><h4>घर वापसी · Back, and not done</h4><p>Home again, with a Thar-shaped plan, mountains to drive up, a brewery list to finish and horses to ride. This chapter is still being written, and she holds the pen.</p><p class="stamp">Status: to be continued.</p></div></article>
+          <div class="chapTxt"><p class="age">Chapter 3 · age 30 onwards</p><h4>घर वापसी · Back, and not done</h4><p>Home again, with a Thar-shaped plan, mountains to drive up, a brewery list to finish and horses to ride. This chapter is still being written, and she holds the pen.</p><ul class="signs"><li><b>Roadside · the garage</b>Mahindra began by assembling Willys Jeeps in the late 1940s. The Thar is that Jeep's great-grandchild.</li><li><b>Roadside · Bodh Gaya</b>A descendant of the bodhi tree the Buddha sat under still grows there.</li></ul><p class="stamp">Status: to be continued.</p></div></article>
         <div id="tally"><div><b>21</b><span>years, India</span></div><div><b>9</b><span>years, Australia</span></div><div><b>∞</b><span>and counting</span></div></div>
       </div>
       <div class="row"><button class="primary" data-go="play">Now, a game?</button></div>
@@ -265,7 +266,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
     </div>
   </section>
   <section class="band alt" id="stories">
-    <div class="inner"><p class="eyebrow">किस्से · Stories</p><h3>Pick a shelf. Turn a card.</h3><p class="lead">The front asks. The back tells.</p><div id="chips" role="tablist" aria-label="Topics"></div><div id="deck"><button id="story" type="button" aria-live="polite"><span class="face front"><span class="emo"></span><span class="topic"></span><span class="hook"></span><span class="tapme">Tap to turn over</span></span><span class="face back"><span class="topic"></span><span class="body"></span><span class="tapme">Tap to turn back</span></span></button></div><div class="row" id="storyNav"><button id="storyNext" class="primary">Next story</button><button id="storyAny">Surprise me</button></div><p id="storyCount"></p></div>
+    <div class="inner"><p class="eyebrow">सच या झूठ · Spot the lie</p><h3>Two truths and a lie.</h3><p class="lead">Three claims. One of them is made up. Tap the lie.</p><div id="lieBox"><p id="lieTopic"></p><div id="lieOpts"></div><p id="lieNote"></p><button id="lieNext" class="primary" hidden>Next three</button></div><p id="lieCount"></p></div>
   </section>
   <section class="band" id="quizBand">
     <div class="inner"><p class="eyebrow">दिमाग़ी कसरत · Quiz</p><h3>Eight quick questions.</h3><p class="lead" id="quizLead">No timer, no prizes. Bragging rights only.</p>
@@ -411,40 +412,44 @@ const FACTS = [
   ["Flowers","Young sunflowers turn through the day to follow the sun."]
 ];
 
-/* ---------- Stories: [topic, the hook on the front, the story on the back] ---------- */
-const STORIES = [
-  ["Backgammon","How old is the game you're about to win?","About 5,000 years. Boards very like this one have been dug up in ancient Persia and Mesopotamia. People have been blaming the dice ever since."],
-  ["Backgammon","The doubling cube is the baby of the family.","It only turned up in New York in the 1920s. For the 4,900 years before that, people somehow managed to raise the stakes by shouting."],
-  ["Backgammon","This game has Indian cousins.","Chaupar and pachisi are race games with dice too, played on a cross-shaped cloth. Same family, different drawing room."],
-  ["Bollywood","One film. One cinema. Since 1995.","Dilwale Dulhania Le Jayenge has been showing at Mumbai's Maratha Mandir ever since it released. Simran has been running for that train for three decades."],
-  ["Bollywood","India's first talkie could not stop singing.","Alam Ara, in 1931, was the first Indian film with sound, and it had seven songs. The tone was set."],
-  ["Bollywood","First the music, then the cap.","Himesh Reshammiya composed the songs of Tere Naam, then stepped in front of the camera for Aap Kaa Surroor. The cap came with him."],
-  ["Hollywood","The most famous sign in cinema was a property advert.","It first read HOLLYWOODLAND, put up in 1923 to sell houses on the hill. The last four letters came down in 1949."],
-  ["Hollywood","The shark in Jaws was called Bruce.","Bruce was mechanical and kept breaking down in salt water. That's why you barely see him, and why the film is scarier for it."],
-  ["Hollywood","Mad Max went all the way to Africa to look Australian.","Fury Road was meant to be shot in the Australian outback. Then it rained, the desert bloomed, and the whole production moved to Namibia."],
-  ["Songs","Naatu Naatu did something no Indian film song had done.","In 2023 it won the Oscar for Best Original Song, the first song from an Indian film to do it. The dance break remains unbeaten."],
-  ["Songs","Garba now has paperwork.","In 2023 UNESCO added Gujarat's garba to its list of living heritage. Gujarat had been fairly sure for a few centuries already."],
-  ["Songs","Australia's favourite song is about a sheep thief.","Waltzing Matilda, the unofficial national anthem, follows a wanderer who steals a sheep by a waterhole. Nobody seems to mind."],
-  ["Travel","A desert that turns white.","The Rann of Kutch in Gujarat floods in the monsoon and dries into one of the largest salt flats on Earth. On a full-moon night it glows."],
-  ["Travel","A country that counts happiness.","Bhutan measures its progress in Gross National Happiness. The mountains probably help."],
-  ["Travel","One for the brewery list.","Weihenstephan, in Bavaria, traces its brewing back to the year 1040. It is still pouring."],
-  ["Languages","You have been speaking Hindi in English all along.","Shampoo, pyjamas, bungalow and jungle all travelled into English from Hindi and Urdu. Shampoo comes from chāmpo, to press and knead."],
-  ["Languages","Australians shorten everything.","The afternoon is the arvo, breakfast is brekkie and the petrol station is the servo. It saves time for the beach."],
-  ["Languages","Gujarati took the roof off.","Hindi letters hang from a line along the top. Gujarati letters dropped that line, which is the quickest way to tell the two apart."],
-  ["Buddhism","Why your checkers are lotuses.","In Buddhism the lotus stands for a mind that rises clean out of muddy water. Useful to remember when the dice are being difficult."],
-  ["Buddhism","It started under a tree.","The Buddha is said to have reached enlightenment under a bodhi tree at Bodh Gaya, in Bihar. A descendant of that tree still grows there."],
-  ["Buddhism","The first lesson was in a deer park.","After Bodh Gaya, the Buddha gave his first teaching at Sarnath, near Varanasi. Buddha simply means the awakened one."],
-  ["Thar","The Thar is named after a desert.","The Thar Desert, across Rajasthan. It is a fair warning about where the car would rather be than in traffic."],
-  ["Thar","Its great-grandfather went to war.","Mahindra began in the late 1940s by assembling Willys Jeeps in India. The Thar is that Jeep, several generations and a lot of attitude later."],
-  ["Thar","It picked its own birthday.","The new Thar was unveiled on 15 August 2020, Independence Day. Subtle, it is not."],
-  ["Australia","Australia is wider than the Moon.","The Moon is about 3,470 km across. Australia, coast to coast, is closer to 4,000. Long drives, in other words."],
-  ["Australia","Wombats make cubes.","Their droppings come out cube-shaped, the only animal known to manage it. Scientists have studied this seriously."],
-  ["Australia","Australia once lost a war to birds.","In 1932 soldiers with machine guns were sent to deal with emus in Western Australia. The emus won. This is the Great Emu War, and it is real."],
-  ["Australia","Melbourne was nearly Batmania.","One of its founders was John Batman, and for a short while the settlement carried his name. A missed opportunity."],
-  ["India","Snakes and ladders was a moral lesson.","It began in India as Moksha Patam: ladders for virtues, snakes for vices, and the top square for liberation. Then it became a way to annoy siblings."],
-  ["India","Chess is from here too.","It began in India as chaturanga, with elephants, chariots, horses and foot soldiers. The board has barely changed."],
-  ["India","India has the most post offices in the world.","Around 150,000 of them, including a floating one on Dal Lake in Srinagar."],
-  ["Flowers","Young sunflowers follow the sun.","They turn east to west through the day, and reset overnight. Grown ones settle down and face east. Hence the other side's checkers."]
+/* ---------- Two truths and a lie. Each round: [topic, [statement, is it true, what the card says once turned] x3] ---------- */
+const LIES = [
+  ["Backgammon", [["This game is about 5,000 years old.", 1, "Boards very like this one have been dug up in ancient Persia and Mesopotamia. People have been blaming the dice ever since."],
+    ["The doubling cube was only added in the 1920s.", 1, "It turned up in New York. For the 4,900 years before that, people raised the stakes by shouting."],
+    ["Backgammon was invented in Greece, where it is called tavli.", 0, "Tavli is real and Greece adores it, but the game is far older and came from further east."]]],
+  ["Bollywood", [["One Mumbai cinema has been showing DDLJ since 1995.", 1, "Maratha Mandir. Simran has been running for that train for three decades."],
+    ["India's first talkie had seven songs.", 1, "Alam Ara, 1931. The tone was set early."],
+    ["Sholay swept the Filmfare Awards and won Best Film.", 0, "Sholay won exactly one Filmfare award, for editing. Deewaar took Best Film that year."]]],
+  ["Hollywood", [["The Hollywood sign began as a property advert.", 1, "It read HOLLYWOODLAND, put up in 1923 to sell houses on the hill. The last four letters came down in 1949."],
+    ["The shark in Jaws was nicknamed Bruce.", 1, "Bruce was mechanical and kept breaking down in salt water, which is why you barely see him."],
+    ["Titanic was the first film to win 11 Oscars.", 0, "Ben-Hur got there first, in 1960. Titanic only matched it."]]],
+  ["Songs", [["Naatu Naatu was the first song from an Indian film to win an Oscar.", 1, "Best Original Song, 2023. The dance break remains unbeaten."],
+    ["Australia's unofficial anthem is about a man who steals a sheep.", 1, "Waltzing Matilda. Nobody seems to mind."],
+    ["Garba is danced in two straight lines, facing a partner.", 0, "Garba goes round in a circle. UNESCO added it to its living-heritage list in 2023, a few centuries after Gujarat was sure."]]],
+  ["Travel", [["There is a desert in Gujarat that turns white.", 1, "The Rann of Kutch floods in the monsoon and dries into a vast salt flat. On a full-moon night it glows."],
+    ["Bhutan measures its progress in happiness.", 1, "Gross National Happiness. The mountains probably help."],
+    ["Venice is built on one large island.", 0, "It is spread across 118 small ones, stitched together with bridges."]]],
+  ["Languages", [["Shampoo is a Hindi word.", 1, "From chāmpo, to press and knead. Pyjamas, bungalow and jungle made the same trip into English."],
+    ["In Australia, the afternoon is the arvo.", 1, "Breakfast is brekkie and the petrol station is the servo. It saves time for the beach."],
+    ["Hindi is India's national language.", 0, "India has no national language. Hindi and English are the official languages of the union, and the constitution lists 22 scheduled languages."]]],
+  ["Buddhism", [["The lotus stands for a mind that rises clean out of muddy water.", 1, "Which is why your checkers are lotuses. Useful to remember when the dice are being difficult."],
+    ["The Buddha's first teaching was given in a deer park.", 1, "At Sarnath, near Varanasi. Buddha simply means the awakened one."],
+    ["The Buddha was born in India.", 0, "He was born in Lumbini, in what is now Nepal. Enlightenment came later, at Bodh Gaya in Bihar."]]],
+  ["Thar", [["The Thar is named after a desert.", 1, "The Thar Desert, across Rajasthan. Fair warning about where the car would rather be than in traffic."],
+    ["The new Thar was unveiled on Independence Day.", 1, "15 August 2020. Subtle, it is not."],
+    ["The Thar has always come with five doors.", 0, "Three doors, until the five-door Thar Roxx arrived in August 2024."]]],
+  ["Australia", [["Australia is wider than the Moon.", 1, "The Moon is about 3,470 km across. Australia, coast to coast, is closer to 4,000. Long drives, in other words."],
+    ["Australia once lost a war to emus.", 1, "In 1932 soldiers with machine guns were sent after emus in Western Australia. The emus won."],
+    ["Kangaroos can hop backwards.", 0, "They can't, and emus can't walk backwards either. That is said to be why both are on Australia's coat of arms: forward only."]]],
+  ["Australia", [["Wombats make cube-shaped droppings.", 1, "The only animal known to manage it. Scientists have studied this seriously."],
+    ["Melbourne was nearly called Batmania.", 1, "One of its founders was John Batman, and for a short while the settlement carried his name. A missed opportunity."],
+    ["The Great Barrier Reef lies off Western Australia.", 0, "Queensland. Western Australia has Ningaloo Reef instead."]]],
+  ["India", [["Snakes and ladders began as a moral lesson.", 1, "In India, as Moksha Patam: ladders for virtues, snakes for vices. Then it became a way to annoy siblings."],
+    ["India has a floating post office.", 1, "On Dal Lake in Srinagar. India also has more post offices than any other country."],
+    ["Chess came to India from Persia.", 0, "The other way round. It began in India as chaturanga and travelled west to Persia."]]],
+  ["Flowers", [["Young sunflowers turn to follow the sun.", 1, "East to west through the day, resetting overnight. Grown ones settle down and face east."],
+    ["The lotus is India's national flower.", 1, "And the flower on your side of the board."],
+    ["Sunflowers are native to India.", 0, "They come from North America and travelled the world from there."]]]
 ];
 /* ---------- Quiz: each round picks 8 at random. [question, [options], index of the right one] ---------- */
 const QUIZ = [
@@ -1202,7 +1207,7 @@ if (typeof document !== "undefined") (() => {
     const shops = [
       {id:"play",  hi:"खेल",   en:"Backgammon", wall:"#7a1f3d", awn:"#e2b046", icon:"board"},
       {id:"radio", hi:"संगीत", en:"Radio",      wall:"#24437a", awn:"#bfd7f2", icon:"radio"},
-      {id:"facts", hi:"किस्से", en:"Stories",    wall:"#3a2a5e", awn:"#e8738f", icon:"book"},
+      {id:"facts", hi:"सच या झूठ", en:"Spot the lie",    wall:"#3a2a5e", awn:"#e8738f", icon:"book"},
       {id:"quiz",  hi:"दिमाग़", en:"Quiz",       wall:"#1d5a57", awn:"#f4ecdf", icon:"quiz"},
       {id:"dance", hi:"जलवा",  en:"Victory song", wall:"#5a3a1f", awn:"#e2b046", icon:"dance"}
     ];
@@ -1260,25 +1265,23 @@ if (typeof document !== "undefined") (() => {
     Buddhism:["🪷","बुद्ध","#2f5390"], Thar:["🚙","थार","#5a3a1f"], Australia:["🦘","ऑस्ट्रेलिया","#1d5a57"], India:["🪔","भारत","#7a1f3d"], Flowers:["🌻","फूल","#c9a45c"]};
   const TITLES = {"t7wSjy9Lv-o":"Khalasi","mYWQ9dyBFlQ":"Magic","5U9uP6riAZM":"Laadki","wlaZSx6tqRo":"Zariya","1gukvtH_a3I":"Chaudhary","L-9s4nTLSdA":"Madari","tL5sYdlk20I":"Tu Mane Ya Na Mane","pjQyBF2gwjQ":"Ki Banu Duniya Da","L9CfCjedhPE":"Sonchadi","lypisKZEcdQ":"Punjab Vekh Ke","O_H2xVrCVKk":"Holo Lolo","h89PrRNHV-E":"Holi Aayi Re","xj6FfNmzCHY":"Geejaga Hakki","ZwR-SyuhN6I":"Kya Karie Korimol","_Zo38OLmbRQ":"Taqdeer","5QFL3JzEgrc":"Holi Re Rasiya","0Ehp0lTRHuM":"Udja","dS_wr57Zpis":"Memu Aagamu"};
   function buildBands(){
-    // Stories: one big card that turns over, shelves to choose a topic, and a count of how many she has turned.
-    let shelf = "All", pool = [], at = 0, seen = new Set();
-    try{ seen = new Set(JSON.parse(localStorage.getItem("ladaku-stories-seen") || "[]")); }catch(e){}
-    const card = $("story"), chips = $("chips");
-    const count = () => { $("storyCount").textContent = seen.size >= STORIES.length ? `All ${STORIES.length} turned. Certified know-it-all.` : `${seen.size} of ${STORIES.length} turned over`; };
-    const show = () => {
-      const k = pool[at], [t, hook, body] = STORIES[k], [emo, hi, col] = TOPICS[t] || ["✨", "", "#24437a"];
-      card.classList.remove("turned"); card.classList.toggle("dark", col === "#c9a45c"); card.style.setProperty("--c", col);
-      card.querySelector(".emo").textContent = emo; card.querySelectorAll(".topic").forEach(e => e.textContent = `${hi} · ${t}`);
-      card.querySelector(".hook").textContent = hook; card.querySelector(".body").textContent = body;
+    // Two truths and a lie: she taps the claim she thinks is invented, then all three explain themselves.
+    let rounds = shuffled(LIES.map((_, i) => i)), rn = 0, caught = 0, played = 0, open = false;
+    const GOT = ["Caught it. Nothing gets past you.", "Correct. Lie detector: working.", "Yes. You'd make a terrifying judge.", "Spotted. Obviously."];
+    const MISSED = ["That one is true, believe it or not.", "Fooled you. It happens once a decade.", "Nope, that one is real. The lie is the one crossed out.", "The truth was stranger. As usual."];
+    const lieShow = () => {
+      const [t, items] = LIES[rounds[rn]], [emo, hi] = TOPICS[t] || ["✨", ""]; open = false;
+      $("lieTopic").textContent = `${emo} ${hi} · ${t}`; $("lieNote").textContent = ""; $("lieNext").hidden = true;
+      const box = $("lieOpts"); box.innerHTML = "";
+      shuffled(items).forEach(([say, ok, more]) => { const b = document.createElement("button"); b.type = "button"; b.className = ok ? "true" : "lie";
+        b.innerHTML = `<span class="tag"></span><span class="say"></span><span class="more"></span>`; b.querySelector(".tag").textContent = ok ? "सच · true" : "झूठ · the lie"; b.querySelector(".say").textContent = say; b.querySelector(".more").textContent = more;
+        b.addEventListener("click", () => { if (open) return; open = true; played++; b.classList.add("picked"); [...box.children].forEach(c => c.classList.add("shown"));
+          if (!ok){ caught++; $("lieNote").textContent = pickLine(GOT); } else $("lieNote").textContent = pickLine(MISSED);
+          $("lieCount").textContent = `Lies caught: ${caught} of ${played}`; $("lieNext").hidden = false; $("lieNext").textContent = rn + 1 < rounds.length ? "Next three" : "Start again"; });
+        box.appendChild(b); });
     };
-    const fill = () => { pool = shuffled(STORIES.map((_, i) => i).filter(i => shelf === "All" || STORIES[i][0] === shelf)); at = 0; show(); };
-    ["All", ...new Set(STORIES.map(x => x[0]))].forEach(t => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "tab"); b.textContent = t === "All" ? "Everything" : `${(TOPICS[t] || ["✨"])[0]} ${t}`; b.setAttribute("aria-selected", t === shelf);
-      b.addEventListener("click", () => { shelf = t; [...chips.children].forEach(c => c.setAttribute("aria-selected", c === b)); fill(); }); chips.appendChild(b); });
-    card.addEventListener("click", () => { card.classList.toggle("turned"); if (card.classList.contains("turned")){ seen.add(pool[at]); try{ localStorage.setItem("ladaku-stories-seen", JSON.stringify([...seen])); }catch(e){} count(); } });
-    const next = () => { const go = () => { at = (at + 1) % pool.length; show(); }; if (card.classList.contains("turned")){ card.classList.remove("turned"); setTimeout(go, 280); } else go(); };
-    $("storyNext").addEventListener("click", next);
-    $("storyAny").addEventListener("click", () => { shelf = "All"; [...chips.children].forEach((c, i) => c.setAttribute("aria-selected", i === 0)); const fresh = STORIES.map((_, i) => i).filter(i => !seen.has(i)); pool = shuffled(fresh.length ? fresh : STORIES.map((_, i) => i)); at = 0; card.classList.remove("turned"); setTimeout(show, 200); });
-    fill(); count();
+    $("lieNext").addEventListener("click", () => { rn++; if (rn >= rounds.length){ rounds = shuffled(LIES.map((_, i) => i)); rn = 0; caught = 0; played = 0; $("lieCount").textContent = ""; } lieShow(); $("stories").scrollIntoView({behavior:"smooth"}); });
+    lieShow();
     const songs = $("songs"); songs.innerHTML = "";
     SONGS.forEach(id => { const b = document.createElement("button"); b.type = "button"; b.className = "song"; b.textContent = TITLES[id] || "Song"; b.addEventListener("click", () => { enter("play"); radio(true, id); }); songs.appendChild(b); });
     let m = `<rect width="300" height="200" rx="12" fill="#2a1810"/><rect x="10" y="10" width="280" height="180" fill="#14274e"/><rect x="140" y="10" width="20" height="180" fill="#2a1810"/>`;

@@ -18,7 +18,7 @@
 <meta name="claude:search" content="A backgammon board game to play in the browser on a phone or tablet. Roll the dice, tap a checker, then tap where it should go, against the computer or with two players on one device. A navy board with burgundy and blue points, light-blue lotus checkers and golden sunflower checkers. Also known as tavla or a backgammon set.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23bfd7f2' stroke='%235b7fb8' stroke-width='3'/%3E%3Cpath d='M32 14c9 10 9 22 0 30c-9-8-9-20 0-30zM12 28c12 0 19 7 20 18c-12 0-19-7-20-18zM52 28c-12 0-19 7-20 18c12 0 19-7 20-18z' fill='%238b2748'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@500;700;800&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <style>
 /* Layout idea: one screen holding a hand-made travel set: black lacquer frame, brass inlay, indigo felt, enamel checkers.
    The board is the one loud thing; everything around it stays quiet. */
@@ -76,6 +76,27 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 .more{display:flex;flex-direction:column;gap:18px;padding-top:12px}
 .lbl{font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass);margin-bottom:8px}
 .hit{cursor:pointer}
+#homeBtn{padding:4px 12px;min-height:34px;font-size:22px;line-height:1;align-self:center}
+#lane{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;background:linear-gradient(#0a1022 0%,#14274e 62%,#27407a 100%);overflow:hidden}
+#lane[hidden]{display:none}
+#laneTop{padding:calc(22px + env(safe-area-inset-top, 0px)) 22px 0;max-width:1100px;width:100%;margin:0 auto}
+#laneTop .tag{display:inline-block;margin:0 0 10px;padding:6px 14px;border-radius:10px;background:var(--brass);color:#1d1404;font-family:"Baloo 2",var(--body);font-weight:800;font-size:15px;transform:rotate(-2deg)}
+#laneTop h2{margin:0;font-family:"Baloo 2",var(--body);font-weight:800;font-size:clamp(44px,9vw,96px);line-height:.95;color:var(--ivory);letter-spacing:-1px}
+#laneTop h2 i{font-family:var(--display);font-style:normal;font-weight:700;color:var(--brass-hi);font-size:1.12em}
+#laneTop .sub{margin:12px 0 0;font-size:clamp(16px,2.4vw,22px);color:var(--sky);font-weight:700;max-width:30ch}
+#street{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-end}
+#streetSvg{height:min(100%,560px);width:auto;flex:none;display:block}
+@media (min-aspect-ratio:1/1){#streetSvg{width:100%;height:auto;max-height:100%}#laneTop .swipe{display:none}}
+#laneTop .swipe{margin:10px 0 0;font-size:13px;font-weight:700;color:var(--brass-hi)}
+.shop{cursor:pointer}
+.shop:focus-visible{outline:4px solid var(--brass-hi)}
+#factsPage{position:fixed;inset:0;z-index:9;background:rgba(4,7,14,.82);display:flex;justify-content:center;padding:16px}
+#factsPage[hidden]{display:none}
+#factsSheet{width:100%;max-width:720px;overflow:auto;background:linear-gradient(#14224a,#0e1832);border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:14px}
+#factsSheet h2{margin:0;font-family:"Baloo 2",var(--body);font-weight:800;font-size:28px;color:var(--brass-hi)}
+#factsList{display:flex;flex-direction:column;gap:18px}
+#factsList h3{margin:0 0 6px;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass)}
+#factsList p{margin:0 0 6px;font-size:15.5px;line-height:1.45;color:var(--ivory)}
 #mood{display:none}
 #gussa{font-size:12px;font-weight:700;margin-left:8px;color:var(--brass-hi);white-space:nowrap}
 .fx{font-size:46px;text-anchor:middle;dominant-baseline:middle}
@@ -137,6 +158,9 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 }
 @media (min-width:700px){h1 i{font-size:50px}h1 span{font-size:13px}#status{font-size:27px}}
 @media (prefers-reduced-motion:no-preference){
+  .shop{transition:transform .18s ease;transform-box:fill-box;transform-origin:50% 100%}.shop:hover,.shop:active{transform:translateY(-8px) scale(1.02)}
+  .bulb{animation:twinkle 2.4s ease-in-out infinite}.bulb:nth-child(odd){animation-delay:1.2s}@keyframes twinkle{50%{opacity:.35}}
+  #thar{animation:drive 26s linear infinite}@keyframes drive{from{transform:translateX(-260px)}to{transform:translateX(1560px)}}
   .fx{animation:fxpop 1.3s ease-out both;transform-box:fill-box;transform-origin:center}@keyframes fxpop{0%{opacity:0;transform:scale(.3)}20%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:translateY(-70px) scale(1)}}
   #mood.bump{animation:bump .5s ease-out}@keyframes bump{40%{transform:scale(1.6) rotate(-12deg)}}
   #won.show{animation:rise .7s cubic-bezier(.2,.8,.2,1)}@keyframes rise{from{opacity:0;transform:scale(.92)}}
@@ -150,9 +174,21 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 </style>
 </head>
 <body>
+<div id="lane">
+  <div id="laneTop">
+    <p class="tag">गली नंबर एक · Lane no. 1</p>
+    <h2><i>Ladaku's</i> gali</h2>
+    <p class="sub">A board, a radio and a few stories. Pick a shop.</p>
+    <p class="swipe">Swipe along the lane →</p>
+  </div>
+  <div id="street"><svg id="streetSvg" viewBox="0 0 1500 560" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A lane of small shops at night"></svg></div>
+</div>
+<div id="factsPage" hidden>
+  <div id="factsSheet"><div class="row" style="justify-content:space-between;align-items:center"><h2>किस्से · Stories</h2><button class="quiet" id="factsClose">Back to the lane</button></div><div id="factsList"></div></div>
+</div>
 <div id="app">
   <header>
-    <h1><i id="title">Ladaku's</i><span>Backgammon</span></h1>
+    <h1><button id="homeBtn" class="quiet" aria-label="Back to the lane" title="Back to the lane">‹</button><i id="title">Ladaku's</i><span>Backgammon</span></h1>
     <div style="display:flex;align-items:center;gap:12px">
       <span id="tally"></span>
       <button class="quiet" id="danceBtn" aria-pressed="false" aria-label="Play or stop the victory song" title="Victory song">💃</button>
@@ -1006,7 +1042,63 @@ if (typeof document !== "undefined") (() => {
   pick("shakeRow", d => setShake(d.shake==="1"));
   pick("cubeRow", d => { const on = d.cube==="1"; if (on !== G.useCube) restart({useCube:on}); });
 
+  /* ---------- The lane: a drawn street where each shop opens one part of her site ---------- */
+  function drawLane(){
+    const shops = [
+      {id:"play",  hi:"खेल",   en:"Backgammon", wall:"#7a1f3d", awn:"#e2b046", icon:"board"},
+      {id:"radio", hi:"संगीत", en:"Radio",      wall:"#24437a", awn:"#bfd7f2", icon:"radio"},
+      {id:"facts", hi:"किस्से", en:"Stories",    wall:"#3a2a5e", awn:"#e8738f", icon:"book"},
+      {id:"dance", hi:"जलवा",  en:"Victory song", wall:"#1d5a57", awn:"#f4ecdf", icon:"dance"}
+    ];
+    let h = `<defs><linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1226"/><stop offset="1" stop-color="#050912"/></linearGradient></defs>`;
+    h += `<circle cx="1280" cy="70" r="46" fill="#f6ead0"/><circle cx="1262" cy="60" r="46" fill="#14274e" opacity=".0"/>`;
+    for (let i=0;i<34;i++) h += `<circle cx="${(i*197)%1500}" cy="${(i*61)%190+8}" r="${i%3?1.4:2.2}" fill="#f6ead0" opacity="${.35+(i%4)*.15}"/>`;
+    for (let i=0;i<12;i++){ const x=i*130-20, bh=90+(i*53)%110; h += `<rect x="${x}" y="${330-bh}" width="${90+(i%3)*18}" height="${bh+60}" fill="#101d3d"/>`; for (let k=0;k<3;k++) h += `<rect x="${x+14+k*24}" y="${345-bh+ (k%2)*22}" width="10" height="14" fill="#e2b046" opacity="${(i+k)%3?.5:.15}"/>`; }
+    h += `<path d="M430,330 q60,-120 120,0z" fill="#101d3d"/><rect x="484" y="196" width="12" height="30" fill="#101d3d"/>`;
+    // string lights
+    h += `<path d="M0,196 Q375,262 750,200 T1500,196" fill="none" stroke="#f6ead0" stroke-opacity=".45" stroke-width="2"/><g>`;
+    for (let i=0;i<=30;i++){ const x=i*50, t=x/1500, y=196+Math.sin(t*Math.PI*2)*-0+ (x<750 ? 66*4*(x/750)*(1-x/750)*.5 : 0) + (x>=750 ? 8*Math.sin((x-750)/750*Math.PI) : 0); h += `<circle class="bulb" cx="${x}" cy="${(y+6).toFixed(0)}" r="6" fill="${["#e2b046","#e8738f","#bfd7f2","#f6ead0"][i%4]}"/>`; }
+    h += `</g>`;
+    const icon = (k, cx, cy) => k==="board" ? `<rect x="${cx-44}" y="${cy-30}" width="88" height="60" rx="6" fill="#14274e" stroke="#e2b046" stroke-width="3"/>${[0,1,2,3].map(i=>`<path d="M${cx-38+i*20},${cy-26} l8,26 l8,-26z" fill="${i%2?"#bfd7f2":"#a53660"}"/><path d="M${cx-38+i*20},${cy+26} l8,-26 l8,26z" fill="${i%2?"#a53660":"#bfd7f2"}"/>`).join("")}<circle cx="${cx-22}" cy="${cy+18}" r="7" fill="#e2b046"/><circle cx="${cx+24}" cy="${cy-18}" r="7" fill="#f4ecdf"/>`
+      : k==="radio" ? `<rect x="${cx-46}" y="${cy-26}" width="92" height="56" rx="10" fill="#f4ecdf" stroke="#0b1226" stroke-width="3"/><circle cx="${cx-20}" cy="${cy+2}" r="17" fill="#24437a"/><circle cx="${cx-20}" cy="${cy+2}" r="6" fill="#bfd7f2"/><rect x="${cx+6}" y="${cy-12}" width="30" height="6" rx="3" fill="#7a1f3d"/><rect x="${cx+6}" y="${cy+2}" width="30" height="6" rx="3" fill="#7a1f3d"/><path d="M${cx+20},${cy-26} l22,-26" stroke="#f4ecdf" stroke-width="3"/>`
+      : k==="book" ? `<path d="M${cx-44},${cy-24} q22,-10 44,0 q22,-10 44,0 v48 q-22,-10 -44,0 q-22,-10 -44,0z" fill="#f4ecdf" stroke="#0b1226" stroke-width="3"/><path d="M${cx},${cy-24} v48" stroke="#0b1226" stroke-width="3"/><path d="M${cx-34},${cy-10} h22 M${cx-34},${cy+2} h22 M${cx+12},${cy-10} h22 M${cx+12},${cy+2} h22" stroke="#7a1f3d" stroke-width="3" stroke-linecap="round"/>`
+      : `<text x="${cx}" y="${cy+22}" text-anchor="middle" font-size="64">💃</text>`;
+    shops.forEach((sp, i) => {
+      const x = 120 + i*330, w = 270, top = 200;
+      let g = `<g class="shop" data-shop="${sp.id}" tabindex="0" role="button" aria-label="${sp.en}">`;
+      g += `<rect x="${x}" y="${top}" width="${w}" height="270" fill="${sp.wall}"/><rect x="${x-8}" y="${top-14}" width="${w+16}" height="18" rx="4" fill="#0b1226"/>`;
+      g += `<rect x="${x+24}" y="${top+16}" width="56" height="46" fill="#f6d77c" opacity=".85"/><rect x="${x+w-80}" y="${top+16}" width="56" height="46" fill="#f6d77c" opacity=".55"/><path d="M${x+52},${top+16} v46 M${x+w-52},${top+16} v46" stroke="${sp.wall}" stroke-width="4"/>`;
+      g += `<rect x="${x+18}" y="${top+74}" width="${w-36}" height="62" rx="8" fill="#0b1226" stroke="${sp.awn}" stroke-width="3"/><text x="${x+w/2}" y="${top+97}" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-weight="600" font-size="17" fill="${sp.awn}">${sp.hi}</text><text x="${x+w/2}" y="${top+125}" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-weight="800" font-size="${sp.en.length>10?23:28}" fill="#f4ecdf">${sp.en}</text>`;
+      for (let k=0;k<9;k++) g += `<path d="M${x-10+k*((w+20)/9)},${top+146} h${(w+20)/9} v26 q-${(w+20)/18},16 -${(w+20)/9},0z" fill="${k%2?sp.awn:"#f4ecdf"}"/>`;
+      g += `<rect x="${x+16}" y="${top+176}" width="${w-32}" height="94" fill="#0b1226" opacity=".55"/>${icon(sp.icon, x+w/2, top+222)}`;
+      g += `<rect x="${x}" y="${top+262}" width="${w}" height="10" fill="#0b1226"/></g>`;
+      h += g;
+    });
+    // lotus pond and sunflowers at the ends
+    h += `<ellipse cx="60" cy="478" rx="80" ry="16" fill="#27407a"/><path d="M60,470 q10,-22 0,-34 q-10,12 0,34z M40,472 q-2,-20 18,-26 q0,16 -18,26z M80,472 q2,-20 -18,-26 q0,16 18,26z" fill="#e8738f"/>`;
+    for (const sx of [1430, 1466]) h += `<path d="M${sx},470 v-70" stroke="#2f7a4a" stroke-width="5"/>${[...Array(10)].map((_,a)=>`<ellipse cx="${sx}" cy="${384}" rx="5" ry="15" fill="#f3c55a" transform="rotate(${a*36} ${sx} 400)"/>`).join("")}<circle cx="${sx}" cy="400" r="9" fill="#4a2f0a"/>`;
+    h += `<rect x="0" y="470" width="1500" height="90" fill="url(#road)"/>`;
+    for (let i=0;i<16;i++) h += `<rect x="${i*100+10}" y="512" width="52" height="6" rx="3" fill="#e2b046" opacity=".55"/>`;
+    // a little Thar that drives through
+    h += `<g id="thar"><g transform="translate(0,468)"><path d="M0,34 v-22 h28 l14,-22 h62 l10,22 h36 v22z" fill="#7a1f3d"/><rect x="46" y="-4" width="26" height="16" fill="#bfd7f2"/><rect x="76" y="-4" width="24" height="16" fill="#bfd7f2"/><circle cx="34" cy="36" r="15" fill="#0b1226"/><circle cx="34" cy="36" r="6" fill="#8fa6c8"/><circle cx="120" cy="36" r="15" fill="#0b1226"/><circle cx="120" cy="36" r="6" fill="#8fa6c8"/><rect x="146" y="14" width="8" height="10" fill="#f6d77c"/></g></g>`;
+    $("streetSvg").innerHTML = h;
+  }
+  function enter(what){
+    if (what === "facts"){
+      const by = {}; FACTS.forEach(([t, f]) => (by[t] = by[t] || []).push(f));
+      $("factsList").innerHTML = ""; for (const t in by){ const d = document.createElement("div"); const h3 = document.createElement("h3"); h3.textContent = t; d.appendChild(h3); by[t].forEach(f => { const p = document.createElement("p"); p.textContent = f; d.appendChild(p); }); $("factsList").appendChild(d); }
+      $("factsPage").hidden = false; return;
+    }
+    $("lane").hidden = true; fit(); draw();
+    if (what === "radio" && !radioOn) radio(true);
+    if (what === "dance") victory();
+  }
+  $("streetSvg").addEventListener("click", e => { const g = e.target.closest(".shop"); if (g) enter(g.dataset.shop); });
+  $("streetSvg").addEventListener("keydown", e => { const g = e.target.closest(".shop"); if (g && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); enter(g.dataset.shop); } });
+  $("factsClose").addEventListener("click", () => { $("factsPage").hidden = true; });
+  $("homeBtn").addEventListener("click", () => { $("lane").hidden = false; });
   function boot(hot){
+    drawLane();
     load(hot); $("title").textContent = `${CONFIG.playerName}'s`; fit(); addEventListener("resize", () => { fit(); draw(); });
     if (window.ResizeObserver) new ResizeObserver(() => { const before = H + "|" + $("board").style.width; fit(); if (before !== H + "|" + $("board").style.width) draw(); }).observe($("boardwrap"));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); draw(); });

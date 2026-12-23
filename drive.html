@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0a1022">
+<title>Ladaku's Drive · Gandhinagar to Ahmedabad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@600;800&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--brass:#c9a45c;--brass-hi:#f0d79a;--ivory:#f4ecdf;--sky:#bfd7f2;--ink:#0a1022}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--ivory);font-family:Nunito,system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center}
+#hud{width:100%;max-width:520px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 6px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+#hud a{color:var(--ivory);text-decoration:none;font-weight:800;font-size:22px;padding:4px 12px;border:1px solid #33457a;border-radius:999px;background:#14224a}
+#place{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:17px;line-height:1.1}
+#place small{display:block;font-family:Nunito,sans-serif;font-size:12px;font-weight:800;color:var(--sky);letter-spacing:.5px}
+#conf{width:112px}
+#conf span{display:block;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--brass);text-align:right}
+#bar{height:12px;border-radius:999px;background:#14224a;border:1px solid #33457a;overflow:hidden}
+#bar i{display:block;height:100%;width:20%;background:linear-gradient(90deg,#c9a45c,#f0d79a);transition:width .4s}
+#stage{flex:1;min-height:0;width:100%;display:flex;justify-content:center;position:relative}
+canvas{height:100%;max-width:100%;aspect-ratio:9/16;display:block;border-radius:14px}
+#say{position:absolute;left:50%;top:10px;transform:translateX(-50%);max-width:88%;padding:6px 14px;border-radius:999px;background:rgba(10,16,34,.82);font-family:Caveat,cursive;font-size:23px;color:var(--brass-hi);white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
+#say.on{opacity:1}
+#pad{width:100%;max-width:520px;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+button{font:inherit;font-weight:800;color:var(--ivory);background:linear-gradient(#1c2c5a,#14224a);border:1px solid #33457a;border-radius:18px;min-height:58px;font-size:26px;cursor:pointer}
+button:active{transform:translateY(2px)}
+#honk{padding:0 22px;font-size:17px}
+.primary{background:linear-gradient(#e2c27a,#b88e3e);color:#1d1404;border-color:#8a6a2a;font-size:18px;padding:0 22px}
+#card{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(6,10,22,.78)}
+#card[hidden]{display:none}
+#sheet{width:100%;max-width:400px;background:linear-gradient(#14224a,#0e1832);border:1px solid #33457a;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:12px;text-align:left;box-shadow:0 20px 44px rgba(0,0,0,.6)}
+#sheet .eyebrow{margin:0;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:14px;color:var(--brass)}
+#sheet h1{margin:0;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:30px;line-height:1.05}
+#sheet p{margin:0;font-size:16px;line-height:1.45;font-weight:600;color:var(--sky)}
+#sheet .tip{padding:10px 12px;border-left:4px solid var(--brass);background:#0b1226;border-radius:0 10px 10px 0;color:var(--ivory)}
+#sheet .tip b{display:block;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--brass)}
+#sheet .big{font-family:Caveat,cursive;font-size:30px;color:var(--brass-hi);line-height:1.1}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#stats div{background:#0b1226;border-radius:14px;padding:10px 6px;text-align:center;font-size:12px;font-weight:800;color:var(--sky)}
+#stats b{display:block;font-family:"Baloo 2",sans-serif;font-size:26px;color:var(--brass-hi);line-height:1}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud"><a href="./" aria-label="Back to the lane">‹</a><div id="place">Gandhinagar<small id="km">0.0 km of 27</small></div><div id="conf"><span>Confidence</span><div id="bar"><i></i></div></div></div>
+  <div id="stage"><canvas id="c" width="360" height="640"></canvas><div id="say"></div>
+    <div id="card"><div id="sheet"></div></div>
+  </div>
+  <div id="pad"><button id="left" aria-label="Move left">◀</button><button id="honk">Honk</button><button id="right" aria-label="Move right">▶</button></div>
+</div>
+<script>
+"use strict";
+/* Ladaku's Drive. A calm lane-driving game: Gandhinagar to Ahmedabad in a Punch EV.
+   Nothing here can be failed. A bump only slows the car for a moment. */
+const $ = id => document.getElementById(id);
+const cv = $("c"), g = cv.getContext("2d"), W = 360, H = 640;
+const LANES = [100, 180, 260], ROAD_L = 60, ROAD_R = 300, PY = 480;
+const STAGES = [
+  {from:"Gandhinagar", to:"Koba Circle", sub:"Wide, quiet sector roads", speed:210, every:1.7, kinds:["car","scooter","auto"], sky:"#17306a"},
+  {from:"Koba Circle", to:"Motera", sub:"The highway opens up", speed:265, every:1.25, kinds:["car","car","auto","scooter","bus"], sky:"#3a2a5e"},
+  {from:"Motera", to:"Ahmedabad", sub:"City traffic, city manners", speed:300, every:1.0, kinds:["car","auto","auto","scooter","bus","cow"], sky:"#7a1f3d"}
+];
+const TIPS = [
+  "Look far up the road, not at the bonnet. The car goes where your eyes go.",
+  "Leave a gap in front. Space is time, and time is calm.",
+  "You never have to overtake. Staying in your lane is a complete plan.",
+  "Begin with a short drive on a road you already know as a passenger. Early morning is kindest."
+];
+const SMOOTH = ["Smooth.", "Mirror, signal, glide.", "That auto never saw you coming.", "Clean. Very clean.", "Ekdum first class.", "Like you've done this forever."];
+const BUMP = ["Tiny tap. No harm done. Carry on.", "That's what a simulator is for.", "Breathe. You're still driving.", "Everyone's first week looks like this."];
+const COW = ["The cow has heard worse.", "The cow outranks you. Go around."];
+let st, last = 0, sayT = 0, AC = null;
+
+function fresh(){ st = {mode:"intro", stage:0, km:0, lane:1, x:LANES[1], speed:0, slow:0, scroll:0, spawn:1, cars:[], picks:[], pickT:4, conf:20, passes:0, bumps:0, streak:0, best:0, honkT:0, lastLane:-1}; }
+function say(t, ms){ const e = $("say"); e.textContent = t; e.classList.add("on"); clearTimeout(sayT); sayT = setTimeout(() => e.classList.remove("on"), ms || 1700); }
+function beep(f, d, type, vol){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), v = AC.createGain(); o.type = type || "sine"; o.frequency.value = f; v.gain.value = vol || .06; v.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.connect(v).connect(AC.destination); o.start(); o.stop(AC.currentTime + d); }catch(e){} }
+function hud(){ const s = STAGES[st.stage]; $("place").firstChild.nodeValue = st.mode === "done" ? "Ahmedabad" : `${s.from} → ${s.to}`; $("km").textContent = `${st.km.toFixed(1)} km of 27`; $("bar").firstElementChild.style.width = Math.min(100, st.conf) + "%"; }
+
+function card(html, label, go){ $("sheet").innerHTML = html + `<button class="primary" id="go">${label}</button>`; $("card").hidden = false; $("go").onclick = () => { $("card").hidden = true; go(); }; }
+function intro(){
+  card(`<p class="eyebrow">गाड़ी · Ladaku's Drive</p><h1>Gandhinagar to Ahmedabad.</h1><p>Your Punch EV, three stretches of road, 27 km. Tap ◀ or ▶ (or the sides of the road) to change lane. Honk if someone is dawdling.</p><p class="tip"><b>House rule</b>Nothing here can go wrong. A bump just slows you down for a second. There is no game over.</p>`, "Start the car", () => { st.mode = "run"; say("Seatbelt on. Easy does it.", 2200); beep(440, .15); });
+}
+function checkpoint(){
+  const done = st.stage, s = STAGES[done]; st.mode = "card"; st.conf = Math.min(100, st.conf + 12); beep(660, .12); setTimeout(() => beep(880, .2), 130);
+  if (done === STAGES.length - 1) return finish();
+  card(`<p class="eyebrow">Checkpoint · ${s.to}</p><h1>${s.to}. Done.</h1><p>${done === 0 ? "The quiet roads are behind you, and you barely noticed." : "Highway handled. That was the fast bit."}</p><p class="tip"><b>For the real road</b>${TIPS[done]}</p><p>Next: ${STAGES[done+1].from} to ${STAGES[done+1].to}. ${STAGES[done+1].sub}.</p>`, "Keep going", () => { st.stage++; st.cars = []; st.picks = []; st.spawn = 1.2; st.mode = "run"; say(STAGES[st.stage].sub + "."); });
+}
+function finish(){
+  st.mode = "done"; st.conf = 100; hud();
+  let runs = 0; try{ runs = (+localStorage.getItem("ladaku-drive-runs") || 0) + 1; localStorage.setItem("ladaku-drive-runs", runs); }catch(e){}
+  card(`<p class="eyebrow">पहुँच गए · You've arrived</p><h1>Ahmedabad. Parked.</h1><div id="stats"><div><b>27</b>km driven</div><div><b>${st.passes}</b>overtakes</div><div><b>${st.best}</b>best clean run</div></div><p class="big">Driver rating: 110%.</p><p>The scale only went to 100. It was adjusted.</p><p class="tip"><b>For the real road</b>${TIPS[3]}</p><p>${runs > 1 ? `That's drive number ${runs}. It gets easier every time, on screen and off.` : "The real road is this, plus a nice playlist."}</p>`, "Drive it again", () => { fresh(); st.mode = "run"; hud(); });
+}
+
+function move(d){ if (st.mode !== "run") return; const n = Math.max(0, Math.min(2, st.lane + d)); if (n !== st.lane){ st.lane = n; beep(520, .05, "triangle", .03); } }
+function honk(){
+  if (st.mode !== "run" || st.honkT > 0) return; st.honkT = 1.2; beep(392, .22, "square", .05); setTimeout(() => beep(392, .16, "square", .05), 240);
+  const ahead = st.cars.filter(c => c.lane === st.lane && c.y < PY && c.y > PY - 330).sort((a, b) => b.y - a.y)[0];
+  if (!ahead) return say("Honked at nobody. Very Ahmedabad.");
+  if (ahead.kind === "cow") return say(COW[Math.random() * COW.length | 0]);
+  const opts = [ahead.lane - 1, ahead.lane + 1].filter(l => l >= 0 && l <= 2 && !st.cars.some(c => c !== ahead && c.lane === l && Math.abs(c.y - ahead.y) < 150));
+  if (!opts.length) return say("They'd move if they could.");
+  ahead.lane = opts[Math.random() * opts.length | 0]; say("They moved. Politely, even.");
+}
+const SIZE = {car:[44,76], auto:[40,58], scooter:[22,46], bus:[50,128], cow:[52,34]};
+const PAINT = ["#f4ecdf","#e8738f","#c9a45c","#8fa6c8","#2f8a5a","#a03058"];
+function spawn(){
+  const s = STAGES[st.stage], near = [0,1,2].map(l => st.cars.some(c => c.lane === l && c.y < 190));
+  const free = [0,1,2].filter(l => !near[l]); if (free.length < 2) return;          // always leave a lane open
+  let lane = free[Math.random() * free.length | 0]; if (lane === st.lastLane && free.length > 1) lane = free.find(l => l !== lane); st.lastLane = lane;
+  const kind = s.kinds[Math.random() * s.kinds.length | 0], [w, h] = SIZE[kind];
+  st.cars.push({kind, lane, x:LANES[lane], y:-h, w, h, v: kind === "cow" ? 0 : s.speed * (kind === "bus" ? .42 : kind === "scooter" ? .62 : .52), col: PAINT[Math.random() * PAINT.length | 0], hit:false, passed:false});
+}
+function step(dt){
+  const s = STAGES[st.stage]; st.honkT = Math.max(0, st.honkT - dt); st.slow = Math.max(0, st.slow - dt);
+  const target = s.speed * (st.slow > 0 ? .35 : 1); st.speed += (target - st.speed) * Math.min(1, dt * 3);
+  st.x += (LANES[st.lane] - st.x) * Math.min(1, dt * 11); st.scroll += st.speed * dt;
+  st.km += (st.speed / s.speed) * dt * (9 / 30); if (st.km >= (st.stage + 1) * 9){ st.km = (st.stage + 1) * 9; hud(); return checkpoint(); }
+  st.spawn -= dt * (st.speed / s.speed); if (st.spawn <= 0){ spawn(); st.spawn = s.every * (.8 + Math.random() * .5); }
+  st.pickT -= dt; if (st.pickT <= 0){ st.pickT = 5 + Math.random() * 4; const l = Math.random() * 3 | 0; if (!st.cars.some(c => c.lane === l && c.y < 120)) st.picks.push({lane:l, y:-20, kind: Math.random() < .5 ? "⚡" : "🌻"}); }
+  for (const c of st.cars){
+    c.y += (st.speed - c.v) * dt; c.x += (LANES[c.lane] - c.x) * Math.min(1, dt * 5);
+    if (!c.hit && Math.abs(c.x - st.x) < (c.w + 40) / 2 - 4 && Math.abs(c.y - PY) < (c.h + 76) / 2 - 6){
+      c.hit = true; st.slow = 1.1; st.bumps++; st.streak = 0; c.y = Math.min(c.y, PY - (c.h + 76) / 2 - 8); c.v = st.speed * 1.15; setTimeout(() => { c.v = s.speed * .6; }, 900);
+      say(c.kind === "cow" ? COW[1] : BUMP[Math.random() * BUMP.length | 0], 2000); beep(160, .18, "sine", .08);
+    }
+    if (!c.passed && c.y > PY + 70){ c.passed = true; if (!c.hit){ st.passes++; st.streak++; st.best = Math.max(st.best, st.streak); st.conf = Math.min(100, st.conf + 1.5); if (st.streak % 4 === 0) say(SMOOTH[Math.random() * SMOOTH.length | 0]); } }
+  }
+  st.cars = st.cars.filter(c => c.y < H + 160);
+  for (const p of st.picks){ p.y += st.speed * dt; if (!p.got && p.lane === st.lane && Math.abs(p.y - PY) < 42){ p.got = true; st.conf = Math.min(100, st.conf + 4); beep(880, .1); say(p.kind === "⚡" ? "Charged up." : "A sunflower for the dashboard."); } }
+  st.picks = st.picks.filter(p => !p.got && p.y < H + 30);
+  hud();
+}
+
+function rr(x, y, w, h, r){ g.beginPath(); g.roundRect(x, y, w, h, r); }
+function drawPunch(x, y){
+  g.save(); g.translate(x, y); g.fillStyle = "rgba(0,0,0,.35)"; rr(-21, -34, 46, 78, 12); g.fill();
+  g.fillStyle = "#0b1226"; [[-25,-26],[19,-26],[-25,14],[19,14]].forEach(([a, b]) => { rr(a, b, 6, 16, 3); g.fill(); });
+  g.fillStyle = "#7fb4e6"; rr(-21, -38, 42, 76, 11); g.fill();                         // body, lotus blue
+  g.fillStyle = "#f4ecdf"; rr(-17, -37, 34, 3.5, 2); g.fill();                         // the EV's full-width light bar
+  g.fillStyle = "#0e1832"; rr(-16, -22, 32, 40, 7); g.fill();                          // dark roof
+  g.fillStyle = "#bfe0f5"; rr(-15, -27, 30, 9, 3); g.fill(); rr(-14, 20, 28, 7, 3); g.fill(); // glass
+  g.fillStyle = "#e8738f"; rr(-19, 34, 9, 3, 1.5); g.fill(); rr(10, 34, 9, 3, 1.5); g.fill();  // tail lamps
+  g.fillStyle = "#f4ecdf"; rr(-11, 29, 22, 7, 2); g.fill(); g.fillStyle = "#0b1226"; g.font = "800 6px Nunito, sans-serif"; g.textAlign = "center"; g.fillText("GJ 18", 0, 34.5);
+  g.restore();
+}
+function drawOther(c){
+  g.save(); g.translate(c.x, c.y); const w = c.w, h = c.h;
+  if (c.kind === "cow"){ g.fillStyle = "#f4ecdf"; g.beginPath(); g.ellipse(0, 0, w/2, h/2, 0, 0, 7); g.fill(); g.fillStyle = "#5a3a1f"; g.beginPath(); g.ellipse(-8, -3, 9, 6, .4, 0, 7); g.fill(); g.beginPath(); g.ellipse(12, 5, 6, 5, 0, 0, 7); g.fill(); g.fillStyle = "#f4ecdf"; g.beginPath(); g.ellipse(w/2 + 6, 0, 9, 8, 0, 0, 7); g.fill(); g.fillStyle = "#0b1226"; g.fillRect(w/2 + 8, -4, 2, 2); g.fillRect(w/2 + 8, 3, 2, 2); }
+  else if (c.kind === "scooter"){ g.fillStyle = "#0b1226"; rr(-4, -h/2, 8, 10, 3); g.fill(); rr(-4, h/2 - 10, 8, 10, 3); g.fill(); g.fillStyle = c.col; rr(-8, -h/2 + 8, 16, h - 16, 7); g.fill(); g.fillStyle = "#0b1226"; g.beginPath(); g.arc(0, 0, 7, 0, 7); g.fill(); g.fillStyle = "#f6d77c"; g.beginPath(); g.arc(0, 0, 4.5, 0, 7); g.fill(); g.fillStyle = "#0b1226"; g.fillRect(-12, -h/2 + 10, 24, 3); }
+  else if (c.kind === "auto"){ g.fillStyle = "#0b1226"; rr(-w/2 - 2, h/2 - 20, 6, 14, 3); g.fill(); rr(w/2 - 4, h/2 - 20, 6, 14, 3); g.fill(); g.fillStyle = "#2f8a5a"; rr(-w/2, -h/2 + 8, w, h - 8, 9); g.fill(); g.fillStyle = "#f3c55a"; rr(-w/2 + 3, -h/2 + 14, w - 6, h - 22, 7); g.fill(); g.fillStyle = "#2f8a5a"; g.beginPath(); g.moveTo(-10, -h/2 + 10); g.lineTo(10, -h/2 + 10); g.lineTo(5, -h/2); g.lineTo(-5, -h/2); g.fill(); g.fillStyle = "#0b1226"; rr(-12, h/2 - 12, 24, 6, 2); g.fill(); }
+  else { const bus = c.kind === "bus"; g.fillStyle = "#0b1226"; [[-w/2 - 3, -h/2 + 12],[w/2 - 3, -h/2 + 12],[-w/2 - 3, h/2 - 28],[w/2 - 3, h/2 - 28]].forEach(([a, b]) => { rr(a, b, 6, 16, 3); g.fill(); });
+    g.fillStyle = bus ? "#a03058" : c.col; rr(-w/2, -h/2, w, h, bus ? 8 : 11); g.fill();
+    if (bus){ g.fillStyle = "#f4ecdf"; rr(-w/2 + 4, -h/2 + 6, w - 8, h - 12, 5); g.fill(); g.fillStyle = "#a03058"; for (let i = 0; i < 5; i++) g.fillRect(-w/2 + 8, -h/2 + 16 + i * 22, w - 16, 3); }
+    else { g.fillStyle = "rgba(10,16,34,.8)"; rr(-w/2 + 5, -h/2 + 16, w - 10, h - 34, 6); g.fill(); g.fillStyle = "#bfe0f5"; rr(-w/2 + 7, -h/2 + 12, w - 14, 8, 3); g.fill(); rr(-w/2 + 8, h/2 - 20, w - 16, 6, 3); g.fill(); }
+    g.fillStyle = "#e8738f"; rr(-w/2 + 3, h/2 - 5, 8, 3, 1.5); g.fill(); rr(w/2 - 11, h/2 - 5, 8, 3, 1.5); g.fill(); }
+  g.restore();
+}
+function draw(){
+  const s = STAGES[st.stage], off = st.scroll % 60;
+  g.fillStyle = s.sky; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#1d5a57"; g.fillRect(0, 0, ROAD_L - 6, H); g.fillRect(ROAD_R + 6, 0, W - ROAD_R - 6, H);     // verges
+  for (let i = -1; i < 7; i++){ const y = i * 120 + (st.scroll * .98) % 120;                               // roadside trees and lamps
+    g.fillStyle = "#2a6f6a"; g.beginPath(); g.arc(26, y, 17, 0, 7); g.fill(); g.beginPath(); g.arc(W - 26, y + 60, 17, 0, 7); g.fill();
+    g.fillStyle = "#16433f"; g.beginPath(); g.arc(30, y + 3, 9, 0, 7); g.fill(); g.beginPath(); g.arc(W - 22, y + 63, 9, 0, 7); g.fill();
+    g.fillStyle = "#f6d77c"; g.beginPath(); g.arc(ROAD_L - 9, y + 30, 3, 0, 7); g.fill(); g.beginPath(); g.arc(ROAD_R + 9, y + 90, 3, 0, 7); g.fill(); }
+  g.fillStyle = "#c9a45c"; g.fillRect(ROAD_L - 6, 0, 6, H); g.fillRect(ROAD_R, 0, 6, H);
+  g.fillStyle = "#0e1428"; g.fillRect(ROAD_L, 0, ROAD_R - ROAD_L, H);
+  g.fillStyle = "#f0d79a"; for (const x of [140, 220]) for (let y = -60 + off; y < H; y += 60) g.fillRect(x - 2, y, 4, 30);
+  g.font = "26px serif"; g.textAlign = "center"; for (const p of st.picks) g.fillText(p.kind, LANES[p.lane], p.y + 9);
+  for (const c of st.cars) drawOther(c);
+  drawPunch(st.x, PY);
+}
+function loop(t){ const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (st.mode === "run") step(dt); draw(); requestAnimationFrame(loop); }
+
+$("left").addEventListener("pointerdown", e => { e.preventDefault(); move(-1); });
+$("right").addEventListener("pointerdown", e => { e.preventDefault(); move(1); });
+$("honk").addEventListener("pointerdown", e => { e.preventDefault(); honk(); });
+cv.addEventListener("pointerdown", e => { const r = cv.getBoundingClientRect(); move(e.clientX - r.left < r.width / 2 ? -1 : 1); });
+addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "a") move(-1); else if (e.key === "ArrowRight" || e.key === "d") move(1); else if (e.key === " " || e.key === "h") honk(); });
+fresh(); hud(); intro(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>

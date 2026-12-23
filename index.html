@@ -243,7 +243,7 @@ body.onLane #radio{position:fixed;left:10px;right:10px;bottom:calc(10px + env(sa
       <p class="tag">गली नंबर एक · Lane no. 1</p>
       <h2><i>Ladaku's</i> gali</h2>
       <p class="sub">Three games, a radio and your own road. Pick one, or wander down.</p>
-      <nav id="quick" aria-label="Go straight to"><button class="primary" data-go="play">🎲 Backgammon</button><button class="primary" data-go="drive">🚗 Drive</button><button class="primary" data-go="beer">🍺 Beer pong</button><button data-go="journey">Her journey</button><button data-go="facts">Spot the lie</button><button data-go="quiz">Quiz</button><button data-go="radio">Radio</button></nav>
+      <nav id="quick" aria-label="Go straight to"><button class="primary" data-go="play">🎲 Backgammon</button><button class="primary" data-go="drive">🚗 Drive</button><button class="primary" data-go="beer">🍺 Tap room</button><button data-go="journey">Her journey</button><button data-go="facts">Fact or fiction</button><button data-go="quiz">Quiz</button><button data-go="radio">Radio</button></nav>
       <p class="swipe">Or swipe along the lane →</p>
     </div>
     <div id="street"><p id="laneNote" hidden></p><svg id="streetSvg" viewBox="0 0 1500 560" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A lane of small shops at night"></svg></div>
@@ -276,10 +276,10 @@ body.onLane #radio{position:fixed;left:10px;right:10px;bottom:calc(10px + env(sa
     <div class="inner"><p class="eyebrow">गाड़ी · Ladaku's Drive</p><h3>Gandhinagar to Ahmedabad, in your Punch EV.</h3><p class="lead">A 3D drive along the real road from Sector 1: the CH-0 circle, the flyover, Koba, Indira Bridge, Airport Road, Shahibaug and over Nehru Bridge to Ashram Road. Punjabi on the radio. Nothing can go wrong: a bump only slows you down.</p><div class="row"><button class="primary" data-go="drive">Start the car</button></div></div>
   </section>
   <section class="band alt" id="beerBand">
-    <div class="inner"><p class="eyebrow">ठेका · Pong Night</p><h3>Beer pong. You versus the Computer.</h3><p class="lead">Six cups each. Flick to throw, sink one and throw again. If it sinks yours, you drink a rice lager, which is not much of a punishment. It gets worse at aiming with every cup it loses.</p><div class="row"><button class="primary" data-go="beer">Rack them up</button><a href="pour.html" style="align-self:center;color:var(--sky);font-weight:700">or pour pints behind the bar</a></div></div>
+    <div class="inner"><p class="eyebrow">ठेका · Ladaku's Tap Room</p><h3>The beer goes where you draw.</h3><p class="lead">Real liquid beer. Draw glowing lines with your finger, open the tap, and guide it into every glass. Five rounds, from a first pour to keeping the lager and the stout apart.</p><div class="row"><button class="primary" data-go="beer">Open the taps</button><a href="pong.html" style="align-self:center;color:var(--sky);font-weight:700">or beer pong against the Computer</a></div></div>
   </section>
   <section class="band" id="stories">
-    <div class="inner"><p class="eyebrow">सच या झूठ · Spot the lie</p><h3>Two truths and a lie.</h3><p class="lead">Three claims. One of them is made up. You, of all people, will know.</p><div id="lieBox"><p id="lieTopic"></p><div id="lieOpts"></div><p id="lieNote"></p><button id="lieNext" class="primary" hidden>Next three</button></div><p id="lieCount"></p></div>
+    <div class="inner"><p class="eyebrow">सच या गप · Fact or fiction</p><h3>Two true, one made up.</h3><p class="lead">Three claims. One of them is made up. You, of all people, will know.</p><div id="lieBox"><p id="lieTopic"></p><div id="lieOpts"></div><p id="lieNote"></p><button id="lieNext" class="primary" hidden>Next three</button></div><p id="lieCount"></p></div>
   </section>
   <section class="band" id="quizBand">
     <div class="inner"><p class="eyebrow">दिमाग़ी कसरत · Quiz</p><h3>Eight quick questions.</h3><p class="lead" id="quizLead">No timer, no prizes. Bragging rights only, and you will use them.</p>
@@ -425,7 +425,7 @@ const FACTS = [
   ["Flowers","Young sunflowers turn through the day to follow the sun."]
 ];
 
-/* ---------- Two truths and a lie. Each round: [topic, [statement, is it true, what the card says once turned] x3] ---------- */
+/* ---------- Two true, one made up. Each round: [topic, [statement, is it true, what the card says once turned] x3] ---------- */
 const LIES = [
   ["Backgammon", [["This game is about 5,000 years old.", 1, "Boards very like this one have been dug up in ancient Persia and Mesopotamia. People have been blaming the dice ever since."],
     ["The doubling cube was only added in the 1920s.", 1, "It turned up in New York. For the 4,900 years before that, people raised the stakes by shouting."],
@@ -456,7 +456,7 @@ const LIES = [
     ["Kangaroos can hop backwards.", 0, "They can't, and emus can't walk backwards either. That is said to be why both are on Australia's coat of arms: forward only."]]],
   ["Australia", [["Wombats make cube-shaped droppings.", 1, "The only animal known to manage it. Scientists have studied this seriously."],
     ["Melbourne was nearly called Batmania.", 1, "One of its founders was John Batman, and for a short while the settlement carried his name. A missed opportunity."],
-    ["The Great Barrier Reef lies off Western Australia.", 0, "Queensland. Western Australia has Ningaloo Reef instead."]]],
+    ["The Great Barrier Reef is off the coast of Western Australia.", 0, "Queensland. Western Australia has Ningaloo Reef instead."]]],
   ["India", [["Snakes and ladders began as a moral lesson.", 1, "In India, as Moksha Patam: ladders for virtues, snakes for vices. Then it became a way to annoy siblings."],
     ["India has a floating post office.", 1, "On Dal Lake in Srinagar. India also has more post offices than any other country."],
     ["Chess came to India from Persia.", 0, "The other way round. It began in India as chaturanga and travelled west to Persia."]]],
@@ -1233,9 +1233,9 @@ if (typeof document !== "undefined") (() => {
     const shops = [
       {id:"play",  hi:"खेल",   en:"Backgammon", wall:"#7a1f3d", awn:"#e2b046", icon:"board"},
       {id:"radio", hi:"संगीत", en:"Radio",      wall:"#24437a", awn:"#bfd7f2", icon:"radio"},
-      {id:"facts", hi:"सच या झूठ", en:"Spot the lie",    wall:"#3a2a5e", awn:"#e8738f", icon:"book"},
+      {id:"facts", hi:"सच या गप", en:"Fact or fiction",    wall:"#3a2a5e", awn:"#e8738f", icon:"book"},
       {id:"drive", hi:"गाड़ी",  en:"Drive",      wall:"#2f5390", awn:"#e8738f", icon:"car"},
-      {id:"beer",  hi:"ठेका",   en:"Beer pong",    wall:"#7a4a1f", awn:"#f4ecdf", icon:"beer"},
+      {id:"beer",  hi:"ठेका",   en:"Tap room",    wall:"#7a4a1f", awn:"#f4ecdf", icon:"beer"},
       {id:"quiz",  hi:"दिमाग़", en:"Quiz",       wall:"#1d5a57", awn:"#f4ecdf", icon:"quiz"},
       {id:"dance", hi:"जलवा",  en:"Victory song", wall:"#5a3a1f", awn:"#e2b046", icon:"dance"}
     ];
@@ -1282,19 +1282,19 @@ if (typeof document !== "undefined") (() => {
     Buddhism:["🪷","बुद्ध","#2f5390"], Thar:["🚙","थार","#5a3a1f"], Australia:["🦘","ऑस्ट्रेलिया","#1d5a57"], India:["🪔","भारत","#7a1f3d"], Flowers:["🌻","फूल","#c9a45c"]};
   const TITLES = {"t7wSjy9Lv-o":"Khalasi","mYWQ9dyBFlQ":"Magic","5U9uP6riAZM":"Laadki","wlaZSx6tqRo":"Zariya","1gukvtH_a3I":"Chaudhary","L-9s4nTLSdA":"Madari","tL5sYdlk20I":"Tu Mane Ya Na Mane","pjQyBF2gwjQ":"Ki Banu Duniya Da","L9CfCjedhPE":"Sonchadi","lypisKZEcdQ":"Punjab Vekh Ke","O_H2xVrCVKk":"Holo Lolo","h89PrRNHV-E":"Holi Aayi Re","xj6FfNmzCHY":"Geejaga Hakki","ZwR-SyuhN6I":"Kya Karie Korimol","_Zo38OLmbRQ":"Taqdeer","5QFL3JzEgrc":"Holi Re Rasiya","0Ehp0lTRHuM":"Udja","dS_wr57Zpis":"Memu Aagamu"};
   function buildBands(){
-    // Two truths and a lie: she taps the claim she thinks is invented, then all three explain themselves.
+    // Two true, one made up: she taps the claim she thinks is invented, then all three explain themselves.
     let rounds = shuffled(LIES.map((_, i) => i)), rn = 0, caught = 0, played = 0, open = false;
-    const GOT = ["Caught it. Nothing gets past you.", "Correct. Lie detector: working.", "Yes. You'd make a terrifying judge.", "Spotted. Obviously."];
-    const MISSED = ["That one is true, believe it or not.", "Fooled you. It happens once a decade.", "Nope, that one is real. The lie is the one crossed out.", "The truth was stranger. As usual."];
+    const GOT = ["Caught it. Nothing gets past you.", "Correct. Nonsense detector: working.", "Yes. You'd make a terrifying judge.", "Spotted. Obviously."];
+    const MISSED = ["That one is true, believe it or not.", "Fooled you. It happens once a decade.", "Nope, that one is real. The made-up one is crossed out.", "The truth was stranger. As usual."];
     const lieShow = () => {
       const [t, items] = LIES[rounds[rn]], [emo, hi] = TOPICS[t] || ["✨", ""]; open = false;
       $("lieTopic").textContent = `${emo} ${hi} · ${t}`; $("lieNote").textContent = ""; $("lieNext").hidden = true;
       const box = $("lieOpts"); box.innerHTML = "";
       shuffled(items).forEach(([say, ok, more]) => { const b = document.createElement("button"); b.type = "button"; b.className = ok ? "true" : "lie";
-        b.innerHTML = `<span class="tag"></span><span class="say"></span><span class="more"></span>`; b.querySelector(".tag").textContent = ok ? "सच · true" : "झूठ · the lie"; b.querySelector(".say").textContent = say; b.querySelector(".more").textContent = more;
+        b.innerHTML = `<span class="tag"></span><span class="say"></span><span class="more"></span>`; b.querySelector(".tag").textContent = ok ? "सच · true" : "गप · made up"; b.querySelector(".say").textContent = say; b.querySelector(".more").textContent = more;
         b.addEventListener("click", () => { if (open) return; open = true; played++; b.classList.add("picked"); [...box.children].forEach(c => c.classList.add("shown"));
           if (!ok){ caught++; $("lieNote").textContent = pickLine(GOT); } else $("lieNote").textContent = pickLine(MISSED);
-          $("lieCount").textContent = `Lies caught: ${caught} of ${played}`; $("lieNext").hidden = false; $("lieNext").textContent = rn + 1 < rounds.length ? "Next three" : "Start again"; });
+          $("lieCount").textContent = `Caught: ${caught} of ${played}`; $("lieNext").hidden = false; $("lieNext").textContent = rn + 1 < rounds.length ? "Next three" : "Start again"; });
         box.appendChild(b); });
     };
     $("lieNext").addEventListener("click", () => { rn++; if (rn >= rounds.length){ rounds = shuffled(LIES.map((_, i) => i)); rn = 0; caught = 0; played = 0; $("lieCount").textContent = ""; } lieShow(); $("stories").scrollIntoView({behavior:"smooth"}); });

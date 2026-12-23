@@ -165,6 +165,35 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 #streetSvg .shoot{opacity:0;animation:shoot 11s linear infinite}@keyframes shoot{0%,86%{opacity:0;transform:translate(1150px,20px)}88%{opacity:1}100%{opacity:0;transform:translate(700px,160px)}}
 #streetSvg .latAuto{animation:latAuto 19s linear infinite}@keyframes latAuto{0%,62%{transform:translateX(1600px)}100%{transform:translateX(-200px)}}
 @media (prefers-reduced-motion:reduce){#streetSvg .board,#streetSvg .eyes,#streetSvg .moonEyes,#streetSvg .zz,#streetSvg .shoot,#streetSvg .latAuto{animation:none}}
+/* journey: drag the years, board the flights, stamp the passport */
+#yrs{border-radius:22px;overflow:hidden;background:#101b36;border:1px solid var(--line);box-shadow:0 14px 28px rgba(0,0,0,.4);max-width:720px}
+#yrScene{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+#yrRead{display:flex;gap:14px;align-items:center;padding:12px 16px 4px}
+#yrAge{font-family:"Baloo 2",var(--body);font-weight:800;font-size:54px;line-height:1;color:var(--brass-hi);min-width:1.25em;text-align:center;font-variant-numeric:tabular-nums}
+#yrRead i{display:block;font-style:normal;font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass)}
+#yrRead span{display:block;font-size:16px;font-weight:700;line-height:1.3;color:var(--ivory);min-height:2.6em}
+#yrRange{display:block;width:calc(100% - 32px);margin:2px 16px 0;height:34px;accent-color:#e2b046}
+#yrTicks{display:flex;justify-content:space-between;padding:0 16px 12px;font-size:11px;font-weight:800;letter-spacing:1px;color:var(--sky)}
+#yrScene .roo{transform-box:fill-box;transform-origin:50% 100%}#yrs.aus #yrScene .roo{animation:rooHop .55s ease-in-out infinite}@keyframes rooHop{50%{transform:translateY(-12px) rotate(-6deg)}}
+#yrScene .kite{transform-box:fill-box;transform-origin:0 100%;animation:kite 3s ease-in-out infinite alternate}@keyframes kite{to{transform:rotate(9deg) translateY(-4px)}}
+#yrScene .sunA{transition:opacity .5s}#yrs:not(.aus) #yrScene .sunA{opacity:.35}
+#yrScene .mtn{opacity:0;transition:opacity .6s}#yrs.home #yrScene .mtn{opacity:1}
+.pass{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;width:100%;max-width:720px;text-align:left;padding:14px 16px;border-radius:18px;background:linear-gradient(120deg,#f6ead0,#ecd9ae);color:#231a0a;border:0;box-shadow:0 12px 24px rgba(0,0,0,.4);position:relative;overflow:hidden;min-height:0}
+.pass:before{content:"";position:absolute;left:104px;top:0;bottom:0;border-left:2px dashed rgba(35,26,10,.35)}
+.pass .rt{display:flex;flex-direction:column;align-items:center;gap:0;width:78px;font-family:"Baloo 2",var(--body);font-weight:800;font-size:22px;line-height:1}
+.pass .rt i{font-style:normal;font-size:26px;color:#a03058;display:block;transform:rotate(90deg);transition:transform 1.1s cubic-bezier(.5,0,.3,1)}
+.pass.back .rt i{transform:rotate(-90deg)}
+.pass .fl{padding-left:14px;font-family:"Baloo 2",var(--body);font-weight:800;font-size:18px;line-height:1.15}
+.pass .fl small{display:block;margin-top:3px;font-family:var(--body);font-size:13px;font-weight:700;line-height:1.35;color:#5b4520}
+.pass em{grid-column:2;padding-left:14px;font-style:normal;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#a03058}
+.pass.on .rt i{transform:rotate(90deg) translateX(-190px) scale(1.5)}.pass.back.on .rt i{transform:rotate(-90deg) translateX(-190px) scale(1.5)}
+.pass.on em{color:#1d6b3a;transform:rotate(-3deg);display:inline-block;border:2px solid #1d6b3a;border-radius:6px;padding:1px 8px;margin-left:14px;justify-self:start;animation:ink .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes ink{from{transform:scale(2.4) rotate(-14deg);opacity:0}}
+.signs li.sign{cursor:pointer}.signs li.sign span{display:none}.signs li.sign:after{content:"👆 tap to read";display:block;font-size:13px;font-weight:700;color:var(--sky)}
+.signs li.sign.open span{display:block;animation:flipIn .4s ease}.signs li.sign.open:after{display:none}@keyframes flipIn{from{transform:rotateX(80deg);opacity:0}}
+.chapTxt button.stamp{background:none;box-shadow:none;min-height:0;cursor:pointer;color:var(--sky);font-family:var(--body);font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;padding:12px 16px}
+.chapTxt button.stamp.inked{color:var(--brass-hi);font-family:var(--display);font-size:22px;letter-spacing:0;text-transform:none;padding:4px 12px;border-style:solid;animation:ink .4s cubic-bezier(.3,1.6,.5,1)}
+#passDone{margin:0;font-family:var(--display);font-size:26px;line-height:1.15;color:var(--brass-hi);text-align:center}
 /* visual gags: one small looping scene per section */
 .gag{position:relative;height:92px;max-width:560px;border-radius:20px;overflow:hidden;background:linear-gradient(#0a1230,#070b18);border:1px solid #26376e;font-size:34px;line-height:1}
 .gag > span{position:absolute;bottom:14px;display:block;will-change:transform}
@@ -299,18 +328,41 @@ body.onLane #radio{position:fixed;left:10px;right:10px;bottom:calc(10px + env(sa
     <div id="street"><p id="laneNote" hidden></p><svg id="streetSvg" viewBox="0 0 1500 560" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A lane of small shops at night"></svg></div>
   </section>
   <section class="band alt" id="journey">
-    <div class="inner"><p class="eyebrow">सफ़रनामा · The journey</p><h3>One Ladaku, two countries, three chapters.</h3><p class="lead">Scroll and the Thar drives it with you. No tolls, no backseat driving.</p>
+    <div class="inner"><p class="eyebrow">सफ़रनामा · The journey</p><h3>One Ladaku, two countries, three chapters.</h3><p class="lead">Drag the years. Board the flights. Stamp the passport. No tolls, no backseat driving.</p>
+      <div id="yrs">
+        <svg id="yrScene" viewBox="0 0 600 220" role="img" aria-label="India on the left, Australia on the right, and her place between them">
+          <defs><linearGradient id="yrSky" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22306a"/><stop offset=".5" stop-color="#16224c"/><stop offset="1" stop-color="#7a3f5e"/></linearGradient></defs>
+          <rect width="600" height="220" fill="url(#yrSky)"/>
+          <g fill="#f6ead0" opacity=".6"><circle cx="40" cy="26" r="1.5"/><circle cx="120" cy="50" r="1.2"/><circle cx="210" cy="22" r="1.6"/><circle cx="290" cy="40" r="1.2"/><circle cx="330" cy="18" r="1.4"/></g>
+          <circle class="sunA" cx="528" cy="52" r="26" fill="#f6c76a"/>
+          <path class="mtn" d="M0,176 l44,-70 l26,34 l34,-58 l48,94z" fill="#3b4f8f"/><path class="mtn" d="M96,96 l8,-14 l9,15 l-8,5z" fill="#f4ecdf"/>
+          <path d="M0,176 h232 q10,0 14,14 v30 h-246z" fill="#2f7a4a"/>
+          <path d="M356,190 q4,-14 16,-14 h228 v44 h-244z" fill="#c9773a"/>
+          <path d="M240,188 q30,-8 60,0 t60,0 v32 h-120z" fill="#24437a"/><path d="M248,198 q12,-5 24,0 M292,204 q12,-5 24,0 M326,196 q10,-4 20,0" fill="none" stroke="#bfd7f2" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+          <g fill="#101d3d"><rect x="24" y="128" width="64" height="48"/><path d="M24,128 q32,-34 64,0z"/><rect x="50" y="88" width="12" height="16"/><path d="M36,176 v-22 q8,-12 16,0 v22z M60,176 v-22 q8,-12 16,0 v22z" fill="#e2b046" opacity=".8"/></g>
+          <g><rect x="150" y="140" width="8" height="36" fill="#5a3a1f"/><circle cx="154" cy="126" r="24" fill="#1d5a3a"/><circle cx="136" cy="136" r="14" fill="#1d5a3a"/><circle cx="172" cy="136" r="14" fill="#1d5a3a"/></g>
+          <g class="kite"><path d="M118,96 l12,-16 l12,16 l-12,16z" fill="#e8738f"/><path d="M130,112 q-6,22 -24,40" fill="none" stroke="#f4ecdf" stroke-width="1"/></g>
+          <g fill="#f4ecdf"><path d="M392,176 q4,-44 34,-50 q-10,26 -6,50z"/><path d="M418,176 q6,-54 44,-60 q-14,30 -10,60z"/><path d="M450,176 q8,-40 38,-44 q-12,22 -8,44z"/><rect x="386" y="174" width="106" height="6" fill="#d9cbb0"/></g>
+          <g><rect x="556" y="132" width="6" height="46" fill="#5a3a1f"/><ellipse cx="560" cy="122" rx="22" ry="16" fill="#6f8f4a"/><ellipse cx="546" cy="134" rx="12" ry="9" fill="#6f8f4a"/></g>
+          <g class="roo" fill="#8a4a1f"><path d="M508,176 q-6,-18 6,-30 q4,-12 12,-16 l2,-10 l4,9 q6,2 7,8 l-8,3 q-2,10 -1,18 q8,4 8,18 h-8 q0,-8 -6,-10 l-4,10 z"/><path d="M508,172 q-16,2 -22,-8" fill="none" stroke="#8a4a1f" stroke-width="5" stroke-linecap="round"/></g>
+          <path id="yrArc" d="M196,160 Q300,-30 404,160" fill="none" stroke="#f6ead0" stroke-width="2" stroke-dasharray="3 8" opacity=".55"/>
+          <g id="yrPin"><text id="yrPlane" x="0" y="-22" text-anchor="middle" font-size="30" fill="#f6ead0" opacity="0">✈</text><circle r="13" fill="#e8738f" stroke="#f4ecdf" stroke-width="3"/><path d="M0,6 q7,-9 0,-15 q-7,6 0,15z M-7,4 q-1,-8 6,-10 q1,6 -6,10z M7,4 q1,-8 -6,-10 q-1,6 6,10z" fill="#f4ecdf"/></g>
+        </svg>
+        <div id="yrRead"><b id="yrAge">0</b><div><i id="yrWhere"></i><span id="yrLine"></span></div></div>
+        <input type="range" id="yrRange" min="0" max="32" step="0.1" value="0" aria-label="Drag through her years">
+        <div id="yrTicks"><span>0</span><span>✈ 21</span><span>✈ 30</span><span>now</span></div>
+      </div>
       <div id="route">
         <div id="road"><div id="roadThar"><svg viewBox="0 0 40 64" aria-hidden="true"><rect x="2" y="8" width="8" height="14" rx="3" fill="#0b1226"/><rect x="30" y="8" width="8" height="14" rx="3" fill="#0b1226"/><rect x="2" y="42" width="8" height="14" rx="3" fill="#0b1226"/><rect x="30" y="42" width="8" height="14" rx="3" fill="#0b1226"/><rect x="6" y="2" width="28" height="60" rx="6" fill="#16181d" stroke="#f4ecdf" stroke-width="1.5"/><rect x="10" y="34" width="20" height="9" rx="2" fill="#bfd7f2"/><rect x="10" y="10" width="20" height="18" rx="2" fill="#2a2d35"/><circle cx="20" cy="5" r="4" fill="#0b1226"/><circle cx="11" cy="59" r="2" fill="#f6d77c"/><circle cx="29" cy="59" r="2" fill="#f6d77c"/></svg></div></div>
         <article class="chap"><svg class="scene" viewBox="0 0 600 220" id="sc1" aria-hidden="true"></svg>
-          <div class="chapTxt"><p class="age">Chapter 1 · age 0 to 21</p><h4>भारत · Made in India</h4><p>Twenty-one years of home. This is where the Ladaku was assembled: the opinions, the appetite, the dancing, and the firm belief that she does not lose.</p><ul class="signs"><li><b>Roadside · Kutch</b>The Rann of Kutch floods in the monsoon and dries into a white salt desert that glows under a full moon.</li><li><b>Roadside · Gir</b>The only place on Earth where Asiatic lions still live in the wild.</li></ul><p class="stamp">Status: fully charged, bags overpacked.</p></div></article>
-        <div class="flight"><span class="plane">✈</span><p><b>Ladaku Vimaan, flight 21.</b> India → Australia. One passenger, zero doubts, slightly too much luggage.</p></div>
+          <div class="chapTxt"><p class="age">Chapter 1 · age 0 to 21</p><h4>भारत · Made in India</h4><p>Twenty-one years of home. This is where the Ladaku was assembled: the opinions, the appetite, the dancing, and the firm belief that she does not lose.</p><ul class="signs"><li class="sign" tabindex="0"><b>Roadside · Kutch</b><span>The Rann of Kutch floods in the monsoon and dries into a white salt desert that glows under a full moon.</span></li><li class="sign" tabindex="0"><b>Roadside · Gir</b><span>The only place on Earth where Asiatic lions still live in the wild.</span></li></ul><button class="stamp" type="button" data-ink="Status: fully charged, bags overpacked.">Stamp here</button></div></article>
+        <button class="pass" type="button"><span class="rt"><b>IND</b><i>✈</i><b>AUS</b></span><span class="fl">Ladaku Vimaan · LV 21<small>Seat 1A. Window, obviously. Baggage: slightly too much. Doubts: none declared.</small></span><em>Tap to board</em></button>
         <article class="chap"><svg class="scene" viewBox="0 0 600 220" id="sc2" aria-hidden="true"></svg>
-          <div class="chapTxt"><p class="age">Chapter 2 · age 21 to 30</p><h4>ऑस्ट्रेलिया · The Australia years</h4><p>Nine years on the other side of the world. Big skies, long arvos, a life built from scratch, and a backgammon board that started all of this.</p><ul class="signs"><li><b>Roadside · everywhere</b>More kangaroos than people. Drive accordingly.</li><li><b>Roadside · the reef</b>The Great Barrier Reef is the largest coral reef system on the planet.</li></ul><p class="stamp">Status: honorary local. Accent negotiable.</p></div></article>
-        <div class="flight back"><span class="plane">✈</span><p><b>Ladaku Vimaan, flight 30.</b> Australia → India. Same passenger, nine years of stories in the hold.</p></div>
+          <div class="chapTxt"><p class="age">Chapter 2 · age 21 to 30</p><h4>ऑस्ट्रेलिया · The Australia years</h4><p>Nine years on the other side of the world. Big skies, long arvos, a life built from scratch, and a backgammon board that started all of this.</p><ul class="signs"><li class="sign" tabindex="0"><b>Roadside · everywhere</b><span>More kangaroos than people. Drive accordingly.</span></li><li class="sign" tabindex="0"><b>Roadside · the reef</b><span>The Great Barrier Reef is the largest coral reef system on the planet.</span></li></ul><button class="stamp" type="button" data-ink="Status: honorary local. Accent negotiable.">Stamp here</button></div></article>
+        <button class="pass back" type="button"><span class="rt"><b>IND</b><i>✈</i><b>AUS</b></span><span class="fl">Ladaku Vimaan · LV 30<small>Same passenger, same window seat. Baggage: nine years of stories. Declared: nothing.</small></span><em>Tap to board</em></button>
         <article class="chap"><svg class="scene" viewBox="0 0 600 220" id="sc3" aria-hidden="true"></svg>
-          <div class="chapTxt"><p class="age">Chapter 3 · age 30 onwards</p><h4>घर वापसी · Back, and not done</h4><p>Home again, with a Thar-shaped plan, mountains to drive up, a brewery list to finish and horses to ride. This chapter is still being written, and she holds the pen.</p><ul class="signs"><li><b>Roadside · the garage</b>Mahindra began by assembling Willys Jeeps in the late 1940s. The Thar is that Jeep's great-grandchild.</li><li><b>Roadside · Bodh Gaya</b>A descendant of the bodhi tree the Buddha sat under still grows there.</li></ul><p class="stamp">Status: to be continued.</p></div></article>
-        <div id="tally"><div><b>21</b><span>years, India</span></div><div><b>9</b><span>years, Australia</span></div><div><b>∞</b><span>and counting</span></div></div>
+          <div class="chapTxt"><p class="age">Chapter 3 · age 30 onwards</p><h4>घर वापसी · Back, and not done</h4><p>Home again, with a Thar-shaped plan, mountains to drive up, a brewery list to finish and horses to ride. This chapter is still being written, and she holds the pen.</p><ul class="signs"><li class="sign" tabindex="0"><b>Roadside · the garage</b><span>Mahindra began by assembling Willys Jeeps in the late 1940s. The Thar is that Jeep's great-grandchild.</span></li><li class="sign" tabindex="0"><b>Roadside · Bodh Gaya</b><span>A descendant of the bodhi tree the Buddha sat under still grows there.</span></li></ul><button class="stamp" type="button" data-ink="Status: to be continued.">Stamp here</button></div></article>
+        <p id="passDone" hidden></p><div id="tally"><div><b>21</b><span>years, India</span></div><div><b>9</b><span>years, Australia</span></div><div><b>∞</b><span>and counting</span></div></div>
       </div>
       <div class="row"><button class="primary" data-go="play">Enough history. Go beat the Computer.</button></div>
     </div>
@@ -1485,6 +1537,37 @@ if (typeof document !== "undefined") (() => {
   if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
 })();
 if (typeof module !== "undefined") module.exports = E;
+</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), R = $("yrRange"); if (!R) return;
+  const arc = $("yrArc"), len = arc.getTotalLength(), buzz = n => { try{ navigator.vibrate && navigator.vibrate(n); }catch(_){} };
+  const LINES = [[0, "Arrival. Loud from day one, probably."], [1, "Assembly in progress. Opinions being installed."], [5, "School. Rules read, then negotiated."], [10, "Stubbornness: fully operational."], [15, "Teenage Ladaku. Everyone else was simply wrong."], [18, "Plans getting bigger than the map."], [21, "Flight LV 21. One passenger, too much luggage."], [22, "New country. New accent: pending."], [25, "A whole life, built from scratch."], [28, "Honorary local. Still says “chalo” to leave."], [30, "Flight LV 30. Nine years of stories in the hold."], [31, "Home, with a Thar-shaped plan."], [32, "Now. Still being written, and she holds the pen."]];
+  let lastAge = -1;
+  function show(){
+    const v = +R.value, age = Math.floor(v), f = v - age; let x, y, where, fly = false, ang = 0;
+    if (age < 21){ x = 40 + v * 7.4; y = 160; where = "India"; }
+    else if (age === 21 || age === 30){ const p = arc.getPointAtLength((age === 21 ? f : 1 - f) * len), q = arc.getPointAtLength(Math.min(len, Math.max(0, (age === 21 ? f + .02 : 1 - f - .02) * len))); x = p.x; y = p.y; ang = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI; fly = true; where = "Over the Indian Ocean"; }
+    else if (age < 30){ x = 404 + (v - 22) * 21; y = 160; where = "Australia"; }
+    else { x = 196 - (v - 31) * 60; y = 160; where = "India, again"; }
+    $("yrPin").setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)})`);
+    const pl = $("yrPlane"); pl.setAttribute("opacity", fly ? 1 : 0); pl.setAttribute("transform", `rotate(${(ang + 0).toFixed(0)} 0 -32)`);
+    $("yrs").classList.toggle("aus", age >= 22 && age < 30); $("yrs").classList.toggle("home", age >= 31);
+    $("yrAge").textContent = age; $("yrWhere").textContent = where; let line = LINES[0][1]; for (const l of LINES) if (age >= l[0]) line = l[1]; $("yrLine").textContent = line;
+    if (age !== lastAge){ if (lastAge >= 0 && (age === 21 || age === 30 || age === 32)) buzz(18); lastAge = age; }
+  }
+  R.addEventListener("input", show); show();
+  // dragging on the picture scrubs too
+  const sc = $("yrScene"); let down = false; const at = e => { const r = sc.getBoundingClientRect(); R.value = Math.max(0, Math.min(32, (e.clientX - r.left) / r.width * 32)); show(); };
+  sc.addEventListener("pointerdown", e => { down = true; try{ sc.setPointerCapture(e.pointerId); }catch(_){} at(e); }); sc.addEventListener("pointermove", e => { if (down) at(e); }); sc.addEventListener("pointerup", () => down = false); sc.addEventListener("pointercancel", () => down = false);
+  // boarding passes
+  document.querySelectorAll(".pass").forEach(b => b.addEventListener("click", () => { if (b.classList.contains("on")) return; b.classList.add("on"); b.querySelector("em").textContent = "Boarded ✓"; buzz([12, 40, 12]); const back = b.classList.contains("back"), a = back ? 30 : 21, to = back ? 31 : 22; let t0 = 0; const step = t => { if (!t0) t0 = t; const p = Math.min(1, (t - t0) / 1700); R.value = a + p * (to - a); show(); if (p < 1) requestAnimationFrame(step); }; $("yrs").scrollIntoView({behavior:"smooth", block:"center"}); setTimeout(() => requestAnimationFrame(step), 600); }));
+  // roadside signs
+  document.querySelectorAll(".signs li.sign").forEach(li => { const open = () => { li.classList.add("open"); }; li.addEventListener("click", open); li.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") open(); }); });
+  // passport stamps
+  let inked = 0; const stamps = document.querySelectorAll("button.stamp");
+  stamps.forEach(b => b.addEventListener("click", () => { if (b.classList.contains("inked")) return; b.classList.add("inked"); b.textContent = b.dataset.ink; buzz(30); inked++; if (inked === stamps.length){ const d = $("passDone"); d.hidden = false; d.textContent = "Passport full. Ladaku Vimaan frequent flyer: platinum, obviously."; dispatchEvent(new CustomEvent("lane", {detail:"win"})); } else dispatchEvent(new CustomEvent("lane", {detail:"right"})); }));
+})();
 </script>
 <script src="cat.js" data-page="home"></script>
 </body>

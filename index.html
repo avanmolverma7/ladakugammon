@@ -86,12 +86,12 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 #laneTop h2 i{font-family:var(--display);font-style:normal;font-weight:700;color:var(--brass-hi);font-size:1.12em}
 #laneTop .sub{margin:12px 0 0;font-size:clamp(16px,2.4vw,22px);color:var(--sky);font-weight:700;max-width:30ch}
 #street{flex:1;min-height:300px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-end}
-#streetSvg{height:min(100%,560px);width:auto;flex:none;display:block}
+#streetSvg{height:min(58vh,560px);aspect-ratio:1500/560;width:auto;max-width:none;flex:none;display:block}
 @media (min-aspect-ratio:1/1){#streetSvg{width:100%;height:auto;max-height:100%}#laneTop .swipe{display:none}}
 #laneTop .swipe{margin:10px 0 0;font-size:13px;font-weight:700;color:var(--brass-hi)}
 .shop{cursor:pointer}
 .shop:focus-visible{outline:4px solid var(--brass-hi)}
-#wander{position:absolute;right:16px;bottom:14px;z-index:2;background:var(--brass);color:#1d1404;border-color:#8a6a2a;min-height:44px;padding:8px 18px}
+#wander{margin:14px 0 0;background:var(--brass);color:#1d1404;border-color:#8a6a2a;min-height:44px;padding:8px 18px}
 .band{padding:56px 20px;background:#0e1832}
 .band.alt{background:#14224a}
 .band .inner{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
@@ -206,9 +206,9 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
       <h2><i>Ladaku's</i> gali</h2>
       <p class="sub">A board, a radio and a few stories. Pick a shop, or wander down.</p>
       <p class="swipe">Swipe along the lane →</p>
+      <button id="wander" type="button">Wander down ↓</button>
     </div>
     <div id="street"><svg id="streetSvg" viewBox="0 0 1500 560" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A lane of small shops at night"></svg></div>
-    <button id="wander" type="button">Wander down ↓</button>
   </section>
   <section class="band" id="boardBand">
     <div class="inner two">

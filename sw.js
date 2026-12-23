@@ -1,5 +1,5 @@
 // Keeps the game playable offline. Bump the version when the game changes.
-const V = "ladaku-v34", FILES = ["./", "index.html", "drive.html", "beer.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png"];
+const V = "ladaku-v35", FILES = ["./", "index.html", "drive.html", "beer.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 // network first, so she always gets the newest version when online; cache when offline

@@ -1033,6 +1033,7 @@ if (typeof document !== "undefined") (() => {
       else if (!G.crawfordDone && G.score[winner] === G.match-1) G.crawfordNext = true;
     }
     G.msg = msg; save(); draw();
+    dispatchEvent(new CustomEvent("lane", {detail:winner === 0 ? "win" : "loss"}));
     $("wonName").textContent = `${nm[winner]} wins`; $("wonSub").textContent = G.matchOver ? "the match" : kind===3 ? "a backgammon" : kind===2 ? "a gammon" : G.match ? `${pts} point${pts>1?"s":""}` : "this game";
     draw(); if (winner === 0 || G.mode !== "ai"){ petals(); sound("win"); }
     if (winner === 0) victory();
@@ -1365,7 +1366,7 @@ if (typeof document !== "undefined") (() => {
       shuffled(items).forEach(([say, ok, more]) => { const b = document.createElement("button"); b.type = "button"; b.className = ok ? "true" : "lie";
         b.innerHTML = `<span class="tag"></span><span class="say"></span><span class="more"></span>`; b.querySelector(".tag").textContent = ok ? "सच · true" : "गप · made up"; b.querySelector(".say").textContent = say; b.querySelector(".more").textContent = more;
         b.addEventListener("click", () => { if (open) return; open = true; played++; b.classList.add("picked"); [...box.children].forEach(c => c.classList.add("shown"));
-          if (!ok){ caught++; $("lieNote").textContent = pickLine(GOT); } else $("lieNote").textContent = pickLine(MISSED);
+          if (!ok){ caught++; $("lieNote").textContent = pickLine(GOT); } else $("lieNote").textContent = pickLine(MISSED); dispatchEvent(new CustomEvent("lane", {detail:!ok ? "right" : "wrong"}));
           $("lieCount").textContent = `Caught: ${caught} of ${played}`; $("lieNext").hidden = false; $("lieNext").textContent = rn + 1 < rounds.length ? "Next three" : "Start again"; });
         box.appendChild(b); });
     };
@@ -1393,7 +1394,7 @@ if (typeof document !== "undefined") (() => {
   }
   function quizPick(i){
     const q = quizSet[qn], btns = [...$("qOpts").children]; if (btns[0].disabled) return;
-    btns.forEach((b, k) => { b.disabled = true; if (k === q[2]) b.classList.add("right"); else if (k === i) b.classList.add("wrong"); });
+    btns.forEach((b, k) => { b.disabled = true; if (k === q[2]) b.classList.add("right"); else if (k === i) b.classList.add("wrong"); }); dispatchEvent(new CustomEvent("lane", {detail:i === q[2] ? "right" : "wrong"}));
     if (i === q[2]){ qScore++; $("qNote").textContent = pickLine(YES); } else $("qNote").textContent = pickLine(NO);
     $("qCount").textContent = `Question ${qn+1} of ${quizSet.length} · score ${qScore}`;
     $("qNext").hidden = false; $("qNext").textContent = qn+1 < quizSet.length ? "Next" : "See my score";
@@ -1445,7 +1446,7 @@ if (typeof document !== "undefined") (() => {
     thar:["Beep beep. The Thar has places to be.", "Forty laps of this lane. It regrets nothing.", "Thar paglu spotted.", "The driver waves back. Sunglasses stay on.", "It would like you to know it could climb the shops."],
     lotus:["One lotus, rising clean out of muddy water. As usual.", "The pond is not for swimming. The lotus checked.", "It's your checker's day off."],
     sun:["The sunflowers turned to look at you. Typical.", "They only follow the sun. And you.", "The other side's checkers, plotting quietly."]};
-  const IDLE = ["The Thar has done three more laps. Pick a shop?", "The cat is doing rounds. Tap it. Or double-tap the page and watch it run.", "Psst. The bar is open. The cow is already there.", "The radio is sulking. Nobody has pressed play.", "The dice say they're feeling generous. They always say that.", "An auto just cut the Thar off. The Thar let it go. Unlike some people.", "The Computer is practising while you scroll.", "Try tapping the moon. Go on.", "Your Punch is charged and waiting."];
+  const IDLE = ["The Thar has done three more laps. Pick a shop?", "The cat is doing rounds. Pick her up. Feed her the fish. Double-tap for a red dot.", "Psst. The bar is open. The cow is already there.", "The radio is sulking. Nobody has pressed play.", "The dice say they're feeling generous. They always say that.", "An auto just cut the Thar off. The Thar let it go. Unlike some people.", "The Computer is practising while you scroll.", "Try tapping the moon. Go on.", "Your Punch is charged and waiting."];
   const pickOf = a => a[Math.floor(Math.random() * a.length)]; let banterT = 0, idleT = 0;
   function banter(t){ laneNote(t); clearTimeout(banterT); banterT = setTimeout(() => { if ($("laneNote").textContent === t) laneNote(""); }, 4200); }
   function idle(){ clearTimeout(idleT); idleT = setTimeout(() => { if (!$("lane").hidden && $("lane").scrollTop < 200 && !(winSong && !winSong.paused)) banter(pickOf(IDLE)); idle(); }, 24000); }

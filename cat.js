@@ -6,10 +6,18 @@
   const css = `
 #cat{position:fixed;left:0;top:0;z-index:11;pointer-events:none;will-change:transform}
 #catSafe{position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none}
-#cat canvas{display:block;pointer-events:auto;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+#cat canvas{display:block;pointer-events:auto;cursor:grab;touch-action:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
 #cat.busy canvas{pointer-events:none}
 #catSay{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:max-content;max-width:230px;padding:5px 12px;border-radius:14px;background:#f4ecdf;color:#231a0a;font-family:Caveat,cursive;font-size:21px;line-height:1.05;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,.45)}
 #catSay.on{opacity:1}
+#catName{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;padding:8px;border-radius:16px;background:#f4ecdf;box-shadow:0 8px 18px rgba(0,0,0,.5);pointer-events:auto;width:max-content}
+#catName[hidden]{display:none}
+#catName label{font-family:Caveat,cursive;font-size:20px;color:#231a0a;line-height:1}
+#catName input{width:104px;min-height:38px;border-radius:10px;border:2px solid #c9a45c;padding:0 8px;font:700 16px Nunito,system-ui,sans-serif;color:#231a0a;background:#fffaf0}
+#catName button{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid #8a6a2a;background:linear-gradient(#e2c27a,#b88e3e);color:#1d1404;font:800 15px Nunito,system-ui,sans-serif;box-shadow:none}
+#catTreat{position:fixed;right:10px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:11;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;border:1px solid #c9a45c;background:rgba(14,24,50,.92);font-size:24px;line-height:1;box-shadow:0 8px 18px rgba(0,0,0,.5);touch-action:manipulation}
+#catTreat[hidden]{display:none}
+.catToy.treat{transition:top .7s cubic-bezier(.5,0,1,.6),transform .5s,opacity .5s;font-size:26px}
 #catSay:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#f4ecdf}
 .paw{position:fixed;z-index:9;font-size:10px;pointer-events:none;opacity:.4;animation:pawFade 3s ease-out forwards}@keyframes pawFade{to{opacity:0}}
 .catHeart{position:fixed;z-index:12;font-size:18px;pointer-events:none;animation:catHeart 1.1s ease-out forwards}@keyframes catHeart{to{transform:translate(var(--dx),-70px) scale(1.4);opacity:0}}
@@ -18,7 +26,7 @@
 .catToy.gone{animation:catKnock .9s cubic-bezier(.3,0,.8,.4) forwards}@keyframes catKnock{to{transform:translate(var(--kx),90px) rotate(var(--kr));opacity:0}}
 .catDot{position:fixed;z-index:10;width:12px;height:12px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 12px 4px rgba(255,60,60,.7);pointer-events:none;animation:catDot .25s ease-in-out infinite alternate}@keyframes catDot{to{transform:translate(4px,-3px)}}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
-  const cat = document.createElement("div"); cat.id = "cat"; cat.setAttribute("aria-hidden", "true"); cat.innerHTML = `<div id="catSay"></div><canvas></canvas>`; document.body.appendChild(cat);
+  const cat = document.createElement("div"); cat.id = "cat"; cat.setAttribute("aria-hidden", "true"); cat.innerHTML = `<div id="catSay"></div><form id="catName" hidden><label>She needs a name:</label><input maxlength="12" autocomplete="off" aria-label="Name for the cat"><button>OK</button></form><canvas></canvas>`; document.body.appendChild(cat);
   const cv = cat.querySelector("canvas"), g = cv.getContext("2d"), sayEl = cat.querySelector("#catSay");
   const LW = 150, LH = 100, G = 93, GIN = "#d98b3d", DRK = "#b0622a", FAR = "#a85c26", CRM = "#f7e8d2", INK = "#3a2412";
   const pick = a => a[Math.floor(Math.random() * a.length)], now = () => performance.now() / 1000, lerp = (a, b, t) => a + (b - a) * t;
@@ -34,6 +42,7 @@
     swipe:{...SIT, f1x:106, f1y:70},
     nap:{...SIT, hx:56, hy:81, sx:88, sy:81, hdx:14, hdy:-5, h1x:64, h2x:66, f1x:96, f2x:99, ta:176, td:0, tw:1, eye:0},
     leap:{...WALK, hy:60, sy:58, hdx:18, hdy:-10, h1x:34, h1y:G-3, h2x:38, h2y:G-1, f1x:113, f1y:G-7, f2x:117, f2y:G-4, ta:186, td:1, tw:1, gait:0},
+    dangle:{...WALK, hx:62, hy:74, sx:84, sy:50, hdx:10, hdy:-16, h1x:58, h1y:G+4, h2x:64, h2y:G+4, f1x:88, f1y:84, f2x:93, f2y:86, ta:110, td:-6, tw:6, gait:0},
     stretch:{...WALK, hx:50, hy:54, sx:92, sy:78, hdx:17, hdy:-7, f1x:112, f2x:116, ta:215, td:10, tw:2, eye:.2, gait:0}
   };
   const P = {...WALK}; let poseName = "walk", phase = 0;
@@ -76,7 +85,8 @@
     g.fillStyle = "rgba(0,0,0,.32)"; g.beginPath(); g.ellipse((P.hx + P.sx) / 2 + 2, G + 2.5, 34, 3.2, 0, 0, 7); g.fill();
     const run = poseName === "run", ph = run ? [0, .12, .5, .62] : [0, .5, .22, .72];
     const swing = poseName === "swipe" ? Math.sin(t * 16) * 9 : 0, lick = poseName === "groom" ? Math.sin(t * 9) : 0;
-    const h1 = foot(P.h1x, P.h1y, phase + ph[0]), h2 = foot(P.h2x, P.h2y, phase + ph[1]), f1 = foot(P.f1x + swing, P.f1y - Math.abs(swing) * .3, phase + ph[2]), f2 = foot(P.f2x, P.f2y, phase + ph[3]);
+    const wig = poseName === "dangle" ? Math.sin(t * 11) * 3.5 : 0, dance = document.body.classList.contains("onAir") && P.gait < .5 && poseName !== "nap" ? Math.sin(t * 7.6) * 1.8 : 0;
+    const h1 = foot(P.h1x + wig, P.h1y, phase + ph[0]), h2 = foot(P.h2x - wig, P.h2y, phase + ph[1]), f1 = foot(P.f1x + swing, P.f1y - Math.abs(swing) * .3, phase + ph[2]), f2 = foot(P.f2x, P.f2y, phase + ph[3]);
     // tail
     let tx = P.hx - 11, ty = P.hy - 5, ang = P.ta;
     for (let i = 0; i < 9; i++){ const a = (ang + Math.sin(t * 2.2 - i * .55) * P.tw * (i / 3)) * Math.PI / 180, nx = tx + Math.cos(a) * 5.6, ny = Math.min(G - 2, ty + Math.sin(a) * 5.6); limb(tx, ty, nx, ny, 7 - i * .42, 6.6 - i * .42, i % 3 === 1 ? DRK : GIN); tx = nx; ty = ny; ang += P.td; }
@@ -90,7 +100,7 @@
     if (P.haunch > .03){ g.globalAlpha = P.haunch; g.fillStyle = GIN; g.beginPath(); g.ellipse(P.hx + 4, P.hy + 2, 14, 12, -.2, 0, 7); g.fill(); g.strokeStyle = DRK; g.lineWidth = 2.2; g.beginPath(); g.arc(P.hx + 4, P.hy + 2, 9, -2.4, -.9); g.stroke(); g.globalAlpha = 1; }
     hind(h1[0], h1[1], GIN, CRM);
     // neck and head
-    const kx = P.sx + P.hdx + lick * 1.5, ky = P.sy + P.hdy - bob * .5 + lick * 2.5;
+    const kx = P.sx + P.hdx + lick * 1.5, ky = P.sy + P.hdy - bob * .5 + lick * 2.5 + dance;
     limb(P.sx + 5, P.sy - 3, kx - 2, ky + 3, 16, 13, GIN);
     fore(f1[0], f1[1], GIN, CRM);
     g.fillStyle = FAR; g.beginPath(); g.moveTo(kx + 1, ky - 7); g.lineTo(kx + 7, ky - 19); g.lineTo(kx + 10, ky - 6); g.fill();
@@ -116,10 +126,12 @@
   const PERCHES = "h1,h2,h3,h4,button,a.btn,p.lead,#fm,#order,#hud,#foot,#chain,.gag,.chap,.flight,#tally,#quizBox,#lieBox,g.shop,g.board,#stage canvas,#top,#dash,#map,#controls,#status,.strip,#boardwrap,#sheet,#title,#score";
   const safe = document.createElement("div"); safe.id = "catSafe"; document.body.appendChild(safe);
   let saved = null; try{ saved = JSON.parse(sessionStorage.getItem("lane-cat") || "null"); }catch(_){}
-  let x = saved ? saved.x : 70, y = innerHeight, dir = saved ? saved.dir : 1, mode = "walk", until = 0, target = null, after = null, last = 0, pawT = 0, pets = 0, sayT = 0, li = Math.floor(Math.random() * LINES.length), toy = null, scT = 0, scY = 0, startle = 0, up = 0, hopT = -1, hopH = 36, look = 0, k = 0, busy = false, dpr = 0, perch = null, lx = 0, jump = null, sa = 0, saT = 0;
+  let x = saved ? saved.x : 70, y = innerHeight, dir = saved ? saved.dir : 1, mode = "walk", until = 0, target = null, after = null, last = 0, pawT = 0, pets = 0, sayT = 0, li = Math.floor(Math.random() * LINES.length), toy = null, scT = 0, scY = 0, startle = 0, up = 0, hopT = -1, hopH = 36, look = 0, k = 0, busy = false, dpr = 0, perch = null, lx = 0, jump = null, sa = 0, saT = 0, drag = null, vy = 0, treats = 0, name = "";
+  try{ name = localStorage.getItem("lane-cat-name") || ""; treats = +(localStorage.getItem("lane-cat-treats") || 0); }catch(_){}
+  const nameForm = cat.querySelector("#catName"), treatBtn = document.createElement("button"); treatBtn.id = "catTreat"; treatBtn.type = "button"; treatBtn.textContent = "🐟"; treatBtn.setAttribute("aria-label", "Give the cat a treat"); treatBtn.hidden = true; document.body.appendChild(treatBtn);
   const cw = () => LW * k;
   const isBusy = () => page !== "home" || !document.body.classList.contains("onLane");
-  function size(){ busy = isBusy(); const nk = busy ? .6 : .92, nd = Math.min(3, window.devicePixelRatio || 1); cat.classList.toggle("busy", busy); if (nk === k && nd === dpr) return; k = nk; dpr = nd; cv.width = Math.round(LW * k * dpr); cv.height = Math.round(LH * k * dpr); cv.style.width = LW * k + "px"; cv.style.height = LH * k + "px"; }
+  function size(){ busy = isBusy(); const nk = busy ? .6 : .92, nd = Math.min(3, window.devicePixelRatio || 1); cat.classList.toggle("busy", busy); treatBtn.hidden = busy; if (nk === k && nd === dpr) return; k = nk; dpr = nd; cv.width = Math.round(LW * k * dpr); cv.height = Math.round(LH * k * dpr); cv.style.width = LW * k + "px"; cv.style.height = LH * k + "px"; }
   const groundY = () => innerHeight - 2 - sa - up;
   const okRect = r => r.width >= 56 && r.top > 84 && r.top < groundY() - 46 && r.right > 46 && r.left < innerWidth - 46;
   function surface(){ if (perch){ const r = perch.getBoundingClientRect(); return {y:r.top + 1, lo:Math.max(r.left + 12, 20), hi:Math.min(r.right - 12, innerWidth - 20), r}; } return {y:groundY(), lo:cw() * .5, hi:innerWidth - cw() * .5}; }
@@ -155,7 +167,13 @@
       size(); if (t > saT){ saT = t + 2; sa = safe.getBoundingClientRect().height || 0; }
       const dock = !busy && document.getElementById("radio"); up = dock && !dock.hidden ? dock.getBoundingClientRect().height + 8 : 0;
       let v = 0;
-      if (mode === "jump" && jump){
+      if (mode === "held"){ x = Math.max(20, Math.min(innerWidth - 20, x)); }
+      else if (mode === "fall"){
+        vy += 2400 * dt; const py = y; y += vy * dt; let by = groundY(), bel = null;
+        document.querySelectorAll(PERCHES).forEach(el => { const r = el.getBoundingClientRect(); if (okRect(r) && x > r.left + 12 && x < r.right - 12 && r.top + 1 >= py - 2 && r.top + 1 < by){ const hit = document.elementFromPoint(x, r.top + 3); if (hit && (hit === el || el.contains(hit) || hit.contains(el) || cat.contains(hit))){ by = r.top + 1; bel = el; } } });
+        if (y >= by){ y = by; perch = bel; if (bel) lx = x - bel.getBoundingClientRect().left; set("sit", 2.6); hop(10); try{ navigator.vibrate && navigator.vibrate(20); }catch(_){} say(pick(["Rude.", "I meant to do that.", "Landed it. Obviously.", "We will not speak of this.", name ? name + " does not get carried." : "I do not get carried."])); }
+      }
+      else if (mode === "jump" && jump){
         const p = Math.min(1, (t - jump.t0) / jump.dur); let tx2, ty2;
         if (jump.el){ const r = jump.el.getBoundingClientRect(); tx2 = r.left + jump.tl; ty2 = r.top + 1; } else { tx2 = jump.gx; ty2 = groundY(); }
         const e2 = p * p * (3 - 2 * p), arc = Math.max(46, Math.abs(ty2 - jump.y0) * .3); x = lerp(jump.x0, tx2, e2); y = lerp(jump.y0, ty2, e2) - arc * Math.sin(Math.PI * p); if (Math.abs(tx2 - jump.x0) > 4) dir = tx2 > jump.x0 ? 1 : -1;
@@ -180,17 +198,50 @@
     }
     requestAnimationFrame(frame);
   }
-  cv.addEventListener("pointerdown", e => {
-    if (busy) return; e.stopPropagation(); e.preventDefault(); pets++; if (mode !== "jump") hop(); try{ navigator.vibrate && navigator.vibrate(15); }catch(_){}
-    if (pets % 5 === 0){ say("Purrr. Don't tell anyone."); for (let i = 0; i < 5; i++){ const h = document.createElement("span"); h.className = "catHeart"; h.textContent = "💛"; h.style.left = x + "px"; h.style.top = (y - 70) + "px"; h.style.setProperty("--dx", (Math.random() * 80 - 40) + "px"); h.style.animationDelay = i * .08 + "s"; document.body.appendChild(h); setTimeout(() => h.remove(), 1700); } }
-    else { li = (li + 1) % LINES.length; say(LINES[li]); }
+  function hearts(n){ for (let i = 0; i < (n || 5); i++){ const h = document.createElement("span"); h.className = "catHeart"; h.textContent = "💛"; h.style.left = x + "px"; h.style.top = (y - 70) + "px"; h.style.setProperty("--dx", (Math.random() * 80 - 40) + "px"); h.style.animationDelay = i * .08 + "s"; document.body.appendChild(h); setTimeout(() => h.remove(), 1700); } }
+  function pet(){
+    pets++; if (mode !== "jump") hop(); try{ navigator.vibrate && navigator.vibrate(pets % 5 === 0 ? [20, 40, 20, 40, 20] : 15); }catch(_){}
     if (mode !== "jump"){ target = null; after = null; clearToy(); set("sit", 3); }
+    if (!name && pets === 3){ sayEl.classList.remove("on"); nameForm.hidden = false; set("sit", 60); return; }
+    if (mode === "sit" && poseName === "nap") say("I was asleep. This had better be food.");
+    else if (pets % 5 === 0){ say("Purrr. Don't tell anyone."); hearts(); }
+    else if (name && Math.random() < .2) say(pick([name + " is busy.", "Yes, " + name + ". That's me. What.", name + " accepts this."]));
+    else { li = (li + 1) % LINES.length; say(LINES[li]); }
+  }
+  nameForm.addEventListener("pointerdown", e => e.stopPropagation());
+  nameForm.addEventListener("submit", e => { e.preventDefault(); const v = nameForm.querySelector("input").value.trim().slice(0, 12); nameForm.hidden = true; if (!v){ say("No name, then. Mysterious. I like it."); set("sit", 2.5); return; } name = v; try{ localStorage.setItem("lane-cat-name", name); }catch(_){} say(name + ". Fine. I'll answer to it. Sometimes.", 3.4); hearts(); set("sit", 3); });
+  // pick her up: drag her anywhere and let go
+  cv.addEventListener("pointerdown", e => { if (busy) return; e.stopPropagation(); e.preventDefault(); drag = {id:e.pointerId, x0:e.clientX, y0:e.clientY, moved:false}; try{ cv.setPointerCapture(e.pointerId); }catch(_){} });
+  cv.addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 9){ drag.moved = true; nameForm.hidden = true; perch = null; jump = null; target = null; after = null; clearToy(); set("held", 999, "dangle"); say(pick(["Put. Me. Down.", "This is undignified.", "I have claws, you know.", "Fine. Carry me. Slowly."]), 2.2); }
+    if (drag.moved){ if (Math.abs(e.clientX - x) > 3) dir = e.clientX > x ? 1 : -1; x = e.clientX; y = e.clientY + G * k * .45; }
   });
+  const letGo = e => { if (!drag || (e && e.pointerId !== drag.id)) return; const d = drag; drag = null; if (!d.moved){ pet(); return; } vy = 0; set("fall", 9, "leap"); };
+  cv.addEventListener("pointerup", letGo); cv.addEventListener("pointercancel", letGo);
+  // treats: tap the fish and one drops from the sky
+  treatBtn.addEventListener("click", () => {
+    if (busy || mode === "held" || mode === "fall") return; clearToy(); const f = document.createElement("span"); f.className = "catToy treat"; f.textContent = pick(["🐟", "🍤", "🧀", "🥛"]); const fx = 24 + Math.random() * (innerWidth - 80); f.style.left = fx + "px"; f.style.top = "70px"; document.body.appendChild(f); toy = f; requestAnimationFrame(() => { f.style.top = (groundY() - 32) + "px"; });
+    const eat = () => { if (toy !== f) return; dir = fx + 13 > x ? 1 : -1; set("sit", 2.4, "groom"); setTimeout(() => { if (toy !== f) return; f.style.transform = "scale(0)"; f.style.opacity = 0; toy = null; setTimeout(() => f.remove(), 600); treats++; try{ localStorage.setItem("lane-cat-treats", treats); }catch(_){} if (treats % 5 === 0){ say("Okay. We're friends. Tell no one."); hearts(); } else say(pick(["More.", "Acceptable.", "You may continue.", "I've had better. Another.", "Crunchy. Approved."])); }, 1200); };
+    const go = () => runTo(fx + 13 + (fx + 13 > x ? -cw() * .34 : cw() * .34), eat);
+    say(pick(["Is that for me?", "Finally.", "Mine."]), 1.2); setTimeout(() => { if (toy !== f) return; if (mode === "jump") return void (jump.then = go); perch ? leapTo(null, go) : go(); }, 450);
+  });
+  // she has opinions about what happens on the page
+  function react(what){
+    if (mode === "held" || mode === "fall") return;
+    if (what === "right"){ hop(); say(pick(["Knew you'd know.", "Correct. I'd have said the same.", "Clever. For a human."]), 2); }
+    else if (what === "wrong") say(pick(["Even I knew that one.", "The Computer is delighted.", "We don't talk about that one."]), 2.2);
+    else if (what === "win"){ hearts(7); hop(50); }
+    else if (what === "loss"){ if (mode !== "jump") set("sit", 4); say("The dice were rigged. I checked."); }
+    else if (what === "music"){ say(pick(["Turn it up.", "Fine. One dance.", "This one's mine."]), 2); const fm = document.getElementById("fm"); if (fm && okRect(fm.getBoundingClientRect()) && mode !== "jump") leapTo(fm, () => set("sit", 8)); }
+  }
+  addEventListener("lane", e => react(e.detail));
+  let wasAir = false; new MutationObserver(() => { const a = document.body.classList.contains("onAir"); if (a && !wasAir && !busy) react("music"); wasAir = a; }).observe(document.body, {attributes:true, attributeFilter:["class"]});
   // double-tap anywhere empty: a red dot appears, and no cat can ignore a red dot
   let tapT = 0;
   addEventListener("pointerdown", e => {
     look = Math.max(-.9, Math.min(.9, (e.clientX - x) / 160));
-    if (busy || mode === "jump" || e.target.closest("button,a,.shop,[data-poke],#radio,#fm,input,#cat")) return;
+    if (busy || mode === "jump" || mode === "held" || mode === "fall" || e.target.closest("button,a,.shop,[data-poke],#radio,#fm,input,#cat")) return;
     const t = now(); if (t - tapT < .45){ clearToy(); const d = document.createElement("span"); d.className = "catDot"; d.style.left = (e.clientX - 6) + "px"; d.style.top = (e.clientY - 6) + "px"; document.body.appendChild(d); toy = d; const cx = e.clientX, cy = e.clientY;
       const chase = () => runTo(cx + (cx > x ? -cw() * .3 : cw() * .3), () => { hop(Math.max(36, Math.min(260, groundY() - cy))); setTimeout(() => { d.remove(); if (toy === d) toy = null; say(pick(["Got it. It's gone. As usual.", "I had it. It cheated.", "Next time, red dot. Next time."])); }, 380); set("sit", 3); });
       if (perch) leapTo(null, chase); else chase(); }

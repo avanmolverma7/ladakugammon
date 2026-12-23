@@ -77,29 +77,42 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 .lbl{font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass);margin-bottom:8px}
 .hit{cursor:pointer}
 #homeBtn{padding:4px 12px;min-height:34px;font-size:22px;line-height:1;align-self:center}
-#lane{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;background:linear-gradient(#0a1022 0%,#14274e 62%,#27407a 100%);overflow:hidden}
+#lane{position:fixed;inset:0;z-index:8;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:#0a1022;scroll-behavior:smooth}
+#hero{min-height:100%;display:flex;flex-direction:column;position:relative;background:linear-gradient(#0a1022 0%,#14274e 62%,#27407a 100%)}
 #lane[hidden]{display:none}
 #laneTop{padding:calc(22px + env(safe-area-inset-top, 0px)) 22px 0;max-width:1100px;width:100%;margin:0 auto}
 #laneTop .tag{display:inline-block;margin:0 0 10px;padding:6px 14px;border-radius:10px;background:var(--brass);color:#1d1404;font-family:"Baloo 2",var(--body);font-weight:800;font-size:15px;transform:rotate(-2deg)}
 #laneTop h2{margin:0;font-family:"Baloo 2",var(--body);font-weight:800;font-size:clamp(44px,9vw,96px);line-height:.95;color:var(--ivory);letter-spacing:-1px}
 #laneTop h2 i{font-family:var(--display);font-style:normal;font-weight:700;color:var(--brass-hi);font-size:1.12em}
 #laneTop .sub{margin:12px 0 0;font-size:clamp(16px,2.4vw,22px);color:var(--sky);font-weight:700;max-width:30ch}
-#street{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-end}
+#street{flex:1;min-height:300px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-end}
 #streetSvg{height:min(100%,560px);width:auto;flex:none;display:block}
 @media (min-aspect-ratio:1/1){#streetSvg{width:100%;height:auto;max-height:100%}#laneTop .swipe{display:none}}
 #laneTop .swipe{margin:10px 0 0;font-size:13px;font-weight:700;color:var(--brass-hi)}
 .shop{cursor:pointer}
 .shop:focus-visible{outline:4px solid var(--brass-hi)}
-#factsPage{position:fixed;inset:0;z-index:9;background:rgba(4,7,14,.82);display:flex;justify-content:center;padding:16px}
-#factsPage[hidden]{display:none}
-#factsSheet{width:100%;max-width:720px;overflow:auto;background:linear-gradient(#14224a,#0e1832);border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:14px}
-#factsSheet h2{margin:0;font-family:"Baloo 2",var(--body);font-weight:800;font-size:28px;color:var(--brass-hi)}
-#factsList{display:flex;flex-direction:column;gap:18px}
-#factsList h3{margin:0 0 6px;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass)}
-#factsList p{margin:0 0 6px;font-size:15.5px;line-height:1.45;color:var(--ivory)}
-#mood{display:none}
-#gussa{font-size:12px;font-weight:700;margin-left:8px;color:var(--brass-hi);white-space:nowrap}
-.fx{font-size:46px;text-anchor:middle;dominant-baseline:middle}
+#wander{position:absolute;right:16px;bottom:14px;z-index:2;background:var(--brass);color:#1d1404;border-color:#8a6a2a;min-height:44px;padding:8px 18px}
+.band{padding:56px 20px;background:#0e1832}
+.band.alt{background:#14224a}
+.band .inner{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.band .inner.two{flex-direction:row;align-items:center;gap:32px;flex-wrap:wrap}
+.band .inner.two > div{flex:1 1 320px;display:flex;flex-direction:column;gap:14px}
+.band .mini{flex:1 1 260px;max-width:420px;border-radius:14px;box-shadow:0 20px 40px rgba(0,0,0,.5)}
+.eyebrow{margin:0;font-family:"Baloo 2",var(--body);font-weight:800;font-size:16px;color:var(--brass);letter-spacing:.5px}
+.band h3{margin:0;font-family:"Baloo 2",var(--body);font-weight:800;font-size:clamp(28px,5vw,48px);line-height:1.05;color:var(--ivory);text-wrap:balance}
+.lead{margin:0;font-size:17px;color:var(--sky);font-weight:600;max-width:52ch}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-top:10px}
+.card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;min-height:230px;padding:18px;border-radius:22px;border:0;color:#fff;box-shadow:0 14px 28px rgba(0,0,0,.4);font-family:var(--body);background:var(--c)}
+.card:nth-child(odd){transform:rotate(-1.2deg)}.card:nth-child(even){transform:rotate(1deg)}
+.card .emo{font-size:46px;line-height:1}
+.card .hi{font-family:"Baloo 2",var(--body);font-weight:600;font-size:15px;opacity:.85}
+.card .en{font-family:"Baloo 2",var(--body);font-weight:800;font-size:26px;line-height:1;margin-top:-6px}
+.card .txt{font-size:15.5px;font-weight:600;line-height:1.4;flex:1}
+.card .n{font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;opacity:.75}
+.card.dark{color:#1d1404}
+#songs{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.song{border-radius:999px;padding:10px 16px;min-height:44px;font-size:15px;font-weight:700;background:#1a2a52}
+.song::before{content:"▶ ";color:var(--brass-hi)}
 @media (max-width:899px){
   h1 span{display:none}h1 i{font-size:30px}header{gap:8px}header button.quiet{padding:6px 12px;min-height:34px}
   #app{gap:6px;padding:calc(8px + env(safe-area-inset-top, 0px)) 14px calc(12px + env(safe-area-inset-bottom, 0px))}
@@ -158,6 +171,9 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 }
 @media (min-width:700px){h1 i{font-size:50px}h1 span{font-size:13px}#status{font-size:27px}}
 @media (prefers-reduced-motion:no-preference){
+  .card{transition:transform .2s ease}.card.flip{animation:flip .45s ease}@keyframes flip{50%{transform:rotateY(90deg) scale(.96)}}
+  .lantern{animation:rise var(--t) linear infinite;animation-delay:var(--d)}@keyframes rise{from{transform:translateY(0);opacity:0}10%{opacity:.9}to{transform:translateY(-420px);opacity:0}}
+  #wander{animation:nudge 2s ease-in-out infinite}@keyframes nudge{50%{transform:translateY(5px)}}
   .shop{transition:transform .18s ease;transform-box:fill-box;transform-origin:50% 100%}.shop:hover,.shop:active{transform:translateY(-8px) scale(1.02)}
   .bulb{animation:twinkle 2.4s ease-in-out infinite}.bulb:nth-child(odd){animation-delay:1.2s}@keyframes twinkle{50%{opacity:.35}}
   #thar{animation:drive 26s linear infinite}@keyframes drive{from{transform:translateX(-260px)}to{transform:translateX(1560px)}}
@@ -175,16 +191,30 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 </head>
 <body>
 <div id="lane">
-  <div id="laneTop">
-    <p class="tag">गली नंबर एक · Lane no. 1</p>
-    <h2><i>Ladaku's</i> gali</h2>
-    <p class="sub">A board, a radio and a few stories. Pick a shop.</p>
-    <p class="swipe">Swipe along the lane →</p>
-  </div>
-  <div id="street"><svg id="streetSvg" viewBox="0 0 1500 560" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A lane of small shops at night"></svg></div>
-</div>
-<div id="factsPage" hidden>
-  <div id="factsSheet"><div class="row" style="justify-content:space-between;align-items:center"><h2>किस्से · Stories</h2><button class="quiet" id="factsClose">Back to the lane</button></div><div id="factsList"></div></div>
+  <section id="hero">
+    <div id="laneTop">
+      <p class="tag">गली नंबर एक · Lane no. 1</p>
+      <h2><i>Ladaku's</i> gali</h2>
+      <p class="sub">A board, a radio and a few stories. Pick a shop, or wander down.</p>
+      <p class="swipe">Swipe along the lane →</p>
+    </div>
+    <div id="street"><svg id="streetSvg" viewBox="0 0 1500 560" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A lane of small shops at night"></svg></div>
+    <button id="wander" type="button">Wander down ↓</button>
+  </section>
+  <section class="band" id="boardBand">
+    <div class="inner two">
+      <div><p class="eyebrow">खेल · The board</p><h3>Fifteen lotuses, fifteen sunflowers, two dice.</h3><p class="lead">Play the computer, or pass the phone to a friend. It remembers where you stopped.</p>
+        <div class="row"><button class="primary" data-go="play">Play the computer</button><button data-go="friend">Play a friend</button></div></div>
+      <svg viewBox="0 0 300 200" class="mini" aria-hidden="true" id="miniBoard"></svg>
+    </div>
+  </section>
+  <section class="band alt" id="stories">
+    <div class="inner"><p class="eyebrow">किस्से · Stories</p><h3>Small things worth knowing.</h3><p class="lead">Tap a card and it turns to the next one.</p><div id="cards"></div></div>
+  </section>
+  <section class="band" id="songsBand">
+    <div class="inner"><p class="eyebrow">संगीत · Radio</p><h3>Coke Studio, on tap.</h3><p class="lead">Pick a song and it plays while you take your turn.</p><div id="songs"></div></div>
+  </section>
+  <section class="band alt" id="endBand"><div class="inner"><p class="lead" style="text-align:center">That's the whole lane. The board is always open.</p></div></section>
 </div>
 <div id="app">
   <header>
@@ -1074,31 +1104,67 @@ if (typeof document !== "undefined") (() => {
       g += `<rect x="${x}" y="${top+262}" width="${w}" height="10" fill="#0b1226"/></g>`;
       h += g;
     });
+    for (let i=0;i<7;i++) h += `<g class="lantern" style="--t:${14+i*3}s;--d:${-i*4}s"><rect x="${180+i*190}" y="430" width="16" height="22" rx="5" fill="#f6c76a" opacity=".9"/><rect x="${184+i*190}" y="452" width="8" height="4" fill="#8a6212"/></g>`;
+    h += `<path d="M470,186 q4,-16 10,-4 l8,0 q6,-12 10,4 v0 q14,-2 16,-14" fill="none" stroke="#0b1226" stroke-width="7" stroke-linecap="round"/><circle cx="468" cy="176" r="8" fill="#0b1226"/><path d="M462,170 l-2,-8 l7,4z M474,170 l2,-8 l-7,4z" fill="#0b1226"/><circle cx="465" cy="176" r="1.5" fill="#e2b046"/><circle cx="471" cy="176" r="1.5" fill="#e2b046"/>`;
     // lotus pond and sunflowers at the ends
     h += `<ellipse cx="60" cy="478" rx="80" ry="16" fill="#27407a"/><path d="M60,470 q10,-22 0,-34 q-10,12 0,34z M40,472 q-2,-20 18,-26 q0,16 -18,26z M80,472 q2,-20 -18,-26 q0,16 18,26z" fill="#e8738f"/>`;
     for (const sx of [1430, 1466]) h += `<path d="M${sx},470 v-70" stroke="#2f7a4a" stroke-width="5"/>${[...Array(10)].map((_,a)=>`<ellipse cx="${sx}" cy="${384}" rx="5" ry="15" fill="#f3c55a" transform="rotate(${a*36} ${sx} 400)"/>`).join("")}<circle cx="${sx}" cy="400" r="9" fill="#4a2f0a"/>`;
     h += `<rect x="0" y="470" width="1500" height="90" fill="url(#road)"/>`;
     for (let i=0;i<16;i++) h += `<rect x="${i*100+10}" y="512" width="52" height="6" rx="3" fill="#e2b046" opacity=".55"/>`;
     // a little Thar that drives through
-    h += `<g id="thar"><g transform="translate(0,468)"><path d="M0,34 v-22 h28 l14,-22 h62 l10,22 h36 v22z" fill="#7a1f3d"/><rect x="46" y="-4" width="26" height="16" fill="#bfd7f2"/><rect x="76" y="-4" width="24" height="16" fill="#bfd7f2"/><circle cx="34" cy="36" r="15" fill="#0b1226"/><circle cx="34" cy="36" r="6" fill="#8fa6c8"/><circle cx="120" cy="36" r="15" fill="#0b1226"/><circle cx="120" cy="36" r="6" fill="#8fa6c8"/><rect x="146" y="14" width="8" height="10" fill="#f6d77c"/></g></g>`;
+    h += `<g id="thar"><g transform="translate(0,446)">
+      <circle cx="8" cy="14" r="17" fill="#0b1226"/><circle cx="8" cy="14" r="7" fill="#5d6f92"/>
+      <rect x="20" y="-24" width="96" height="10" rx="3" fill="#0b1226"/>
+      <path d="M20,-16 H114 L126,12 H186 V40 H20z" fill="#7a1f3d"/>
+      <rect x="124" y="8" width="64" height="8" rx="2" fill="#8f2a4c"/>
+      <path d="M30,-10 H62 V10 H30z M70,-10 H108 L116,10 H70z" fill="#bfd7f2"/>
+      <path d="M66,-16 V40 M116,12 V40" stroke="#5a142e" stroke-width="2"/>
+      <rect x="84" y="16" width="12" height="4" rx="2" fill="#f4ecdf"/>
+      <rect x="182" y="14" width="8" height="18" rx="2" fill="#0b1226"/><path d="M184,17 v12 M187,17 v12" stroke="#8fa6c8" stroke-width="1"/>
+      <circle cx="178" cy="20" r="6" fill="#f6d77c" stroke="#0b1226" stroke-width="2"/>
+      <rect x="176" y="36" width="20" height="8" rx="2" fill="#0b1226"/><rect x="12" y="36" width="12" height="8" rx="2" fill="#0b1226"/>
+      <path d="M24,40 q26,-34 52,0z M124,40 q26,-34 52,0z" fill="#0b1226"/>
+      <circle cx="50" cy="44" r="20" fill="#0b1226"/><circle cx="50" cy="44" r="9" fill="#8fa6c8"/><circle cx="50" cy="44" r="3" fill="#0b1226"/>
+      <circle cx="150" cy="44" r="20" fill="#0b1226"/><circle cx="150" cy="44" r="9" fill="#8fa6c8"/><circle cx="150" cy="44" r="3" fill="#0b1226"/>
+    </g></g>`;
     $("streetSvg").innerHTML = h;
   }
+  const TOPICS = {Backgammon:["🎲","चौसर","#7a1f3d"], Bollywood:["🎬","बॉलीवुड","#24437a"], Hollywood:["🎥","हॉलीवुड","#3a2a5e"], Songs:["🎶","गाने","#1d5a57"], Travel:["🧭","सफ़र","#c9a45c"], Languages:["🗣️","भाषाएँ","#a03058"],
+    Buddhism:["🪷","बुद्ध","#2f5390"], Thar:["🚙","थार","#5a3a1f"], Australia:["🦘","ऑस्ट्रेलिया","#1d5a57"], India:["🪔","भारत","#7a1f3d"], Flowers:["🌻","फूल","#c9a45c"]};
+  const TITLES = {"t7wSjy9Lv-o":"Khalasi","mYWQ9dyBFlQ":"Magic","5U9uP6riAZM":"Laadki","wlaZSx6tqRo":"Zariya","1gukvtH_a3I":"Chaudhary","L-9s4nTLSdA":"Madari","tL5sYdlk20I":"Tu Mane Ya Na Mane","pjQyBF2gwjQ":"Ki Banu Duniya Da","L9CfCjedhPE":"Sonchadi","lypisKZEcdQ":"Punjab Vekh Ke","O_H2xVrCVKk":"Holo Lolo","h89PrRNHV-E":"Holi Aayi Re","xj6FfNmzCHY":"Geejaga Hakki","ZwR-SyuhN6I":"Kya Karie Korimol","_Zo38OLmbRQ":"Taqdeer","5QFL3JzEgrc":"Holi Re Rasiya","0Ehp0lTRHuM":"Udja","dS_wr57Zpis":"Memu Aagamu"};
+  function buildBands(){
+    const by = {}; FACTS.forEach(([t, f]) => (by[t] = by[t] || []).push(f));
+    const cards = $("cards"); cards.innerHTML = "";
+    Object.keys(by).forEach(t => {
+      const [emo, hi, col] = TOPICS[t] || ["✨", "", "#24437a"], list = by[t]; let k = 0;
+      const b = document.createElement("button"); b.type = "button"; b.className = "card" + (col === "#c9a45c" ? " dark" : ""); b.style.setProperty("--c", col);
+      b.innerHTML = `<span class="emo"></span><span class="hi"></span><span class="en"></span><span class="txt"></span><span class="n"></span>`;
+      const show = () => { b.querySelector(".emo").textContent = emo; b.querySelector(".hi").textContent = hi; b.querySelector(".en").textContent = t; b.querySelector(".txt").textContent = list[k]; b.querySelector(".n").textContent = `${k+1} of ${list.length} · tap`; };
+      b.addEventListener("click", () => { k = (k+1) % list.length; b.classList.remove("flip"); void b.offsetWidth; b.classList.add("flip"); setTimeout(show, 220); });
+      show(); cards.appendChild(b);
+    });
+    const songs = $("songs"); songs.innerHTML = "";
+    SONGS.forEach(id => { const b = document.createElement("button"); b.type = "button"; b.className = "song"; b.textContent = TITLES[id] || "Song"; b.addEventListener("click", () => { enter("play"); radio(true, id); }); songs.appendChild(b); });
+    let m = `<rect width="300" height="200" rx="12" fill="#2a1810"/><rect x="10" y="10" width="280" height="180" fill="#14274e"/><rect x="140" y="10" width="20" height="180" fill="#2a1810"/>`;
+    for (let i=0;i<12;i++){ const x = 12 + i*21.5 + (i>5?22:0), c = i%2 ? "#a53660" : "#7fa6de"; m += `<path d="M${x},10 l10,70 l10,-70z" fill="${c}"/><path d="M${x},190 l10,-70 l10,70z" fill="${i%2?"#7fa6de":"#a53660"}"/>`; }
+    [[22,22,0],[22,40,0],[22,58,0],[130,178,0],[130,160,0],[172,178,1],[172,160,1],[278,22,1],[278,40,1],[86,178,1]].forEach(([x,y,p]) => m += `<circle cx="${x}" cy="${y}" r="8.5" fill="${p?"#e2b046":"#cfe2f8"}" stroke="${p?"#7b5510":"#5b7fb8"}" stroke-width="1.5"/>`);
+    $("miniBoard").innerHTML = m;
+  }
   function enter(what){
-    if (what === "facts"){
-      const by = {}; FACTS.forEach(([t, f]) => (by[t] = by[t] || []).push(f));
-      $("factsList").innerHTML = ""; for (const t in by){ const d = document.createElement("div"); const h3 = document.createElement("h3"); h3.textContent = t; d.appendChild(h3); by[t].forEach(f => { const p = document.createElement("p"); p.textContent = f; d.appendChild(p); }); $("factsList").appendChild(d); }
-      $("factsPage").hidden = false; return;
-    }
+    if (what === "facts"){ $("stories").scrollIntoView({behavior:"smooth"}); return; }
     $("lane").hidden = true; fit(); draw();
+    if (what === "friend" && G.mode !== "two") restart({mode:"two"});
+    if (what === "play" && G.mode !== "ai" && false) restart({mode:"ai"});
     if (what === "radio" && !radioOn) radio(true);
     if (what === "dance") victory();
   }
   $("streetSvg").addEventListener("click", e => { const g = e.target.closest(".shop"); if (g) enter(g.dataset.shop); });
   $("streetSvg").addEventListener("keydown", e => { const g = e.target.closest(".shop"); if (g && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); enter(g.dataset.shop); } });
-  $("factsClose").addEventListener("click", () => { $("factsPage").hidden = true; });
-  $("homeBtn").addEventListener("click", () => { $("lane").hidden = false; });
+  $("lane").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) enter(b.dataset.go); });
+  $("wander").addEventListener("click", () => $("boardBand").scrollIntoView({behavior:"smooth"}));
+  $("homeBtn").addEventListener("click", () => { $("lane").hidden = false; $("lane").scrollTop = 0; });
   function boot(hot){
-    drawLane();
+    drawLane(); buildBands();
     load(hot); $("title").textContent = `${CONFIG.playerName}'s`; fit(); addEventListener("resize", () => { fit(); draw(); });
     if (window.ResizeObserver) new ResizeObserver(() => { const before = H + "|" + $("board").style.width; fit(); if (before !== H + "|" + $("board").style.width) draw(); }).observe($("boardwrap"));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); draw(); });

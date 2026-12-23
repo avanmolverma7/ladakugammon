@@ -105,7 +105,7 @@ function honk(){
   ahead.lane = opts[Math.random() * opts.length | 0]; say("They moved. Politely, even.");
 }
 const SIZE = {car:[44,76], auto:[40,58], scooter:[22,46], bus:[50,128], cow:[52,34]};
-const PAINT = ["#f4ecdf","#e8738f","#c9a45c","#8fa6c8","#2f8a5a","#a03058"];
+const PAINT = ["#f4ecdf","#e8738f","#c9a45c","#5f8fd0","#2f8a5a","#a03058"];
 function spawn(){
   const s = STAGES[st.stage], near = [0,1,2].map(l => st.cars.some(c => c.lane === l && c.y < 190));
   const free = [0,1,2].filter(l => !near[l]); if (free.length < 2) return;          // always leave a lane open
@@ -138,7 +138,7 @@ function rr(x, y, w, h, r){ g.beginPath(); g.roundRect(x, y, w, h, r); }
 function drawPunch(x, y){
   g.save(); g.translate(x, y); g.fillStyle = "rgba(0,0,0,.35)"; rr(-21, -34, 46, 78, 12); g.fill();
   g.fillStyle = "#0b1226"; [[-25,-26],[19,-26],[-25,14],[19,14]].forEach(([a, b]) => { rr(a, b, 6, 16, 3); g.fill(); });
-  g.fillStyle = "#7fb4e6"; rr(-21, -38, 42, 76, 11); g.fill();                         // body, lotus blue
+  g.fillStyle = "#8b939e"; rr(-21, -38, 42, 76, 11); g.fill(); g.fillStyle = "#a9b1bb"; rr(-18, -36, 6, 72, 3); g.fill();   // body, steel grey with a highlight
   g.fillStyle = "#f4ecdf"; rr(-17, -37, 34, 3.5, 2); g.fill();                         // the EV's full-width light bar
   g.fillStyle = "#0e1832"; rr(-16, -22, 32, 40, 7); g.fill();                          // dark roof
   g.fillStyle = "#bfe0f5"; rr(-15, -27, 30, 9, 3); g.fill(); rr(-14, 20, 28, 7, 3); g.fill(); // glass

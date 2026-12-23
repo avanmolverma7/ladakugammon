@@ -101,15 +101,45 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 .eyebrow{margin:0;font-family:"Baloo 2",var(--body);font-weight:800;font-size:16px;color:var(--brass);letter-spacing:.5px}
 .band h3{margin:0;font-family:"Baloo 2",var(--body);font-weight:800;font-size:clamp(28px,5vw,48px);line-height:1.05;color:var(--ivory);text-wrap:balance}
 .lead{margin:0;font-size:17px;color:var(--sky);font-weight:600;max-width:52ch}
-#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-top:10px}
-.card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;min-height:230px;padding:18px;border-radius:22px;border:0;color:#fff;box-shadow:0 14px 28px rgba(0,0,0,.4);font-family:var(--body);background:var(--c)}
-.card:nth-child(odd){transform:rotate(-1.2deg)}.card:nth-child(even){transform:rotate(1deg)}
-.card .emo{font-size:46px;line-height:1}
-.card .hi{font-family:"Baloo 2",var(--body);font-weight:600;font-size:15px;opacity:.85}
-.card .en{font-family:"Baloo 2",var(--body);font-weight:800;font-size:26px;line-height:1;margin-top:-6px}
-.card .txt{font-size:15.5px;font-weight:600;line-height:1.4;flex:1}
-.card .n{font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;opacity:.75}
-.card.dark{color:#1d1404}
+#route{position:relative;margin-top:14px;padding-left:64px;display:flex;flex-direction:column;gap:26px}
+#road{position:absolute;left:0;top:0;bottom:0;width:44px;border-radius:22px;background:#0b1226 linear-gradient(#e2b046,#e2b046) center/4px 100% no-repeat;background-image:repeating-linear-gradient(#e2b046 0 18px,transparent 18px 36px);background-size:4px 100%;background-position:center;background-repeat:no-repeat}
+#roadThar{position:absolute;left:4px;top:0;width:36px;transition:top .15s linear}
+#roadThar svg{display:block;width:100%}
+.chap{display:grid;grid-template-columns:1fr;border-radius:22px;overflow:hidden;background:#101b36;border:1px solid var(--line);box-shadow:0 14px 28px rgba(0,0,0,.4)}
+.chap .scene{display:block;width:100%;height:auto}
+.chapTxt{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px}
+.chapTxt .age{margin:0;font-size:12px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass)}
+.chapTxt h4{margin:0;font-family:"Baloo 2",var(--body);font-weight:800;font-size:clamp(24px,4vw,34px);line-height:1.1;color:var(--ivory)}
+.chapTxt p{margin:0;font-size:16.5px;line-height:1.5;color:var(--sky);font-weight:600;max-width:56ch}
+.chapTxt .stamp{align-self:flex-start;margin-top:6px;padding:4px 12px;border:2px dashed var(--brass);border-radius:8px;color:var(--brass-hi);font-family:var(--display);font-size:22px;transform:rotate(-2deg)}
+.flight{display:flex;align-items:center;gap:14px;padding:6px 4px;overflow:hidden}
+.flight .plane{font-size:38px;color:var(--brass-hi);flex:none;display:inline-block}
+.flight.back .plane{transform:scaleX(-1)}
+.flight p{margin:0;font-size:15.5px;color:var(--ivory);font-weight:600}
+.flight b{font-family:"Baloo 2",var(--body);font-weight:800;color:var(--brass-hi)}
+#tally{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#tally div{background:#101b36;border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center}
+#tally b{display:block;font-family:"Baloo 2",var(--body);font-weight:800;font-size:clamp(34px,7vw,56px);line-height:1;color:var(--brass-hi)}
+#tally span{font-size:13px;font-weight:700;color:var(--sky)}
+@media (min-width:900px){.chap{grid-template-columns:1.1fr 1fr;align-items:center}.chap:nth-of-type(even){direction:rtl}.chap:nth-of-type(even) > *{direction:ltr}}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px;margin-top:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+#chips button{flex:none;border-radius:999px;padding:8px 14px;min-height:42px;font-size:14.5px;font-weight:800;background:#101b36;white-space:nowrap}
+#chips button[aria-selected=true]{background:var(--brass);color:#1d1404;border-color:#8a6a2a}
+#deck{perspective:1400px;max-width:560px}
+#story{position:relative;display:block;width:100%;height:290px;padding:0;border:0;background:none;box-shadow:none;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.8,.3,1);font-family:var(--body);border-radius:26px}
+#story.turned{transform:rotateY(180deg)}
+#story .face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:24px;border-radius:26px;text-align:left;color:#fff;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 18px 36px rgba(0,0,0,.45);background:var(--c)}
+#story .back{transform:rotateY(180deg);background:#f4ecdf;color:#1c1408}
+#story .emo{font-size:54px;line-height:1}
+#story .topic{font-size:12px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;opacity:.8}
+#story .hook{font-family:"Baloo 2",var(--body);font-weight:800;font-size:clamp(26px,6vw,34px);line-height:1.08;flex:1;text-wrap:balance}
+#story .body{font-size:clamp(17px,4.2vw,20px);font-weight:700;line-height:1.45;flex:1}
+#story .tapme{font-size:13px;font-weight:800;opacity:.7}
+#story .back .topic{color:#7a1f3d}
+#story.dark .front{color:#1d1404}
+#storyNav{max-width:560px}
+#storyCount{margin:0;font-family:var(--display);font-size:22px;color:var(--brass-hi)}
 #quizBox{margin-top:10px;max-width:720px;background:#101b36;border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:14px}
 #qCount{margin:0;font-size:12px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass)}
 #qText{margin:0;font-family:"Baloo 2",var(--body);font-weight:800;font-size:clamp(22px,4vw,30px);line-height:1.15;color:var(--ivory)}
@@ -180,7 +210,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 }
 @media (min-width:700px){h1 i{font-size:50px}h1 span{font-size:13px}#status{font-size:27px}}
 @media (prefers-reduced-motion:no-preference){
-  .card{transition:transform .2s ease}.card.flip{animation:flip .45s ease}@keyframes flip{50%{transform:rotateY(90deg) scale(.96)}}
+  .flight .plane{animation:fly1 3.2s ease-in-out infinite}@keyframes fly1{50%{transform:translate(10px,-6px) rotate(-6deg)}}.flight.back .plane{animation-name:fly2}@keyframes fly2{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translate(10px,-6px) rotate(-6deg)}}
   .lantern{animation:rise var(--t) linear infinite;animation-delay:var(--d)}@keyframes rise{from{transform:translateY(0);opacity:0}10%{opacity:.9}to{transform:translateY(-420px);opacity:0}}
   #wander{animation:nudge 2s ease-in-out infinite}@keyframes nudge{50%{transform:translateY(5px)}}
   .shop{transition:transform .18s ease;transform-box:fill-box;transform-origin:50% 100%}.shop:hover,.shop:active{transform:translateY(-8px) scale(1.02)}
@@ -210,6 +240,23 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
     </div>
     <div id="street"><svg id="streetSvg" viewBox="0 0 1500 560" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A lane of small shops at night"></svg></div>
   </section>
+  <section class="band alt" id="journey">
+    <div class="inner"><p class="eyebrow">सफ़रनामा · The journey</p><h3>One Ladaku, two countries, three chapters.</h3><p class="lead">Scroll, and the Thar drives it with you.</p>
+      <div id="route">
+        <div id="road"><div id="roadThar"><svg viewBox="0 0 40 64" aria-hidden="true"><rect x="2" y="8" width="8" height="14" rx="3" fill="#0b1226"/><rect x="30" y="8" width="8" height="14" rx="3" fill="#0b1226"/><rect x="2" y="42" width="8" height="14" rx="3" fill="#0b1226"/><rect x="30" y="42" width="8" height="14" rx="3" fill="#0b1226"/><rect x="6" y="2" width="28" height="60" rx="6" fill="#16181d" stroke="#f4ecdf" stroke-width="1.5"/><rect x="10" y="34" width="20" height="9" rx="2" fill="#bfd7f2"/><rect x="10" y="10" width="20" height="18" rx="2" fill="#2a2d35"/><circle cx="20" cy="5" r="4" fill="#0b1226"/><circle cx="11" cy="59" r="2" fill="#f6d77c"/><circle cx="29" cy="59" r="2" fill="#f6d77c"/></svg></div></div>
+        <article class="chap"><svg class="scene" viewBox="0 0 600 220" id="sc1" aria-hidden="true"></svg>
+          <div class="chapTxt"><p class="age">Chapter 1 · age 0 to 21</p><h4>भारत · Made in India</h4><p>Twenty-one years of home. This is where the Ladaku was assembled: the opinions, the appetite, the dancing, and the firm belief that she does not lose.</p><p class="stamp">Status: fully charged, bags packed.</p></div></article>
+        <div class="flight"><span class="plane">✈</span><p><b>Ladaku Vimaan, flight 21.</b> India → Australia. One passenger, zero doubts, slightly too much luggage.</p></div>
+        <article class="chap"><svg class="scene" viewBox="0 0 600 220" id="sc2" aria-hidden="true"></svg>
+          <div class="chapTxt"><p class="age">Chapter 2 · age 21 to 30</p><h4>ऑस्ट्रेलिया · The Australia years</h4><p>Nine years on the other side of the world. Big skies, long arvos, a life built from scratch, and a backgammon board that started all of this.</p><p class="stamp">Status: honorary local. Accent negotiable.</p></div></article>
+        <div class="flight back"><span class="plane">✈</span><p><b>Ladaku Vimaan, flight 30.</b> Australia → India. Same passenger, nine years of stories in the hold.</p></div>
+        <article class="chap"><svg class="scene" viewBox="0 0 600 220" id="sc3" aria-hidden="true"></svg>
+          <div class="chapTxt"><p class="age">Chapter 3 · age 30 onwards</p><h4>घर वापसी · Back, and not done</h4><p>Home again, with a Thar-shaped plan, mountains to drive up, a brewery list to finish and horses to ride. This chapter is still being written, and she holds the pen.</p><p class="stamp">Status: to be continued.</p></div></article>
+        <div id="tally"><div><b>21</b><span>years, India</span></div><div><b>9</b><span>years, Australia</span></div><div><b>∞</b><span>and counting</span></div></div>
+      </div>
+      <div class="row"><button class="primary" data-go="play">Now, a game?</button></div>
+    </div>
+  </section>
   <section class="band" id="boardBand">
     <div class="inner two">
       <div><p class="eyebrow">खेल · The board</p><h3>Fifteen lotuses, fifteen sunflowers, two dice.</h3><p class="lead">Play the computer, or pass the phone to a friend. It remembers where you stopped.</p>
@@ -218,7 +265,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
     </div>
   </section>
   <section class="band alt" id="stories">
-    <div class="inner"><p class="eyebrow">किस्से · Stories</p><h3>Small things worth knowing.</h3><p class="lead">Tap a card and it turns to the next one.</p><div id="cards"></div></div>
+    <div class="inner"><p class="eyebrow">किस्से · Stories</p><h3>Pick a shelf. Turn a card.</h3><p class="lead">The front asks. The back tells.</p><div id="chips" role="tablist" aria-label="Topics"></div><div id="deck"><button id="story" type="button" aria-live="polite"><span class="face front"><span class="emo"></span><span class="topic"></span><span class="hook"></span><span class="tapme">Tap to turn over</span></span><span class="face back"><span class="topic"></span><span class="body"></span><span class="tapme">Tap to turn back</span></span></button></div><div class="row" id="storyNav"><button id="storyNext" class="primary">Next story</button><button id="storyAny">Surprise me</button></div><p id="storyCount"></p></div>
   </section>
   <section class="band" id="quizBand">
     <div class="inner"><p class="eyebrow">दिमाग़ी कसरत · Quiz</p><h3>Eight quick questions.</h3><p class="lead" id="quizLead">No timer, no prizes. Bragging rights only.</p>
@@ -364,6 +411,41 @@ const FACTS = [
   ["Flowers","Young sunflowers turn through the day to follow the sun."]
 ];
 
+/* ---------- Stories: [topic, the hook on the front, the story on the back] ---------- */
+const STORIES = [
+  ["Backgammon","How old is the game you're about to win?","About 5,000 years. Boards very like this one have been dug up in ancient Persia and Mesopotamia. People have been blaming the dice ever since."],
+  ["Backgammon","The doubling cube is the baby of the family.","It only turned up in New York in the 1920s. For the 4,900 years before that, people somehow managed to raise the stakes by shouting."],
+  ["Backgammon","This game has Indian cousins.","Chaupar and pachisi are race games with dice too, played on a cross-shaped cloth. Same family, different drawing room."],
+  ["Bollywood","One film. One cinema. Since 1995.","Dilwale Dulhania Le Jayenge has been showing at Mumbai's Maratha Mandir ever since it released. Simran has been running for that train for three decades."],
+  ["Bollywood","India's first talkie could not stop singing.","Alam Ara, in 1931, was the first Indian film with sound, and it had seven songs. The tone was set."],
+  ["Bollywood","First the music, then the cap.","Himesh Reshammiya composed the songs of Tere Naam, then stepped in front of the camera for Aap Kaa Surroor. The cap came with him."],
+  ["Hollywood","The most famous sign in cinema was a property advert.","It first read HOLLYWOODLAND, put up in 1923 to sell houses on the hill. The last four letters came down in 1949."],
+  ["Hollywood","The shark in Jaws was called Bruce.","Bruce was mechanical and kept breaking down in salt water. That's why you barely see him, and why the film is scarier for it."],
+  ["Hollywood","Mad Max went all the way to Africa to look Australian.","Fury Road was meant to be shot in the Australian outback. Then it rained, the desert bloomed, and the whole production moved to Namibia."],
+  ["Songs","Naatu Naatu did something no Indian film song had done.","In 2023 it won the Oscar for Best Original Song, the first song from an Indian film to do it. The dance break remains unbeaten."],
+  ["Songs","Garba now has paperwork.","In 2023 UNESCO added Gujarat's garba to its list of living heritage. Gujarat had been fairly sure for a few centuries already."],
+  ["Songs","Australia's favourite song is about a sheep thief.","Waltzing Matilda, the unofficial national anthem, follows a wanderer who steals a sheep by a waterhole. Nobody seems to mind."],
+  ["Travel","A desert that turns white.","The Rann of Kutch in Gujarat floods in the monsoon and dries into one of the largest salt flats on Earth. On a full-moon night it glows."],
+  ["Travel","A country that counts happiness.","Bhutan measures its progress in Gross National Happiness. The mountains probably help."],
+  ["Travel","One for the brewery list.","Weihenstephan, in Bavaria, traces its brewing back to the year 1040. It is still pouring."],
+  ["Languages","You have been speaking Hindi in English all along.","Shampoo, pyjamas, bungalow and jungle all travelled into English from Hindi and Urdu. Shampoo comes from chāmpo, to press and knead."],
+  ["Languages","Australians shorten everything.","The afternoon is the arvo, breakfast is brekkie and the petrol station is the servo. It saves time for the beach."],
+  ["Languages","Gujarati took the roof off.","Hindi letters hang from a line along the top. Gujarati letters dropped that line, which is the quickest way to tell the two apart."],
+  ["Buddhism","Why your checkers are lotuses.","In Buddhism the lotus stands for a mind that rises clean out of muddy water. Useful to remember when the dice are being difficult."],
+  ["Buddhism","It started under a tree.","The Buddha is said to have reached enlightenment under a bodhi tree at Bodh Gaya, in Bihar. A descendant of that tree still grows there."],
+  ["Buddhism","The first lesson was in a deer park.","After Bodh Gaya, the Buddha gave his first teaching at Sarnath, near Varanasi. Buddha simply means the awakened one."],
+  ["Thar","The Thar is named after a desert.","The Thar Desert, across Rajasthan. It is a fair warning about where the car would rather be than in traffic."],
+  ["Thar","Its great-grandfather went to war.","Mahindra began in the late 1940s by assembling Willys Jeeps in India. The Thar is that Jeep, several generations and a lot of attitude later."],
+  ["Thar","It picked its own birthday.","The new Thar was unveiled on 15 August 2020, Independence Day. Subtle, it is not."],
+  ["Australia","Australia is wider than the Moon.","The Moon is about 3,470 km across. Australia, coast to coast, is closer to 4,000. Long drives, in other words."],
+  ["Australia","Wombats make cubes.","Their droppings come out cube-shaped, the only animal known to manage it. Scientists have studied this seriously."],
+  ["Australia","Australia once lost a war to birds.","In 1932 soldiers with machine guns were sent to deal with emus in Western Australia. The emus won. This is the Great Emu War, and it is real."],
+  ["Australia","Melbourne was nearly Batmania.","One of its founders was John Batman, and for a short while the settlement carried his name. A missed opportunity."],
+  ["India","Snakes and ladders was a moral lesson.","It began in India as Moksha Patam: ladders for virtues, snakes for vices, and the top square for liberation. Then it became a way to annoy siblings."],
+  ["India","Chess is from here too.","It began in India as chaturanga, with elephants, chariots, horses and foot soldiers. The board has barely changed."],
+  ["India","India has the most post offices in the world.","Around 150,000 of them, including a floating one on Dal Lake in Srinagar."],
+  ["Flowers","Young sunflowers follow the sun.","They turn east to west through the day, and reset overnight. Grown ones settle down and face east. Hence the other side's checkers."]
+];
 /* ---------- Quiz: each round picks 8 at random. [question, [options], index of the right one] ---------- */
 const QUIZ = [
   ["Roughly how old is backgammon?", ["50 years","500 years","1,000 years","5,000 years"], 3],
@@ -1160,10 +1242,10 @@ if (typeof document !== "undefined") (() => {
     h += `<g id="thar"><g transform="translate(0,446)">
       <circle cx="8" cy="14" r="17" fill="#0b1226"/><circle cx="8" cy="14" r="7" fill="#5d6f92"/>
       <rect x="20" y="-24" width="96" height="10" rx="3" fill="#0b1226"/>
-      <path d="M20,-16 H114 L126,12 H186 V40 H20z" fill="#7a1f3d"/>
-      <rect x="124" y="8" width="64" height="8" rx="2" fill="#8f2a4c"/>
+      <path d="M20,-16 H114 L126,12 H186 V40 H20z" fill="#16181d" stroke="#c9d3e6" stroke-width="2"/>
+      <rect x="124" y="8" width="64" height="8" rx="2" fill="#2a2d35"/>
       <path d="M30,-10 H62 V10 H30z M70,-10 H108 L116,10 H70z" fill="#bfd7f2"/>
-      <path d="M66,-16 V40 M116,12 V40" stroke="#5a142e" stroke-width="2"/>
+      <path d="M66,-16 V40 M116,12 V40" stroke="#c9d3e6" stroke-width="2"/>
       <rect x="84" y="16" width="12" height="4" rx="2" fill="#f4ecdf"/>
       <rect x="182" y="14" width="8" height="18" rx="2" fill="#0b1226"/><path d="M184,17 v12 M187,17 v12" stroke="#8fa6c8" stroke-width="1"/>
       <circle cx="178" cy="20" r="6" fill="#f6d77c" stroke="#0b1226" stroke-width="2"/>
@@ -1178,16 +1260,25 @@ if (typeof document !== "undefined") (() => {
     Buddhism:["🪷","बुद्ध","#2f5390"], Thar:["🚙","थार","#5a3a1f"], Australia:["🦘","ऑस्ट्रेलिया","#1d5a57"], India:["🪔","भारत","#7a1f3d"], Flowers:["🌻","फूल","#c9a45c"]};
   const TITLES = {"t7wSjy9Lv-o":"Khalasi","mYWQ9dyBFlQ":"Magic","5U9uP6riAZM":"Laadki","wlaZSx6tqRo":"Zariya","1gukvtH_a3I":"Chaudhary","L-9s4nTLSdA":"Madari","tL5sYdlk20I":"Tu Mane Ya Na Mane","pjQyBF2gwjQ":"Ki Banu Duniya Da","L9CfCjedhPE":"Sonchadi","lypisKZEcdQ":"Punjab Vekh Ke","O_H2xVrCVKk":"Holo Lolo","h89PrRNHV-E":"Holi Aayi Re","xj6FfNmzCHY":"Geejaga Hakki","ZwR-SyuhN6I":"Kya Karie Korimol","_Zo38OLmbRQ":"Taqdeer","5QFL3JzEgrc":"Holi Re Rasiya","0Ehp0lTRHuM":"Udja","dS_wr57Zpis":"Memu Aagamu"};
   function buildBands(){
-    const by = {}; FACTS.forEach(([t, f]) => (by[t] = by[t] || []).push(f));
-    const cards = $("cards"); cards.innerHTML = "";
-    Object.keys(by).forEach(t => {
-      const [emo, hi, col] = TOPICS[t] || ["✨", "", "#24437a"], list = by[t]; let k = 0;
-      const b = document.createElement("button"); b.type = "button"; b.className = "card" + (col === "#c9a45c" ? " dark" : ""); b.style.setProperty("--c", col);
-      b.innerHTML = `<span class="emo"></span><span class="hi"></span><span class="en"></span><span class="txt"></span><span class="n"></span>`;
-      const show = () => { b.querySelector(".emo").textContent = emo; b.querySelector(".hi").textContent = hi; b.querySelector(".en").textContent = t; b.querySelector(".txt").textContent = list[k]; b.querySelector(".n").textContent = `${k+1} of ${list.length} · tap`; };
-      b.addEventListener("click", () => { k = (k+1) % list.length; b.classList.remove("flip"); void b.offsetWidth; b.classList.add("flip"); setTimeout(show, 220); });
-      show(); cards.appendChild(b);
-    });
+    // Stories: one big card that turns over, shelves to choose a topic, and a count of how many she has turned.
+    let shelf = "All", pool = [], at = 0, seen = new Set();
+    try{ seen = new Set(JSON.parse(localStorage.getItem("ladaku-stories-seen") || "[]")); }catch(e){}
+    const card = $("story"), chips = $("chips");
+    const count = () => { $("storyCount").textContent = seen.size >= STORIES.length ? `All ${STORIES.length} turned. Certified know-it-all.` : `${seen.size} of ${STORIES.length} turned over`; };
+    const show = () => {
+      const k = pool[at], [t, hook, body] = STORIES[k], [emo, hi, col] = TOPICS[t] || ["✨", "", "#24437a"];
+      card.classList.remove("turned"); card.classList.toggle("dark", col === "#c9a45c"); card.style.setProperty("--c", col);
+      card.querySelector(".emo").textContent = emo; card.querySelectorAll(".topic").forEach(e => e.textContent = `${hi} · ${t}`);
+      card.querySelector(".hook").textContent = hook; card.querySelector(".body").textContent = body;
+    };
+    const fill = () => { pool = shuffled(STORIES.map((_, i) => i).filter(i => shelf === "All" || STORIES[i][0] === shelf)); at = 0; show(); };
+    ["All", ...new Set(STORIES.map(x => x[0]))].forEach(t => { const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "tab"); b.textContent = t === "All" ? "Everything" : `${(TOPICS[t] || ["✨"])[0]} ${t}`; b.setAttribute("aria-selected", t === shelf);
+      b.addEventListener("click", () => { shelf = t; [...chips.children].forEach(c => c.setAttribute("aria-selected", c === b)); fill(); }); chips.appendChild(b); });
+    card.addEventListener("click", () => { card.classList.toggle("turned"); if (card.classList.contains("turned")){ seen.add(pool[at]); try{ localStorage.setItem("ladaku-stories-seen", JSON.stringify([...seen])); }catch(e){} count(); } });
+    const next = () => { const go = () => { at = (at + 1) % pool.length; show(); }; if (card.classList.contains("turned")){ card.classList.remove("turned"); setTimeout(go, 280); } else go(); };
+    $("storyNext").addEventListener("click", next);
+    $("storyAny").addEventListener("click", () => { shelf = "All"; [...chips.children].forEach((c, i) => c.setAttribute("aria-selected", i === 0)); const fresh = STORIES.map((_, i) => i).filter(i => !seen.has(i)); pool = shuffled(fresh.length ? fresh : STORIES.map((_, i) => i)); at = 0; card.classList.remove("turned"); setTimeout(show, 200); });
+    fill(); count();
     const songs = $("songs"); songs.innerHTML = "";
     SONGS.forEach(id => { const b = document.createElement("button"); b.type = "button"; b.className = "song"; b.textContent = TITLES[id] || "Song"; b.addEventListener("click", () => { enter("play"); radio(true, id); }); songs.appendChild(b); });
     let m = `<rect width="300" height="200" rx="12" fill="#2a1810"/><rect x="10" y="10" width="280" height="180" fill="#14274e"/><rect x="140" y="10" width="20" height="180" fill="#2a1810"/>`;
@@ -1222,6 +1313,35 @@ if (typeof document !== "undefined") (() => {
     $("qNote").textContent = line + (best && qScore > best ? " A new best." : best ? ` Best so far: ${best}.` : "");
     $("qNext").textContent = "Play another round"; quizDone = true;
   });
+  function drawJourney(){
+    const stars = (n, h) => [...Array(n)].map((_, i) => `<circle cx="${(i*83)%600}" cy="${(i*37)%h+6}" r="${i%3?1.2:2}" fill="#f6ead0" opacity="${.4+(i%3)*.2}"/>`).join("");
+    const kite = (x, y, c, r) => `<g transform="translate(${x},${y}) rotate(${r})"><path d="M0,-18 L13,0 L0,22 L-13,0z" fill="${c}"/><path d="M0,-18 V22 M-13,0 H13" stroke="#0b1226" stroke-width="1"/><path d="M0,22 q8,14 -4,26 q-8,10 2,20" fill="none" stroke="#f4ecdf" stroke-width="1.2"/></g>`;
+    // 1: an Indian evening — rooftops, kites, a dancer's lamp and a lotus
+    let a = `<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14274e"/><stop offset="1" stop-color="#a03058"/></linearGradient></defs><rect width="600" height="220" fill="url(#g1)"/>${stars(18, 90)}`;
+    a += kite(110, 56, "#e2b046", -14) + kite(250, 36, "#bfd7f2", 10) + kite(430, 64, "#e8738f", -6) + kite(530, 34, "#f4ecdf", 16);
+    [[0,150,90],[80,130,70],[150,160,100],[250,120,60],[310,145,110],[420,125,80],[500,155,100]].forEach(([x,y,w], i) => { a += `<rect x="${x}" y="${y}" width="${w}" height="${220-y}" fill="${i%2?"#3a1230":"#2a0f28"}"/><rect x="${x+12}" y="${y+14}" width="14" height="18" fill="#f6d77c" opacity="${i%3?.9:.4}"/><rect x="${x+w-28}" y="${y+14}" width="14" height="18" fill="#f6d77c" opacity="${i%2?.5:.9}"/>`; });
+    a += `<path d="M262,120 q18,-34 36,0z" fill="#3a1230"/><rect x="278" y="76" width="4" height="14" fill="#3a1230"/><path d="M282,76 l12,4 l-12,4z" fill="#e2b046"/>`;
+    a += `<text x="64" y="206" font-size="40">🪔</text><text x="520" y="206" font-size="40">🪷</text>`;
+    $("sc1").innerHTML = a;
+    // 2: Australia — a big sun, the sea, a gum tree and a board on the sand
+    let b = `<defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8738f"/><stop offset="1" stop-color="#f6d77c"/></linearGradient></defs><rect width="600" height="220" fill="url(#g2)"/><circle cx="430" cy="108" r="54" fill="#f4ecdf"/>`;
+    b += `<path d="M0,130 q30,-12 60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 V220 H0z" fill="#24437a"/><path d="M0,150 q30,-10 60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 t60,0 V220 H0z" fill="#2f5390"/>`;
+    b += `<path d="M0,178 q160,-26 320,-4 t280,-6 V220 H0z" fill="#e9cf9a"/>`;
+    b += `<path d="M96,184 q-4,-60 10,-110" fill="none" stroke="#5a3a1f" stroke-width="9" stroke-linecap="round"/><ellipse cx="80" cy="66" rx="46" ry="22" fill="#1d5a57"/><ellipse cx="136" cy="58" rx="40" ry="20" fill="#2a6f6a"/><ellipse cx="108" cy="42" rx="34" ry="18" fill="#1d5a57"/>`;
+    b += `<g transform="translate(250,168) rotate(-6)"><rect width="92" height="40" rx="4" fill="#2a1810"/><rect x="4" y="4" width="84" height="32" fill="#14274e"/>${[0,1,2,3,4,5].map(i => `<path d="M${7+i*13.4},4 l6,13 l6,-13z" fill="${i%2?"#bfd7f2":"#a53660"}"/><path d="M${7+i*13.4},36 l6,-13 l6,13z" fill="${i%2?"#a53660":"#bfd7f2"}"/>`).join("")}</g>`;
+    b += `<text x="490" y="204" font-size="50">🦘</text><text x="176" y="204" font-size="30">🍺</text>`;
+    $("sc2").innerHTML = b;
+    // 3: back in India — mountains, a moon, and the Thar on a climbing road
+    let c = `<defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1022"/><stop offset="1" stop-color="#27407a"/></linearGradient></defs><rect width="600" height="220" fill="url(#g3)"/>${stars(26, 110)}<circle cx="92" cy="50" r="26" fill="#f6ead0"/>`;
+    c += `<path d="M0,190 L120,84 L210,170 L330,58 L450,168 L530,104 L600,160 V220 H0z" fill="#14224a"/><path d="M330,58 l-30,31 l18,-6 l12,12 l14,-12 l16,6z M120,84 l-24,22 l14,-4 l10,8 l12,-8 l12,4z M530,104 l-18,14 l10,-3 l8,7 l8,-7 l10,3z" fill="#f4ecdf"/>`;
+    c += `<path d="M0,220 q200,-60 330,-34 t270,-40 V220z" fill="#0b1226"/><path d="M20,212 q190,-52 310,-26 t260,-36" fill="none" stroke="#e2b046" stroke-width="3" stroke-dasharray="14 12"/>`;
+    c += `<g transform="translate(236,146) scale(.55)"><circle cx="8" cy="14" r="17" fill="#0b1226"/><rect x="20" y="-24" width="96" height="10" rx="3" fill="#0b1226"/><path d="M20,-16 H114 L126,12 H186 V40 H20z" fill="#16181d" stroke="#f4ecdf" stroke-width="3"/><path d="M30,-10 H62 V10 H30z M70,-10 H108 L116,10 H70z" fill="#bfd7f2"/><circle cx="178" cy="20" r="6" fill="#f6d77c"/><circle cx="50" cy="44" r="20" fill="#0b1226" stroke="#8fa6c8" stroke-width="3"/><circle cx="150" cy="44" r="20" fill="#0b1226" stroke="#8fa6c8" stroke-width="3"/></g>`;
+    c += `<text x="500" y="208" font-size="38">🌻</text><text x="440" y="208" font-size="34">🐎</text>`;
+    $("sc3").innerHTML = c;
+    const lane = $("lane"), route = $("route"), car = $("roadThar");
+    const move = () => { const r = route.getBoundingClientRect(), mid = innerHeight * .5; const t = Math.max(0, Math.min(1, (mid - r.top) / r.height)); car.style.top = (t * (r.height - 60)) + "px"; };
+    lane.addEventListener("scroll", move, {passive:true}); move();
+  }
   function enter(what){
     if (what === "facts"){ $("stories").scrollIntoView({behavior:"smooth"}); return; }
     if (what === "quiz"){ $("quizBand").scrollIntoView({behavior:"smooth"}); return; }
@@ -1234,10 +1354,10 @@ if (typeof document !== "undefined") (() => {
   $("streetSvg").addEventListener("click", e => { const g = e.target.closest(".shop"); if (g) enter(g.dataset.shop); });
   $("streetSvg").addEventListener("keydown", e => { const g = e.target.closest(".shop"); if (g && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); enter(g.dataset.shop); } });
   $("lane").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) enter(b.dataset.go); });
-  $("wander").addEventListener("click", () => $("boardBand").scrollIntoView({behavior:"smooth"}));
+  $("wander").addEventListener("click", () => $("journey").scrollIntoView({behavior:"smooth"}));
   $("homeBtn").addEventListener("click", () => { $("lane").hidden = false; $("lane").scrollTop = 0; });
   function boot(hot){
-    drawLane(); buildBands(); quizStart();
+    drawLane(); buildBands(); drawJourney(); quizStart();
     load(hot); $("title").textContent = `${CONFIG.playerName}'s`; fit(); addEventListener("resize", () => { fit(); draw(); });
     if (window.ResizeObserver) new ResizeObserver(() => { const before = H + "|" + $("board").style.width; fit(); if (before !== H + "|" + $("board").style.width) draw(); }).observe($("boardwrap"));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); draw(); });

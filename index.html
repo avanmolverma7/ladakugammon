@@ -88,6 +88,8 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 #street{flex:1;min-height:300px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-end}
 #streetSvg{height:min(58vh,560px);aspect-ratio:1500/560;width:auto;max-width:none;flex:none;display:block}
 @media (min-aspect-ratio:1/1){#streetSvg{width:100%;height:auto;max-height:100%}#laneTop .swipe{display:none}}
+#quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#quick button{min-height:44px;padding:8px 16px;border-radius:999px;font-size:15px}
 #laneTop .swipe{margin:10px 0 0;font-size:13px;font-weight:700;color:var(--brass-hi)}
 .shop{cursor:pointer}
 .shop:focus-visible{outline:4px solid var(--brass-hi)}
@@ -235,9 +237,9 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
     <div id="laneTop">
       <p class="tag">गली नंबर एक · Lane no. 1</p>
       <h2><i>Ladaku's</i> gali</h2>
-      <p class="sub">A board, a radio and a few stories. Pick a shop, or wander down.</p>
-      <p class="swipe">Swipe along the lane →</p>
-      <button id="wander" type="button">Wander down ↓</button>
+      <p class="sub">Two games, a radio and your own road. Pick one, or wander down.</p>
+      <nav id="quick" aria-label="Go straight to"><button class="primary" data-go="play">🎲 Backgammon</button><button class="primary" data-go="drive">🚗 Drive</button><button data-go="journey">Her journey</button><button data-go="facts">Spot the lie</button><button data-go="quiz">Quiz</button><button data-go="radio">Radio</button></nav>
+      <p class="swipe">Or swipe along the lane →</p>
     </div>
     <div id="street"><svg id="streetSvg" viewBox="0 0 1500 560" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A lane of small shops at night"></svg></div>
   </section>
@@ -1206,6 +1208,18 @@ if (typeof document !== "undefined") (() => {
   pick("cubeRow", d => { const on = d.cube==="1"; if (on !== G.useCube) restart({useCube:on}); });
 
   /* ---------- The lane: a drawn street where each shop opens one part of her site ---------- */
+  // The Thar, side on and facing right: upright cabin, flat bonnet, flared arches, hard top, spare wheel on the tailgate.
+  const THAR = (() => { const wheel = cx => `<circle cx="${cx}" cy="42" r="22" fill="#0a0b0e" stroke="#3a3f49" stroke-width="3" stroke-dasharray="5 3"/><circle cx="${cx}" cy="42" r="13" fill="#9aa3b2"/>${[0,72,144,216,288].map(a => `<path d="M${cx},42 l0,-12" stroke="#2a2d35" stroke-width="4" transform="rotate(${a} ${cx} 42)"/>`).join("")}<circle cx="${cx}" cy="42" r="4" fill="#2a2d35"/>`;
+    return `<rect x="-2" y="-16" width="16" height="44" rx="7" fill="#0a0b0e" stroke="#3a3f49" stroke-width="2"/><path d="M0,-6 h12 M0,4 h12 M0,14 h12" stroke="#3a3f49" stroke-width="2"/>
+      <path d="M14,-2 V-44 Q14,-48 18,-48 H104 Q108,-48 110,-44 L119,-4z" fill="#23262d" stroke="#c9d3e6" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M14,-4 H119 L186,0 Q190,0 190,4 V30 Q190,34 186,34 H14z" fill="#121418" stroke="#c9d3e6" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="22" y="-40" width="42" height="30" rx="4" fill="#bfd7f2"/><path d="M72,-40 H100 Q103,-40 104,-37 L110,-10 H72z" fill="#bfd7f2"/>
+      <path d="M68,-46 V32 M114,-6 V32" stroke="#c9d3e6" stroke-width="1.5" opacity=".7"/><rect x="111" y="2" width="6" height="4" rx="1" fill="#9aa3b2"/><rect x="111" y="18" width="6" height="4" rx="1" fill="#9aa3b2"/><rect x="78" y="2" width="12" height="4" rx="2" fill="#9aa3b2"/>
+      <path d="M122,-2 H186" stroke="#3a3f49" stroke-width="2"/><rect x="150" y="-8" width="14" height="5" rx="2" fill="#23262d" stroke="#c9d3e6" stroke-width="1"/>
+      <circle cx="184" cy="12" r="6" fill="#f6d77c" stroke="#c9d3e6" stroke-width="1.5"/><rect x="172" y="6" width="7" height="5" rx="1.5" fill="#e88a3a"/><rect x="14" y="2" width="5" height="12" rx="1.5" fill="#d8344a"/>
+      <path d="M18,36 L27,9 H69 L78,36z M120,36 L129,9 H171 L180,36z" fill="#2e323a" stroke="#c9d3e6" stroke-width="1.2" stroke-linejoin="round"/>
+      <rect x="78" y="33" width="42" height="6" rx="2" fill="#3a3f49"/><rect x="178" y="26" width="20" height="10" rx="3" fill="#6b7482"/><rect x="4" y="26" width="16" height="9" rx="3" fill="#6b7482"/><rect x="194" y="30" width="5" height="4" fill="#d8344a"/>
+      ${wheel(48)}${wheel(150)}`; })();
   function drawLane(){
     const shops = [
       {id:"play",  hi:"खेल",   en:"Backgammon", wall:"#7a1f3d", awn:"#e2b046", icon:"board"},
@@ -1249,21 +1263,7 @@ if (typeof document !== "undefined") (() => {
     h += `<rect x="0" y="470" width="1500" height="90" fill="url(#road)"/>`;
     for (let i=0;i<16;i++) h += `<rect x="${i*100+10}" y="512" width="52" height="6" rx="3" fill="#e2b046" opacity=".55"/>`;
     // a little Thar that drives through
-    h += `<g id="thar"><g transform="translate(0,446)">
-      <circle cx="8" cy="14" r="17" fill="#0b1226"/><circle cx="8" cy="14" r="7" fill="#5d6f92"/>
-      <rect x="20" y="-24" width="96" height="10" rx="3" fill="#0b1226"/>
-      <path d="M20,-16 H114 L126,12 H186 V40 H20z" fill="#16181d" stroke="#c9d3e6" stroke-width="2"/>
-      <rect x="124" y="8" width="64" height="8" rx="2" fill="#2a2d35"/>
-      <path d="M30,-10 H62 V10 H30z M70,-10 H108 L116,10 H70z" fill="#bfd7f2"/>
-      <path d="M66,-16 V40 M116,12 V40" stroke="#c9d3e6" stroke-width="2"/>
-      <rect x="84" y="16" width="12" height="4" rx="2" fill="#f4ecdf"/>
-      <rect x="182" y="14" width="8" height="18" rx="2" fill="#0b1226"/><path d="M184,17 v12 M187,17 v12" stroke="#8fa6c8" stroke-width="1"/>
-      <circle cx="178" cy="20" r="6" fill="#f6d77c" stroke="#0b1226" stroke-width="2"/>
-      <rect x="176" y="36" width="20" height="8" rx="2" fill="#0b1226"/><rect x="12" y="36" width="12" height="8" rx="2" fill="#0b1226"/>
-      <path d="M24,40 q26,-34 52,0z M124,40 q26,-34 52,0z" fill="#0b1226"/>
-      <circle cx="50" cy="44" r="20" fill="#0b1226"/><circle cx="50" cy="44" r="9" fill="#8fa6c8"/><circle cx="50" cy="44" r="3" fill="#0b1226"/>
-      <circle cx="150" cy="44" r="20" fill="#0b1226"/><circle cx="150" cy="44" r="9" fill="#8fa6c8"/><circle cx="150" cy="44" r="3" fill="#0b1226"/>
-    </g></g>`;
+    h += `<g id="thar"><g transform="translate(0,438)">${THAR}</g></g>`;
     $("streetSvg").innerHTML = h;
   }
   const TOPICS = {Backgammon:["🎲","चौसर","#7a1f3d"], Bollywood:["🎬","बॉलीवुड","#24437a"], Hollywood:["🎥","हॉलीवुड","#3a2a5e"], Songs:["🎶","गाने","#1d5a57"], Travel:["🧭","सफ़र","#c9a45c"], Languages:["🗣️","भाषाएँ","#a03058"],
@@ -1343,7 +1343,7 @@ if (typeof document !== "undefined") (() => {
     let c = `<defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1022"/><stop offset="1" stop-color="#27407a"/></linearGradient></defs><rect width="600" height="220" fill="url(#g3)"/>${stars(26, 110)}<circle cx="92" cy="50" r="26" fill="#f6ead0"/>`;
     c += `<path d="M0,190 L120,84 L210,170 L330,58 L450,168 L530,104 L600,160 V220 H0z" fill="#14224a"/><path d="M330,58 l-30,31 l18,-6 l12,12 l14,-12 l16,6z M120,84 l-24,22 l14,-4 l10,8 l12,-8 l12,4z M530,104 l-18,14 l10,-3 l8,7 l8,-7 l10,3z" fill="#f4ecdf"/>`;
     c += `<path d="M0,220 q200,-60 330,-34 t270,-40 V220z" fill="#0b1226"/><path d="M20,212 q190,-52 310,-26 t260,-36" fill="none" stroke="#e2b046" stroke-width="3" stroke-dasharray="14 12"/>`;
-    c += `<g transform="translate(236,146) scale(.55)"><circle cx="8" cy="14" r="17" fill="#0b1226"/><rect x="20" y="-24" width="96" height="10" rx="3" fill="#0b1226"/><path d="M20,-16 H114 L126,12 H186 V40 H20z" fill="#16181d" stroke="#f4ecdf" stroke-width="3"/><path d="M30,-10 H62 V10 H30z M70,-10 H108 L116,10 H70z" fill="#bfd7f2"/><circle cx="178" cy="20" r="6" fill="#f6d77c"/><circle cx="50" cy="44" r="20" fill="#0b1226" stroke="#8fa6c8" stroke-width="3"/><circle cx="150" cy="44" r="20" fill="#0b1226" stroke="#8fa6c8" stroke-width="3"/></g>`;
+    c += `<g transform="translate(232,142) scale(.6)">${THAR}</g>`;
     c += `<text x="500" y="208" font-size="38">🌻</text><text x="440" y="208" font-size="34">🐎</text>`;
     $("sc3").innerHTML = c;
     const lane = $("lane"), route = $("route"), car = $("roadThar");
@@ -1352,6 +1352,7 @@ if (typeof document !== "undefined") (() => {
   }
   function enter(what){
     if (what === "drive"){ location.href = "drive.html"; return; }
+    if (what === "journey"){ $("journey").scrollIntoView({behavior:"smooth"}); return; }
     if (what === "facts"){ $("stories").scrollIntoView({behavior:"smooth"}); return; }
     if (what === "quiz"){ $("quizBand").scrollIntoView({behavior:"smooth"}); return; }
     $("lane").hidden = true; fit(); draw();
@@ -1363,7 +1364,6 @@ if (typeof document !== "undefined") (() => {
   $("streetSvg").addEventListener("click", e => { const g = e.target.closest(".shop"); if (g) enter(g.dataset.shop); });
   $("streetSvg").addEventListener("keydown", e => { const g = e.target.closest(".shop"); if (g && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); enter(g.dataset.shop); } });
   $("lane").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) enter(b.dataset.go); });
-  $("wander").addEventListener("click", () => $("journey").scrollIntoView({behavior:"smooth"}));
   $("homeBtn").addEventListener("click", () => { $("lane").hidden = false; $("lane").scrollTop = 0; });
   function boot(hot){
     drawLane(); buildBands(); drawJourney(); quizStart();

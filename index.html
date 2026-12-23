@@ -88,6 +88,8 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 #street{position:relative;flex:1;min-height:250px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-end}
 #streetSvg{position:absolute;left:0;bottom:0;height:min(100%,560px);aspect-ratio:1500/560;width:auto;max-width:none;display:block}
 @media (min-aspect-ratio:1/1){#streetSvg{width:100%;height:auto;max-height:100%;aspect-ratio:auto}#laneTop .swipe{display:none}}
+#laneNote{position:sticky;left:12px;top:8px;z-index:2;margin:8px 12px;align-self:flex-start;padding:6px 14px;border-radius:999px;background:var(--brass);color:#1d1404;font-weight:800;font-size:14px;white-space:nowrap}
+#laneNote[hidden]{display:none}
 #quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 @media (max-width:899px){#laneTop{padding-top:calc(12px + env(safe-area-inset-top, 0px))}#laneTop .tag{margin-bottom:4px;font-size:13px;padding:4px 12px}#laneTop h2{font-size:42px}#laneTop .sub{margin-top:6px;font-size:15px;max-width:none}
   #quick{flex-wrap:nowrap;overflow-x:auto;margin:10px -22px 0;padding:2px 22px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#quick::-webkit-scrollbar{display:none}#quick button{flex:none;white-space:nowrap;min-height:42px;padding:6px 14px}#laneTop .swipe{margin-top:4px;font-size:12px}}
@@ -173,6 +175,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 }
 #radio{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
 #radio[hidden]{display:none}
+body.onLane #radio{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom, 0px));z-index:10;max-width:560px;margin:0 auto;padding:8px 10px;border-radius:20px;background:rgba(14,24,50,.96);border:1px solid var(--brass);box-shadow:0 14px 30px rgba(0,0,0,.55)}
 #radioFrame{flex:none;width:176px;height:99px;margin:0 calc(50% - 88px);border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line)}
 #radio.mini #radioFrame{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;border:0}
 #radioFrame iframe{width:100%;height:100%;border:0;display:block}
@@ -243,7 +246,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
       <nav id="quick" aria-label="Go straight to"><button class="primary" data-go="play">🎲 Backgammon</button><button class="primary" data-go="drive">🚗 Drive</button><button data-go="journey">Her journey</button><button data-go="facts">Spot the lie</button><button data-go="quiz">Quiz</button><button data-go="radio">Radio</button></nav>
       <p class="swipe">Or swipe along the lane →</p>
     </div>
-    <div id="street"><svg id="streetSvg" viewBox="0 0 1500 560" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A lane of small shops at night"></svg></div>
+    <div id="street"><p id="laneNote" hidden></p><svg id="streetSvg" viewBox="0 0 1500 560" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A lane of small shops at night"></svg></div>
   </section>
   <section class="band alt" id="journey">
     <div class="inner"><p class="eyebrow">सफ़रनामा · The journey</p><h3>One Ladaku, two countries, three chapters.</h3><p class="lead">Scroll, and the Thar drives it with you.</p>
@@ -280,7 +283,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
       <div id="quizBox"><p id="qCount"></p><p id="qText"></p><div id="qOpts"></div><p id="qNote"></p><button id="qNext" class="primary" hidden>Next</button></div></div>
   </section>
   <section class="band alt" id="songsBand">
-    <div class="inner"><p class="eyebrow">संगीत · Radio</p><h3>Coke Studio, on tap.</h3><p class="lead">Pick a song and it plays while you take your turn.</p><div id="songs"></div></div>
+    <div class="inner"><p class="eyebrow">संगीत · Radio</p><h3>Coke Studio, on tap.</h3><p class="lead">Pick a song. It keeps playing while you scroll, quiz or play backgammon.</p><div id="songs"></div></div>
   </section>
   <section class="band" id="endBand"><div class="inner"><p class="lead" style="text-align:center">That's the whole lane. The board is always open.</p></div></section>
 </div>
@@ -1153,7 +1156,7 @@ if (typeof document !== "undefined") (() => {
   function victory(){
     try{
       if (playing()) yt.pauseVideo();
-      if (!winSong){ winSong = new Audio("win.mp3"); winSong.volume = .9; for (const ev of ["play","pause","ended"]) winSong.addEventListener(ev, () => $("danceBtn").setAttribute("aria-pressed", !winSong.paused)); }
+      if (!winSong){ winSong = new Audio("win.mp3"); winSong.volume = .9; winSong.addEventListener("ended", () => laneNote("")); winSong.addEventListener("pause", () => laneNote("")); for (const ev of ["play","pause","ended"]) winSong.addEventListener(ev, () => $("danceBtn").setAttribute("aria-pressed", !winSong.paused)); }
       winSong.currentTime = 0; winSong.play().catch(() => {});
     }catch(e){}
   }
@@ -1216,6 +1219,7 @@ if (typeof document !== "undefined") (() => {
       <path d="M14,-2 V-44 Q14,-48 18,-48 H104 Q108,-48 110,-44 L119,-4z" fill="#23262d" stroke="#c9d3e6" stroke-width="2" stroke-linejoin="round"/>
       <path d="M14,-4 H119 L186,0 Q190,0 190,4 V30 Q190,34 186,34 H14z" fill="#121418" stroke="#c9d3e6" stroke-width="2" stroke-linejoin="round"/>
       <rect x="22" y="-40" width="42" height="30" rx="4" fill="#bfd7f2"/><path d="M72,-40 H100 Q103,-40 104,-37 L110,-10 H72z" fill="#bfd7f2"/>
+      <path d="M80,-10 q2,-11 11,-11 q9,0 11,11z" fill="#e8738f"/><circle cx="92" cy="-27" r="6.4" fill="#d99a6c"/><path d="M85,-29 q3,-10 13,-5 q-6,0 -7,5 q-1,9 -8,18 q-5,-8 2,-18z" fill="#1c1210"/><rect x="92.5" y="-29.5" width="6.5" height="3.6" rx="1.6" fill="#0b1226"/><path d="M96,-23.2 q1.6,1 3,0" stroke="#7a1f3d" stroke-width="1.2" fill="none"/><path d="M100,-14 l5,-5" stroke="#d99a6c" stroke-width="2.6" stroke-linecap="round"/><circle cx="106" cy="-19" r="4.5" fill="none" stroke="#0b1226" stroke-width="2"/>
       <path d="M68,-46 V32 M114,-6 V32" stroke="#c9d3e6" stroke-width="1.5" opacity=".7"/><rect x="111" y="2" width="6" height="4" rx="1" fill="#9aa3b2"/><rect x="111" y="18" width="6" height="4" rx="1" fill="#9aa3b2"/><rect x="78" y="2" width="12" height="4" rx="2" fill="#9aa3b2"/>
       <path d="M122,-2 H186" stroke="#3a3f49" stroke-width="2"/><rect x="150" y="-8" width="14" height="5" rx="2" fill="#23262d" stroke="#c9d3e6" stroke-width="1"/>
       <circle cx="184" cy="12" r="6" fill="#f6d77c" stroke="#c9d3e6" stroke-width="1.5"/><rect x="172" y="6" width="7" height="5" rx="1.5" fill="#e88a3a"/><rect x="14" y="2" width="5" height="12" rx="1.5" fill="#d8344a"/>
@@ -1290,7 +1294,7 @@ if (typeof document !== "undefined") (() => {
     $("lieNext").addEventListener("click", () => { rn++; if (rn >= rounds.length){ rounds = shuffled(LIES.map((_, i) => i)); rn = 0; caught = 0; played = 0; $("lieCount").textContent = ""; } lieShow(); $("stories").scrollIntoView({behavior:"smooth"}); });
     lieShow();
     const songs = $("songs"); songs.innerHTML = "";
-    SONGS.forEach(id => { const b = document.createElement("button"); b.type = "button"; b.className = "song"; b.textContent = TITLES[id] || "Song"; b.addEventListener("click", () => { enter("play"); radio(true, id); }); songs.appendChild(b); });
+    SONGS.forEach(id => { const b = document.createElement("button"); b.type = "button"; b.className = "song"; b.textContent = TITLES[id] || "Song"; b.addEventListener("click", () => radio(true, id)); songs.appendChild(b); });
     let m = `<rect width="300" height="200" rx="12" fill="#2a1810"/><rect x="10" y="10" width="280" height="180" fill="#14274e"/><rect x="140" y="10" width="20" height="180" fill="#2a1810"/>`;
     for (let i=0;i<12;i++){ const x = 12 + i*21.5 + (i>5?22:0), c = i%2 ? "#a53660" : "#7fa6de"; m += `<path d="M${x},10 l10,70 l10,-70z" fill="${c}"/><path d="M${x},190 l10,-70 l10,70z" fill="${i%2?"#7fa6de":"#a53660"}"/>`; }
     [[22,22,0],[22,40,0],[22,58,0],[130,178,0],[130,160,0],[172,178,1],[172,160,1],[278,22,1],[278,40,1],[86,178,1]].forEach(([x,y,p]) => m += `<circle cx="${x}" cy="${y}" r="8.5" fill="${p?"#e2b046":"#cfe2f8"}" stroke="${p?"#7b5510":"#5b7fb8"}" stroke-width="1.5"/>`);
@@ -1352,23 +1356,24 @@ if (typeof document !== "undefined") (() => {
     const move = () => { const r = route.getBoundingClientRect(), mid = innerHeight * .5; const t = Math.max(0, Math.min(1, (mid - r.top) / r.height)); car.style.top = (t * (r.height - 60)) + "px"; };
     lane.addEventListener("scroll", move, {passive:true}); move();
   }
+  function laneNote(t){ const e = $("laneNote"); e.textContent = t; e.hidden = !t; }
   function enter(what){
+    if (what === "dance"){ const on = winSong && !winSong.paused; on ? stopVictory() : victory(); laneNote(on ? "" : "💃 Playing. Tap the shop again to stop."); return; }
+    if (what === "radio"){ if (!radioOn) radio(true); else $("radio").classList.toggle("mini"); return; }
     if (what === "drive"){ location.href = "drive.html"; return; }
     if (what === "journey"){ $("journey").scrollIntoView({behavior:"smooth"}); return; }
     if (what === "facts"){ $("stories").scrollIntoView({behavior:"smooth"}); return; }
     if (what === "quiz"){ $("quizBand").scrollIntoView({behavior:"smooth"}); return; }
-    $("lane").hidden = true; fit(); draw();
+    $("lane").hidden = true; document.body.classList.remove("onLane"); fit(); draw();
     if (what === "friend" && G.mode !== "two") restart({mode:"two"});
     if (what === "play" && G.mode !== "ai" && false) restart({mode:"ai"});
-    if (what === "radio" && !radioOn) radio(true);
-    if (what === "dance") victory();
   }
   $("streetSvg").addEventListener("click", e => { const g = e.target.closest(".shop"); if (g) enter(g.dataset.shop); });
   $("streetSvg").addEventListener("keydown", e => { const g = e.target.closest(".shop"); if (g && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); enter(g.dataset.shop); } });
   $("lane").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) enter(b.dataset.go); });
-  $("homeBtn").addEventListener("click", () => { $("lane").hidden = false; $("lane").scrollTop = 0; });
+  $("homeBtn").addEventListener("click", () => { $("lane").hidden = false; document.body.classList.add("onLane"); $("lane").scrollTop = 0; });
   function boot(hot){
-    drawLane(); buildBands(); drawJourney(); quizStart();
+    document.body.classList.add("onLane"); drawLane(); buildBands(); drawJourney(); quizStart();
     load(hot); $("title").textContent = `${CONFIG.playerName}'s`; fit(); addEventListener("resize", () => { fit(); draw(); });
     if (window.ResizeObserver) new ResizeObserver(() => { const before = H + "|" + $("board").style.width; fit(); if (before !== H + "|" + $("board").style.width) draw(); }).observe($("boardwrap"));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); draw(); });

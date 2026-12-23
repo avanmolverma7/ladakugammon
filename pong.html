@@ -132,5 +132,6 @@ window.__pong = {get st(){ return st; }, throwBall, step, aimOf};
 fresh(); intro(); requestAnimationFrame(loop);
 if (location.search.includes("demo")){ $("card").hidden = true; st.mode = "aim"; st.theirs[1].alive = false; st.theirs[1].gone = -9; st.drinks = 1; drag = {x0:180, y0:500, x:196, y:330}; hud(); }
 </script>
+<script src="cat.js" data-page="game"></script>
 </body>
 </html>

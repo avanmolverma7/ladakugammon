@@ -192,7 +192,7 @@ function makePunch(){
   g.add(box(.34, .12, .05, glow(0xfff2c2), -.62, .86, -1.94)); g.add(box(.34, .12, .05, glow(0xfff2c2), .62, .86, -1.94));
   const tl = glow(0xb3122b), tr = glow(0xb3122b); g.add(box(.16, .36, .06, tl, -.78, 1.08, 1.94)); g.add(box(.16, .36, .06, tr, .78, 1.08, 1.94)); g.userData.tail = [tl, tr];
   const il = glow(0x553300), ir = glow(0x553300); g.add(box(.14, .08, .06, il, -.78, .84, 1.94)); g.add(box(.14, .08, .06, ir, .78, .84, 1.94)); g.userData.ind = [il, ir];
-  const plate = new THREE.Mesh(new THREE.PlaneGeometry(.62, .17), new THREE.MeshBasicMaterial({map:label("GJ 18 LV 0911", 256, 64, "#f4f4f4", "#111111", 30)})); plate.position.set(0, .66, 1.94); g.add(plate);
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(.62, .17), new THREE.MeshBasicMaterial({map:label("GJ 18 LV 0911", 256, 64, "#1f8a3c", "#ffffff", 30)})); plate.position.set(0, .66, 1.94); g.add(plate);
   for (const sx of [-1, 1]){ g.add(box(.1, .2, .06, g.userData.tail[sx < 0 ? 0 : 1], sx * .5, 1.1, 1.945)); }   // inner tips of the tail lamps
   g.add(box(1.4, .035, .05, glow(0x8a0f22), 0, 1.2, 1.945));                                // the light strip that joins them
   const badge = new THREE.Mesh(new THREE.PlaneGeometry(.7, .14), new THREE.MeshBasicMaterial({map:label("PUNCH.ev", 256, 52, "#8b939e", "#f4f4f4", 34)})); badge.position.set(0, 1.0, 1.955); g.add(badge);

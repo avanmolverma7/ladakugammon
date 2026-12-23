@@ -243,7 +243,7 @@ body.onLane #radio{position:fixed;left:10px;right:10px;bottom:calc(10px + env(sa
       <p class="tag">गली नंबर एक · Lane no. 1</p>
       <h2><i>Ladaku's</i> gali</h2>
       <p class="sub">Three games, a radio and your own road. Pick one, or wander down.</p>
-      <nav id="quick" aria-label="Go straight to"><button class="primary" data-go="play">🎲 Backgammon</button><button class="primary" data-go="drive">🚗 Drive</button><button class="primary" data-go="beer">🍺 Tap room</button><button data-go="journey">Her journey</button><button data-go="facts">Fact or fiction</button><button data-go="quiz">Quiz</button><button data-go="radio">Radio</button></nav>
+      <nav id="quick" aria-label="Go straight to"><button class="primary" data-go="play">🎲 Backgammon</button><button class="primary" data-go="drive">🚗 Drive</button><button class="primary" data-go="beer">🍺 Beer round</button><button data-go="journey">Her journey</button><button data-go="facts">Fact or fiction</button><button data-go="quiz">Quiz</button><button data-go="radio">Radio</button></nav>
       <p class="swipe">Or swipe along the lane →</p>
     </div>
     <div id="street"><p id="laneNote" hidden></p><svg id="streetSvg" viewBox="0 0 1500 560" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A lane of small shops at night"></svg></div>
@@ -276,7 +276,7 @@ body.onLane #radio{position:fixed;left:10px;right:10px;bottom:calc(10px + env(sa
     <div class="inner"><p class="eyebrow">गाड़ी · Ladaku's Drive</p><h3>Gandhinagar to Ahmedabad, in your Punch EV.</h3><p class="lead">A 3D drive along the real road from Sector 1: the CH-0 circle, the flyover, Koba, Indira Bridge, Airport Road, Shahibaug and over Nehru Bridge to Ashram Road. Punjabi on the radio. Nothing can go wrong: a bump only slows you down.</p><div class="row"><button class="primary" data-go="drive">Start the car</button></div></div>
   </section>
   <section class="band alt" id="beerBand">
-    <div class="inner"><p class="eyebrow">ठेका · Ladaku's Tap Room</p><h3>The beer goes where you draw.</h3><p class="lead">Real liquid beer. Draw glowing lines with your finger, open the tap, and guide it into every glass. Five rounds, from a first pour to keeping the lager and the stout apart.</p><div class="row"><button class="primary" data-go="beer">Open the taps</button><a href="pong.html" style="align-self:center;color:var(--sky);font-weight:700">or beer pong against the Computer</a></div></div>
+    <div class="inner"><p class="eyebrow">ठेका · Ladaku's Round</p><h3>A drinking game. With an actual drink.</h3><p class="lead">Get a real cold one. Sixteen cards decide when you sip: “sip if…” confessions, dares, a bartender test, and beer questions where the Computer drinks if you beat it.</p><div class="row"><button class="primary" data-go="beer">Deal me in</button></div></div>
   </section>
   <section class="band" id="stories">
     <div class="inner"><p class="eyebrow">सच या गप · Fact or fiction</p><h3>Two true, one made up.</h3><p class="lead">Three claims. One of them is made up. You, of all people, will know.</p><div id="lieBox"><p id="lieTopic"></p><div id="lieOpts"></div><p id="lieNote"></p><button id="lieNext" class="primary" hidden>Next three</button></div><p id="lieCount"></p></div>
@@ -1235,7 +1235,7 @@ if (typeof document !== "undefined") (() => {
       {id:"radio", hi:"संगीत", en:"Radio",      wall:"#24437a", awn:"#bfd7f2", icon:"radio"},
       {id:"facts", hi:"सच या गप", en:"Fact or fiction",    wall:"#3a2a5e", awn:"#e8738f", icon:"book"},
       {id:"drive", hi:"गाड़ी",  en:"Drive",      wall:"#2f5390", awn:"#e8738f", icon:"car"},
-      {id:"beer",  hi:"ठेका",   en:"Tap room",    wall:"#7a4a1f", awn:"#f4ecdf", icon:"beer"},
+      {id:"beer",  hi:"ठेका",   en:"Beer round",    wall:"#7a4a1f", awn:"#f4ecdf", icon:"beer"},
       {id:"quiz",  hi:"दिमाग़", en:"Quiz",       wall:"#1d5a57", awn:"#f4ecdf", icon:"quiz"},
       {id:"dance", hi:"जलवा",  en:"Victory song", wall:"#5a3a1f", awn:"#e2b046", icon:"dance"}
     ];

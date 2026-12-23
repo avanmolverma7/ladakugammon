@@ -110,6 +110,15 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 .card .txt{font-size:15.5px;font-weight:600;line-height:1.4;flex:1}
 .card .n{font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;opacity:.75}
 .card.dark{color:#1d1404}
+#quizBox{margin-top:10px;max-width:720px;background:#101b36;border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:14px}
+#qCount{margin:0;font-size:12px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--brass)}
+#qText{margin:0;font-family:"Baloo 2",var(--body);font-weight:800;font-size:clamp(22px,4vw,30px);line-height:1.15;color:var(--ivory)}
+#qOpts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+#qOpts button{text-align:left;border-radius:16px;font-size:16px;padding:14px 16px}
+#qOpts button.right{background:linear-gradient(#2f8a5a,#1d6a43);border-color:#3fae74}
+#qOpts button.wrong{background:linear-gradient(#a03058,#74203c);border-color:#b8496f}
+#qNote{margin:0;min-height:26px;font-family:var(--display);font-size:24px;color:var(--brass-hi)}
+#qNext{align-self:flex-start}
 #songs{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .song{border-radius:999px;padding:10px 16px;min-height:44px;font-size:15px;font-weight:700;background:#1a2a52}
 .song::before{content:"▶ ";color:var(--brass-hi)}
@@ -211,10 +220,14 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
   <section class="band alt" id="stories">
     <div class="inner"><p class="eyebrow">किस्से · Stories</p><h3>Small things worth knowing.</h3><p class="lead">Tap a card and it turns to the next one.</p><div id="cards"></div></div>
   </section>
-  <section class="band" id="songsBand">
+  <section class="band" id="quizBand">
+    <div class="inner"><p class="eyebrow">दिमाग़ी कसरत · Quiz</p><h3>Eight quick questions.</h3><p class="lead" id="quizLead">No timer, no prizes. Bragging rights only.</p>
+      <div id="quizBox"><p id="qCount"></p><p id="qText"></p><div id="qOpts"></div><p id="qNote"></p><button id="qNext" class="primary" hidden>Next</button></div></div>
+  </section>
+  <section class="band alt" id="songsBand">
     <div class="inner"><p class="eyebrow">संगीत · Radio</p><h3>Coke Studio, on tap.</h3><p class="lead">Pick a song and it plays while you take your turn.</p><div id="songs"></div></div>
   </section>
-  <section class="band alt" id="endBand"><div class="inner"><p class="lead" style="text-align:center">That's the whole lane. The board is always open.</p></div></section>
+  <section class="band" id="endBand"><div class="inner"><p class="lead" style="text-align:center">That's the whole lane. The board is always open.</p></div></section>
 </div>
 <div id="app">
   <header>
@@ -349,6 +362,36 @@ const FACTS = [
   ["India","The rules for using zero as a number were written down by the Indian mathematician Brahmagupta in the 7th century."],
   ["India","India has more post offices than any other country."],
   ["Flowers","Young sunflowers turn through the day to follow the sun."]
+];
+
+/* ---------- Quiz: each round picks 8 at random. [question, [options], index of the right one] ---------- */
+const QUIZ = [
+  ["Roughly how old is backgammon?", ["50 years","500 years","1,000 years","5,000 years"], 3],
+  ["How many checkers does each side start with in backgammon?", ["12","15","16","24"], 1],
+  ["When did the doubling cube join the game?", ["The 1920s","The 1720s","Ancient Persia","The 1990s"], 0],
+  ["Which film has played at Mumbai's Maratha Mandir since 1995?", ["Sholay","Lagaan","Dilwale Dulhania Le Jayenge","Kuch Kuch Hota Hai"], 2],
+  ["What was India's first film with sound?", ["Raja Harishchandra","Alam Ara","Mughal-e-Azam","Mother India"], 1],
+  ["What did the Hollywood sign say when it first went up?", ["HOLLYWOODLAND","HOLLYWOOD HILLS","MOVIELAND","HOLLY WOODS"], 0],
+  ["Which was the first feature film animated entirely on computers?", ["Shrek","The Lion King","Toy Story","Finding Nemo"], 2],
+  ["Who sings Haule Haule in Rab Ne Bana Di Jodi?", ["Sonu Nigam","Sukhwinder Singh","KK","Arijit Singh"], 1],
+  ["Which song won the Oscar for Best Original Song in 2023?", ["Jai Ho","Kesariya","Naatu Naatu","Chaiyya Chaiyya"], 2],
+  ["Who composed Jai Ho?", ["A. R. Rahman","Pritam","Amit Trivedi","Himesh Reshammiya"], 0],
+  ["Garba belongs to which state?", ["Punjab","Rajasthan","Gujarat","Maharashtra"], 2],
+  ["The Mahindra Thar is named after a…", ["river","desert","mountain pass","tiger"], 1],
+  ["Which country has the most languages?", ["India","Nigeria","Indonesia","Papua New Guinea"], 3],
+  ["How many scripts does written Japanese use at once?", ["One","Two","Three","Five"], 2],
+  ["In Australia, what is the arvo?", ["A sandwich","The afternoon","A surfboard","The beach"], 1],
+  ["What does Buddha mean?", ["The awakened one","The gentle one","The teacher","The wanderer"], 0],
+  ["Where did the Buddha give his first teaching?", ["Bodh Gaya","Lumbini","Sarnath","Kushinagar"], 2],
+  ["Which is the largest Buddhist temple in the world?", ["Borobudur","Angkor Wat","Shwedagon","Potala Palace"], 0],
+  ["Where do Asiatic lions still live in the wild?", ["Ranthambore","Gir","Kaziranga","Jim Corbett"], 1],
+  ["What shape are a wombat's droppings?", ["Spheres","Cubes","Pyramids","Stars"], 1],
+  ["What is the capital of Australia?", ["Sydney","Melbourne","Canberra","Perth"], 2],
+  ["Who won Australia's Great Emu War of 1932?", ["The army","The farmers","The emus","Nobody showed up"], 2],
+  ["Chess began in India under what name?", ["Chaupar","Chaturanga","Pachisi","Shatranj"], 1],
+  ["What is India's national flower?", ["Lotus","Marigold","Jasmine","Sunflower"], 0],
+  ["Venice is built across how many islands?", ["12","54","118","400"], 2],
+  ["What do young sunflowers follow through the day?", ["The wind","Bees","The sun","The moon"], 2]
 ];
 
 /* ===== ENGINE START (pure rules, no page access) ===== */
@@ -1078,7 +1121,8 @@ if (typeof document !== "undefined") (() => {
       {id:"play",  hi:"खेल",   en:"Backgammon", wall:"#7a1f3d", awn:"#e2b046", icon:"board"},
       {id:"radio", hi:"संगीत", en:"Radio",      wall:"#24437a", awn:"#bfd7f2", icon:"radio"},
       {id:"facts", hi:"किस्से", en:"Stories",    wall:"#3a2a5e", awn:"#e8738f", icon:"book"},
-      {id:"dance", hi:"जलवा",  en:"Victory song", wall:"#1d5a57", awn:"#f4ecdf", icon:"dance"}
+      {id:"quiz",  hi:"दिमाग़", en:"Quiz",       wall:"#1d5a57", awn:"#f4ecdf", icon:"quiz"},
+      {id:"dance", hi:"जलवा",  en:"Victory song", wall:"#5a3a1f", awn:"#e2b046", icon:"dance"}
     ];
     let h = `<defs><linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1226"/><stop offset="1" stop-color="#050912"/></linearGradient></defs>`;
     h += `<circle cx="1280" cy="70" r="46" fill="#f6ead0"/><circle cx="1262" cy="60" r="46" fill="#14274e" opacity=".0"/>`;
@@ -1092,9 +1136,10 @@ if (typeof document !== "undefined") (() => {
     const icon = (k, cx, cy) => k==="board" ? `<rect x="${cx-44}" y="${cy-30}" width="88" height="60" rx="6" fill="#14274e" stroke="#e2b046" stroke-width="3"/>${[0,1,2,3].map(i=>`<path d="M${cx-38+i*20},${cy-26} l8,26 l8,-26z" fill="${i%2?"#bfd7f2":"#a53660"}"/><path d="M${cx-38+i*20},${cy+26} l8,-26 l8,26z" fill="${i%2?"#a53660":"#bfd7f2"}"/>`).join("")}<circle cx="${cx-22}" cy="${cy+18}" r="7" fill="#e2b046"/><circle cx="${cx+24}" cy="${cy-18}" r="7" fill="#f4ecdf"/>`
       : k==="radio" ? `<rect x="${cx-46}" y="${cy-26}" width="92" height="56" rx="10" fill="#f4ecdf" stroke="#0b1226" stroke-width="3"/><circle cx="${cx-20}" cy="${cy+2}" r="17" fill="#24437a"/><circle cx="${cx-20}" cy="${cy+2}" r="6" fill="#bfd7f2"/><rect x="${cx+6}" y="${cy-12}" width="30" height="6" rx="3" fill="#7a1f3d"/><rect x="${cx+6}" y="${cy+2}" width="30" height="6" rx="3" fill="#7a1f3d"/><path d="M${cx+20},${cy-26} l22,-26" stroke="#f4ecdf" stroke-width="3"/>`
       : k==="book" ? `<path d="M${cx-44},${cy-24} q22,-10 44,0 q22,-10 44,0 v48 q-22,-10 -44,0 q-22,-10 -44,0z" fill="#f4ecdf" stroke="#0b1226" stroke-width="3"/><path d="M${cx},${cy-24} v48" stroke="#0b1226" stroke-width="3"/><path d="M${cx-34},${cy-10} h22 M${cx-34},${cy+2} h22 M${cx+12},${cy-10} h22 M${cx+12},${cy+2} h22" stroke="#7a1f3d" stroke-width="3" stroke-linecap="round"/>`
+      : k==="quiz" ? `<circle cx="${cx}" cy="${cy}" r="34" fill="#f4ecdf" stroke="#0b1226" stroke-width="3"/><text x="${cx}" y="${cy+20}" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-weight="800" font-size="56" fill="#7a1f3d">?</text>`
       : `<text x="${cx}" y="${cy+22}" text-anchor="middle" font-size="64">💃</text>`;
     shops.forEach((sp, i) => {
-      const x = 120 + i*330, w = 270, top = 200;
+      const x = 44 + i*288, w = 250, top = 200;
       let g = `<g class="shop" data-shop="${sp.id}" tabindex="0" role="button" aria-label="${sp.en}">`;
       g += `<rect x="${x}" y="${top}" width="${w}" height="270" fill="${sp.wall}"/><rect x="${x-8}" y="${top-14}" width="${w+16}" height="18" rx="4" fill="#0b1226"/>`;
       g += `<rect x="${x+24}" y="${top+16}" width="56" height="46" fill="#f6d77c" opacity=".85"/><rect x="${x+w-80}" y="${top+16}" width="56" height="46" fill="#f6d77c" opacity=".55"/><path d="M${x+52},${top+16} v46 M${x+w-52},${top+16} v46" stroke="${sp.wall}" stroke-width="4"/>`;
@@ -1108,7 +1153,7 @@ if (typeof document !== "undefined") (() => {
     h += `<path d="M470,186 q4,-16 10,-4 l8,0 q6,-12 10,4 v0 q14,-2 16,-14" fill="none" stroke="#0b1226" stroke-width="7" stroke-linecap="round"/><circle cx="468" cy="176" r="8" fill="#0b1226"/><path d="M462,170 l-2,-8 l7,4z M474,170 l2,-8 l-7,4z" fill="#0b1226"/><circle cx="465" cy="176" r="1.5" fill="#e2b046"/><circle cx="471" cy="176" r="1.5" fill="#e2b046"/>`;
     // lotus pond and sunflowers at the ends
     h += `<ellipse cx="60" cy="478" rx="80" ry="16" fill="#27407a"/><path d="M60,470 q10,-22 0,-34 q-10,12 0,34z M40,472 q-2,-20 18,-26 q0,16 -18,26z M80,472 q2,-20 -18,-26 q0,16 18,26z" fill="#e8738f"/>`;
-    for (const sx of [1430, 1466]) h += `<path d="M${sx},470 v-70" stroke="#2f7a4a" stroke-width="5"/>${[...Array(10)].map((_,a)=>`<ellipse cx="${sx}" cy="${384}" rx="5" ry="15" fill="#f3c55a" transform="rotate(${a*36} ${sx} 400)"/>`).join("")}<circle cx="${sx}" cy="400" r="9" fill="#4a2f0a"/>`;
+    for (const sx of [1474, 1496]) h += `<path d="M${sx},470 v-70" stroke="#2f7a4a" stroke-width="5"/>${[...Array(10)].map((_,a)=>`<ellipse cx="${sx}" cy="${384}" rx="5" ry="15" fill="#f3c55a" transform="rotate(${a*36} ${sx} 400)"/>`).join("")}<circle cx="${sx}" cy="400" r="9" fill="#4a2f0a"/>`;
     h += `<rect x="0" y="470" width="1500" height="90" fill="url(#road)"/>`;
     for (let i=0;i<16;i++) h += `<rect x="${i*100+10}" y="512" width="52" height="6" rx="3" fill="#e2b046" opacity=".55"/>`;
     // a little Thar that drives through
@@ -1150,8 +1195,36 @@ if (typeof document !== "undefined") (() => {
     [[22,22,0],[22,40,0],[22,58,0],[130,178,0],[130,160,0],[172,178,1],[172,160,1],[278,22,1],[278,40,1],[86,178,1]].forEach(([x,y,p]) => m += `<circle cx="${x}" cy="${y}" r="8.5" fill="${p?"#e2b046":"#cfe2f8"}" stroke="${p?"#7b5510":"#5b7fb8"}" stroke-width="1.5"/>`);
     $("miniBoard").innerHTML = m;
   }
+  // Quiz: eight random questions a round; her best score is remembered on this device.
+  let quizSet = [], qn = 0, qScore = 0;
+  const YES = ["Correct. Obviously.", "Right. Show-off.", "Yes! Devi-level.", "Correct. The computer is taking notes.", "Sahi jawab."];
+  const NO = ["Not quite. We'll pretend that didn't happen.", "Nope. Chai break?", "Close-ish. The right one is green.", "Galat. It happens to the best of us."];
+  function quizStart(){ quizSet = shuffled(QUIZ).slice(0, 8); qn = 0; qScore = 0; quizShow(); }
+  function quizShow(){
+    const q = quizSet[qn]; $("qCount").textContent = `Question ${qn+1} of ${quizSet.length} · score ${qScore}`; $("qText").textContent = q[0]; $("qNote").textContent = ""; $("qNext").hidden = true;
+    const box = $("qOpts"); box.innerHTML = "";
+    q[1].forEach((o, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = o; b.addEventListener("click", () => quizPick(i)); box.appendChild(b); });
+  }
+  function quizPick(i){
+    const q = quizSet[qn], btns = [...$("qOpts").children]; if (btns[0].disabled) return;
+    btns.forEach((b, k) => { b.disabled = true; if (k === q[2]) b.classList.add("right"); else if (k === i) b.classList.add("wrong"); });
+    if (i === q[2]){ qScore++; $("qNote").textContent = pickLine(YES); } else $("qNote").textContent = pickLine(NO);
+    $("qCount").textContent = `Question ${qn+1} of ${quizSet.length} · score ${qScore}`;
+    $("qNext").hidden = false; $("qNext").textContent = qn+1 < quizSet.length ? "Next" : "See my score";
+  }
+  let quizDone = false;
+  $("qNext").addEventListener("click", () => {
+    if (quizDone){ quizDone = false; quizStart(); return; }
+    if (qn+1 < quizSet.length){ qn++; quizShow(); return; }
+    let best = 0; try{ best = +localStorage.getItem("ladaku-quiz-best") || 0; if (qScore > best) localStorage.setItem("ladaku-quiz-best", qScore); }catch(e){}
+    const n = quizSet.length, line = qScore === n ? "Full marks. Nobody is surprised." : qScore >= n-2 ? "Very sharp. One more round for the perfect score?" : qScore >= n/2 ? "Respectable. The lane approves." : "A warm-up round. They don't count.";
+    $("qCount").textContent = "Round over"; $("qText").textContent = `${qScore} out of ${n}.`; $("qOpts").innerHTML = "";
+    $("qNote").textContent = line + (best && qScore > best ? " A new best." : best ? ` Best so far: ${best}.` : "");
+    $("qNext").textContent = "Play another round"; quizDone = true;
+  });
   function enter(what){
     if (what === "facts"){ $("stories").scrollIntoView({behavior:"smooth"}); return; }
+    if (what === "quiz"){ $("quizBand").scrollIntoView({behavior:"smooth"}); return; }
     $("lane").hidden = true; fit(); draw();
     if (what === "friend" && G.mode !== "two") restart({mode:"two"});
     if (what === "play" && G.mode !== "ai" && false) restart({mode:"ai"});
@@ -1164,7 +1237,7 @@ if (typeof document !== "undefined") (() => {
   $("wander").addEventListener("click", () => $("boardBand").scrollIntoView({behavior:"smooth"}));
   $("homeBtn").addEventListener("click", () => { $("lane").hidden = false; $("lane").scrollTop = 0; });
   function boot(hot){
-    drawLane(); buildBands();
+    drawLane(); buildBands(); quizStart();
     load(hot); $("title").textContent = `${CONFIG.playerName}'s`; fit(); addEventListener("resize", () => { fit(); draw(); });
     if (window.ResizeObserver) new ResizeObserver(() => { const before = H + "|" + $("board").style.width; fit(); if (before !== H + "|" + $("board").style.width) draw(); }).observe($("boardwrap"));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); draw(); });

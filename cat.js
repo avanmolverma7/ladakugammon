@@ -4,7 +4,8 @@
   "use strict";
   const page = (document.currentScript && document.currentScript.dataset.page) || "game";
   const css = `
-#cat{position:fixed;left:0;bottom:calc(2px + env(safe-area-inset-bottom,0px));z-index:11;pointer-events:none;will-change:transform;transition:bottom .4s}
+#cat{position:fixed;left:0;top:0;z-index:11;pointer-events:none;will-change:transform}
+#catSafe{position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none}
 #cat canvas{display:block;pointer-events:auto;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
 #cat.busy canvas{pointer-events:none}
 #catSay{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:max-content;max-width:230px;padding:5px 12px;border-radius:14px;background:#f4ecdf;color:#231a0a;font-family:Caveat,cursive;font-size:21px;line-height:1.05;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,.45)}
@@ -32,6 +33,7 @@
     groom:{...SIT, f1x:99, f1y:76, hdx:13, hdy:-9, eye:.25},
     swipe:{...SIT, f1x:106, f1y:70},
     nap:{...SIT, hx:56, hy:81, sx:88, sy:81, hdx:14, hdy:-5, h1x:64, h2x:66, f1x:96, f2x:99, ta:176, td:0, tw:1, eye:0},
+    leap:{...WALK, hy:60, sy:58, hdx:18, hdy:-10, h1x:34, h1y:G-3, h2x:38, h2y:G-1, f1x:113, f1y:G-7, f2x:117, f2y:G-4, ta:186, td:1, tw:1, gait:0},
     stretch:{...WALK, hx:50, hy:54, sx:92, sy:78, hdx:17, hdy:-7, f1x:112, f2x:116, ta:215, td:10, tw:2, eye:.2, gait:0}
   };
   const P = {...WALK}; let poseName = "walk", phase = 0;
@@ -108,63 +110,94 @@
   }
   const blink = t => { const m = t % 4.3; return m > 4.1 ? Math.abs(m - 4.2) / .1 : 1; };
 
-  /* ---------- behaviour ---------- */
-  const LINES = ["Meow. That's all you're getting.", "I run this lane. The Thar just parks here.", "The black one on the roof is my cousin. Lazy.", "Pet me again. I dare you.", "I knocked the Computer's dice off the table. You're welcome.", "No, I will not fetch.", "I've seen you play backgammon. Bold.", "Is that rice lager? Asking for me.", "I wasn't following you. We were going the same way.", "The cow owes me money.", "Ladaku Vimaan? I'm the co-pilot.", "Yes, I walk on the radio. It's warm.", "No.", "I was asleep. This had better be food."];
+  /* ---------- behaviour: the whole page is hers. She walks along the ground and along the tops of things, and leaps between them. ---------- */
+  const LINES = ["Meow. That's all you're getting.", "I run this lane. The Thar just parks here.", "The black one on the roof is my cousin. Lazy.", "Pet me again. I dare you.", "I knocked the Computer's dice off the table. You're welcome.", "No, I will not fetch.", "I've seen you play backgammon. Bold.", "Is that rice lager? Asking for me.", "I wasn't following you. We were going the same way.", "The cow owes me money.", "Ladaku Vimaan? I'm the co-pilot.", "Everything here is furniture. Including this.", "No.", "I was asleep. This had better be food."];
   const KNOCK = ["It was in my way.", "Gravity check. Still works.", "That was the Computer's. Probably.", "I don't know how that happened.", "It looked at me funny."];
+  const PERCHES = "h1,h2,h3,h4,button,a.btn,p.lead,#fm,#order,#hud,#foot,#chain,.gag,.chap,.flight,#tally,#quizBox,#lieBox,g.shop,g.board,#stage canvas,#top,#dash,#map,#controls,#status,.strip,#boardwrap,#sheet,#title,#score";
+  const safe = document.createElement("div"); safe.id = "catSafe"; document.body.appendChild(safe);
   let saved = null; try{ saved = JSON.parse(sessionStorage.getItem("lane-cat") || "null"); }catch(_){}
-  let x = saved ? saved.x : 40, dir = saved ? saved.dir : 1, mode = "walk", until = 0, target = null, after = null, last = 0, pawT = 0, pets = 0, sayT = 0, li = Math.floor(Math.random() * LINES.length), toy = null, scT = 0, scY = 0, startle = 0, up = 0, hopT = -1, look = 0, k = 0, busy = false, dpr = 0;
-  const cw = () => LW * k, W = () => innerWidth - cw();
+  let x = saved ? saved.x : 70, y = innerHeight, dir = saved ? saved.dir : 1, mode = "walk", until = 0, target = null, after = null, last = 0, pawT = 0, pets = 0, sayT = 0, li = Math.floor(Math.random() * LINES.length), toy = null, scT = 0, scY = 0, startle = 0, up = 0, hopT = -1, hopH = 36, look = 0, k = 0, busy = false, dpr = 0, perch = null, lx = 0, jump = null, sa = 0, saT = 0;
+  const cw = () => LW * k;
   const isBusy = () => page !== "home" || !document.body.classList.contains("onLane");
   function size(){ busy = isBusy(); const nk = busy ? .6 : .92, nd = Math.min(3, window.devicePixelRatio || 1); cat.classList.toggle("busy", busy); if (nk === k && nd === dpr) return; k = nk; dpr = nd; cv.width = Math.round(LW * k * dpr); cv.height = Math.round(LH * k * dpr); cv.style.width = LW * k + "px"; cv.style.height = LH * k + "px"; }
+  const groundY = () => innerHeight - 2 - sa - up;
+  const okRect = r => r.width >= 56 && r.top > 84 && r.top < groundY() - 46 && r.right > 46 && r.left < innerWidth - 46;
+  function surface(){ if (perch){ const r = perch.getBoundingClientRect(); return {y:r.top + 1, lo:Math.max(r.left + 12, 20), hi:Math.min(r.right - 12, innerWidth - 20), r}; } return {y:groundY(), lo:cw() * .5, hi:innerWidth - cw() * .5}; }
   function say(t, s){ if (busy) return; sayEl.textContent = t; sayEl.classList.add("on"); clearTimeout(sayT); sayT = setTimeout(() => sayEl.classList.remove("on"), (s || 2.8) * 1000); }
   function set(m, secs, pose){ mode = m; until = now() + secs; poseName = pose || (m === "walkTo" ? "walk" : m); }
-  const hop = () => { hopT = now(); };
-  function runTo(v, then, walk){ target = Math.max(0, Math.min(W(), v)); after = then || null; set(walk ? "walkTo" : "run", 12); }
+  const hop = h => { hopT = now(); hopH = h || 36; };
+  function runTo(v, then, walk){ const s = surface(); target = Math.max(s.lo, Math.min(s.hi, v)); after = then || null; set(walk ? "walkTo" : "run", 12); }
+  function leapTo(el, then){
+    let tl = 0; if (el){ const r = el.getBoundingClientRect(), lo = Math.max(r.left + 14, 24), hi = Math.min(r.right - 14, innerWidth - 24); tl = (lo >= hi ? (r.left + r.right) / 2 : lo + Math.random() * (hi - lo)) - r.left; }
+    const s = surface(); if (perch) x = Math.max(8, Math.min(innerWidth - 8, x)); y = s.y;
+    jump = {x0:x, y0:y, el, tl, gx:Math.max(cw() * .5, Math.min(innerWidth - cw() * .5, x + (Math.random() * 120 - 60))), t0:now(), dur:.62, then:then || null}; perch = null; target = null; after = null; set("jump", 5, "leap");
+  }
+  function findPerch(){
+    const out = []; document.querySelectorAll(PERCHES).forEach(el => { if (el === perch || cat.contains(el)) return; const r = el.getBoundingClientRect(); if (!okRect(r)) return; const px = Math.max(r.left + 16, Math.min(r.right - 16, innerWidth / 2)), hit = document.elementFromPoint(Math.max(2, Math.min(innerWidth - 2, px)), r.top + 3); if (hit && (hit === el || el.contains(hit) || hit.contains(el))) out.push(el); });
+    return out.length ? pick(out) : null;
+  }
+  function wander(){ const el = Math.random() < (perch ? .45 : .9) ? findPerch() : null; if (el || perch) leapTo(el); else set("walk", 5); }
   function clearToy(){ if (toy){ const t = toy; toy = null; t.style.opacity = 0; setTimeout(() => t.remove(), 700); } }
-  function putToy(e, cls){ clearToy(); const t = document.createElement("span"); t.className = "catToy " + (cls || ""); t.textContent = e; const tx = x < innerWidth / 2 - cw() / 2 ? x + cw() + 70 + Math.random() * 50 : x - 90 - Math.random() * 50; t.style.left = Math.max(8, Math.min(innerWidth - 54, tx)) + "px"; t.style.bottom = `calc(${up + 3}px + env(safe-area-inset-bottom,0px))`; document.body.appendChild(t); toy = t; return parseFloat(t.style.left); }
+  function putToy(e, cls){ clearToy(); const t = document.createElement("span"); t.className = "catToy " + (cls || ""); t.textContent = e; const tx = x < innerWidth / 2 ? x + 110 + Math.random() * 50 : x - 150 - Math.random() * 50; t.style.left = Math.max(8, Math.min(innerWidth - 54, tx)) + "px"; t.style.bottom = (sa + up + 3) + "px"; document.body.appendChild(t); toy = t; return parseFloat(t.style.left); }
   function bored(){
     const r = Math.random();
-    if (r < .26 || (busy && r >= .7 && r < .9)) set("sit", 3 + Math.random() * 3);
-    else if (r < .42) set("sit", 3.4, "groom");
-    else if (r < .58){ set("nap", 7 + Math.random() * 4); say("z z z", 3); }
-    else if (r < .70 || busy){ say(pick(["ZOOMIES.", "No reason. Just fast.", "3 a.m. energy."]), 1.6); runTo(x > W() / 2 ? 0 : W(), () => runTo(W() / 2, () => set("sit", 2.5))); }
-    else if (r < .88){ const tx = putToy(pick(["☕", "🥛", "🍺", "🪴", "🎲", "🧶"])), side = tx > x + cw() / 2 ? 1 : -1; runTo(side > 0 ? tx - cw() + 6 : tx + 24, () => { dir = side; set("sit", 2.8); setTimeout(() => { if (!toy) return; poseName = "swipe"; setTimeout(() => { if (!toy) return; const t = toy; toy = null; t.style.setProperty("--kx", side * 130 + "px"); t.style.setProperty("--kr", side * 260 + "deg"); t.classList.add("gone"); setTimeout(() => t.remove(), 950); say(pick(KNOCK)); setTimeout(() => { if (mode === "sit") poseName = "sit"; }, 350); }, 420); }, 900); }, true); }
-    else { const tx = putToy("📦", "front"); runTo(tx + 23 - cw() / 2, () => { set("sit", 7); say("If it fits, I sit."); setTimeout(clearToy, 6800); }, true); }
+    if (r < .18) set("sit", 3 + Math.random() * 3);
+    else if (r < .30) set("sit", 3.4, "groom");
+    else if (r < .42){ set("nap", 7 + Math.random() * 4); say("z z z", 3); }
+    else if (r < .72 || perch) wander();
+    else if (r < .80 || busy){ say(pick(["ZOOMIES.", "No reason. Just fast.", "3 a.m. energy."]), 1.6); runTo(x > innerWidth / 2 ? 0 : innerWidth, () => runTo(innerWidth / 2, () => set("sit", 2.5))); }
+    else if (r < .93){ const tx = putToy(pick(["☕", "🥛", "🍺", "🪴", "🎲", "🧶"])), side = tx > x ? 1 : -1; runTo(side > 0 ? tx - cw() * .5 + 8 : tx + 30 + cw() * .5 - 8, () => { dir = side; set("sit", 2.8); setTimeout(() => { if (!toy) return; poseName = "swipe"; setTimeout(() => { if (!toy) return; const t = toy; toy = null; t.style.setProperty("--kx", side * 130 + "px"); t.style.setProperty("--kr", side * 260 + "deg"); t.classList.add("gone"); setTimeout(() => t.remove(), 950); say(pick(KNOCK)); setTimeout(() => { if (mode === "sit") poseName = "sit"; }, 350); }, 420); }, 900); }, true); }
+    else { const tx = putToy("📦", "front"); runTo(tx + 23, () => { set("sit", 7); say("If it fits, I sit."); setTimeout(clearToy, 6800); }, true); }
   }
   function frame(){
     const t = now(), dt = Math.min(.05, t - last); last = t;
     if (!document.hidden){
-      size();
-      const dock = !busy && document.getElementById("radio"); up = dock && !dock.hidden ? dock.getBoundingClientRect().height + 8 : 0; cat.style.bottom = `calc(${2 + up}px + env(safe-area-inset-bottom,0px))`;
+      size(); if (t > saT){ saT = t + 2; sa = safe.getBoundingClientRect().height || 0; }
+      const dock = !busy && document.getElementById("radio"); up = dock && !dock.hidden ? dock.getBoundingClientRect().height + 8 : 0;
       let v = 0;
-      if ((mode === "run" || mode === "walkTo") && target !== null){ dir = target > x ? 1 : -1; v = mode === "run" ? 200 : 46; x += dir * v * dt; if (Math.abs(target - x) < 5 || t > until){ target = null; const f = after; after = null; if (f) f(); else set("sit", 3); } }
-      else if (mode === "walk"){ v = 34 * (busy ? .8 : 1); x += dir * v * dt; if (x > W()){ x = W(); dir = -1; } if (x < 0){ x = 0; dir = 1; } if (t > until) bored(); }
-      else if (t > until){ if (mode === "nap"){ set("stretch", 1.4); say("Mmmrrp.", 1.2); } else { if (Math.random() < .35) dir = -dir; set("walk", 6 + Math.random() * 8); } }
-      const T = POSE[poseName] || WALK, e = 1 - Math.exp(-dt * (poseName === "run" ? 14 : 7)); for (const key in T) P[key] = lerp(P[key], T[key], e);
+      if (mode === "jump" && jump){
+        const p = Math.min(1, (t - jump.t0) / jump.dur); let tx2, ty2;
+        if (jump.el){ const r = jump.el.getBoundingClientRect(); tx2 = r.left + jump.tl; ty2 = r.top + 1; } else { tx2 = jump.gx; ty2 = groundY(); }
+        const e2 = p * p * (3 - 2 * p), arc = Math.max(46, Math.abs(ty2 - jump.y0) * .3); x = lerp(jump.x0, tx2, e2); y = lerp(jump.y0, ty2, e2) - arc * Math.sin(Math.PI * p); if (Math.abs(tx2 - jump.x0) > 4) dir = tx2 > jump.x0 ? 1 : -1;
+        if (p >= 1){ const j = jump; jump = null; perch = j.el && j.el.isConnected && okRect(j.el.getBoundingClientRect()) ? j.el : null; if (perch) lx = j.tl; y = surface().y; if (j.then) j.then(); else Math.random() < .5 ? set("sit", 2.5 + Math.random() * 3) : set("walk", 4 + Math.random() * 5); }
+      } else {
+        if (perch){ const r = perch.isConnected ? perch.getBoundingClientRect() : null; if (!r || !okRect(r) || r.left + lx < -30 || r.left + lx > innerWidth + 30){ leapTo(null); } else x = r.left + lx; }
+        if (mode !== "jump"){
+          const s = surface(); y = s.y;
+          if ((mode === "run" || mode === "walkTo") && target !== null){ dir = target > x ? 1 : -1; v = mode === "run" ? 200 : 46; x += dir * v * dt; if (Math.abs(target - x) < 5 || t > until){ target = null; const f = after; after = null; if (f) f(); else set("sit", 3); } }
+          else if (mode === "walk"){ v = 34 * (busy ? .8 : 1); x += dir * v * dt; if (x > s.hi){ x = s.hi; if (perch && Math.random() < .5) wander(); else dir = -1; } else if (x < s.lo){ x = s.lo; if (perch && Math.random() < .5) wander(); else dir = 1; } if (mode === "walk" && t > until) bored(); }
+          else if (t > until){ if (mode === "nap"){ set("stretch", 1.4); say("Mmmrrp.", 1.2); } else { if (Math.random() < .35) dir = -dir; set("walk", 5 + Math.random() * 7); } }
+          if (perch && mode !== "jump") lx = x - s.r.left;
+        }
+      }
+      const T = POSE[poseName] || WALK, e = 1 - Math.exp(-dt * (poseName === "run" || poseName === "leap" ? 14 : 7)); for (const key in T) P[key] = lerp(P[key], T[key], e);
       phase += (v / k) / (P.stride / .6) * dt;
-      if (v && !busy && t > pawT){ pawT = t + (mode === "run" ? .16 : .42); const p = document.createElement("span"); p.className = "paw"; p.textContent = "🐾"; p.style.left = (x + (dir > 0 ? cw() * .22 : cw() * .7)) + "px"; p.style.bottom = `calc(${up}px + env(safe-area-inset-bottom,0px))`; p.style.transform = `rotate(${dir > 0 ? 90 : -90}deg)`; document.body.appendChild(p); setTimeout(() => p.remove(), 3000); }
-      const hp = hopT >= 0 ? (t - hopT) / .5 : 1, hy = hp < 1 ? -36 * Math.sin(Math.PI * hp) : 0;
-      cat.style.transform = `translate(${x.toFixed(1)}px,${hy.toFixed(1)}px)`;
-      sayEl.style.left = Math.max(120 - x, Math.min(innerWidth - 120 - x, cw() / 2)) + "px";
+      if (v && !busy && !perch && t > pawT){ pawT = t + (mode === "run" ? .16 : .42); const p = document.createElement("span"); p.className = "paw"; p.textContent = "🐾"; p.style.left = (x - (dir > 0 ? cw() * .28 : -cw() * .2)) + "px"; p.style.bottom = (sa + up) + "px"; p.style.transform = `rotate(${dir > 0 ? 90 : -90}deg)`; document.body.appendChild(p); setTimeout(() => p.remove(), 3000); }
+      const hp = hopT >= 0 ? (t - hopT) / .5 : 1, hy = hp < 1 ? -hopH * Math.sin(Math.PI * hp) : 0;
+      cat.style.transform = `translate(${(x - cw() / 2).toFixed(1)}px,${(y - G * k + hy).toFixed(1)}px)`;
+      sayEl.style.left = Math.max(120 - (x - cw() / 2), Math.min(innerWidth - 120 - (x - cw() / 2), cw() / 2)) + "px";
       g.setTransform(dpr * k * dir, 0, 0, dpr * k, dir < 0 ? cv.width : 0, 0); draw(t, look * dir);
     }
     requestAnimationFrame(frame);
   }
   cv.addEventListener("pointerdown", e => {
-    if (busy) return; e.stopPropagation(); e.preventDefault(); pets++; hop(); try{ navigator.vibrate && navigator.vibrate(15); }catch(_){}
-    if (pets % 5 === 0){ say("Purrr. Don't tell anyone."); for (let i = 0; i < 5; i++){ const h = document.createElement("span"); h.className = "catHeart"; h.textContent = "💛"; h.style.left = (x + cw() / 2) + "px"; h.style.bottom = (60 + up) + "px"; h.style.setProperty("--dx", (Math.random() * 80 - 40) + "px"); h.style.animationDelay = i * .08 + "s"; document.body.appendChild(h); setTimeout(() => h.remove(), 1700); } }
+    if (busy) return; e.stopPropagation(); e.preventDefault(); pets++; if (mode !== "jump") hop(); try{ navigator.vibrate && navigator.vibrate(15); }catch(_){}
+    if (pets % 5 === 0){ say("Purrr. Don't tell anyone."); for (let i = 0; i < 5; i++){ const h = document.createElement("span"); h.className = "catHeart"; h.textContent = "💛"; h.style.left = x + "px"; h.style.top = (y - 70) + "px"; h.style.setProperty("--dx", (Math.random() * 80 - 40) + "px"); h.style.animationDelay = i * .08 + "s"; document.body.appendChild(h); setTimeout(() => h.remove(), 1700); } }
     else { li = (li + 1) % LINES.length; say(LINES[li]); }
-    target = null; after = null; clearToy(); set("sit", 3);
+    if (mode !== "jump"){ target = null; after = null; clearToy(); set("sit", 3); }
   });
+  // double-tap anywhere empty: a red dot appears, and no cat can ignore a red dot
   let tapT = 0;
   addEventListener("pointerdown", e => {
-    look = Math.max(-.9, Math.min(.9, (e.clientX - (x + cw() / 2)) / 160));
-    if (busy || e.target.closest("button,a,.shop,[data-poke],#radio,#fm,input,#cat")) return;
-    const t = now(); if (t - tapT < .45){ clearToy(); const d = document.createElement("span"); d.className = "catDot"; d.style.left = (e.clientX - 6) + "px"; d.style.bottom = `calc(${up + 10}px + env(safe-area-inset-bottom,0px))`; document.body.appendChild(d); toy = d; const right = e.clientX > x + cw() / 2; runTo(right ? e.clientX - cw() + 4 : e.clientX - 4, () => { hop(); setTimeout(() => { d.remove(); if (toy === d) toy = null; say(pick(["Got it. It's gone. As usual.", "I had it. It cheated.", "Next time, red dot. Next time."])); }, 380); set("sit", 3); }); }
+    look = Math.max(-.9, Math.min(.9, (e.clientX - x) / 160));
+    if (busy || mode === "jump" || e.target.closest("button,a,.shop,[data-poke],#radio,#fm,input,#cat")) return;
+    const t = now(); if (t - tapT < .45){ clearToy(); const d = document.createElement("span"); d.className = "catDot"; d.style.left = (e.clientX - 6) + "px"; d.style.top = (e.clientY - 6) + "px"; document.body.appendChild(d); toy = d; const cx = e.clientX, cy = e.clientY;
+      const chase = () => runTo(cx + (cx > x ? -cw() * .3 : cw() * .3), () => { hop(Math.max(36, Math.min(260, groundY() - cy))); setTimeout(() => { d.remove(); if (toy === d) toy = null; say(pick(["Got it. It's gone. As usual.", "I had it. It cheated.", "Next time, red dot. Next time."])); }, 380); set("sit", 3); });
+      if (perch) leapTo(null, chase); else chase(); }
     tapT = t;
   }, {passive:true});
-  const lane = document.getElementById("lane"); if (lane) lane.addEventListener("scroll", () => { const t = now(), v = Math.abs(lane.scrollTop - scY) / Math.max(.016, t - scT); scY = lane.scrollTop; scT = t; if (!busy && v > 4200 && t - startle > 6 && mode !== "run"){ startle = t; hop(); say(pick(["!", "Warn a cat first.", "Easy. I was mid-thought."]), 1.5); if (mode === "nap") set("sit", 2.5); } }, {passive:true});
+  const lane = document.getElementById("lane"); if (lane) lane.addEventListener("scroll", () => { const t = now(), v = Math.abs(lane.scrollTop - scY) / Math.max(.016, t - scT); scY = lane.scrollTop; scT = t; if (!busy && v > 4200 && t - startle > 6 && mode !== "run" && mode !== "jump"){ startle = t; hop(); say(pick(["!", "Warn a cat first.", "Easy. I was mid-thought."]), 1.5); if (mode === "nap") set("sit", 2.5); } }, {passive:true});
   addEventListener("pagehide", () => { try{ sessionStorage.setItem("lane-cat", JSON.stringify({x, dir})); }catch(_){} });
-  size(); x = Math.max(0, Math.min(W(), x)); set("walk", 6); requestAnimationFrame(frame);
-  window.__cat = {get s(){ return {x, dir, mode, pose:poseName, busy, k}; }, set, bored, runTo, force(r){ const o = Math.random; Math.random = () => r; try{ bored(); } finally { Math.random = o; } }};
+  size(); x = Math.max(cw() / 2, Math.min(innerWidth - cw() / 2, x)); y = groundY(); set("walk", 4); requestAnimationFrame(frame);
+  window.__cat = {get s(){ return {x:Math.round(x), y:Math.round(y), dir, mode, pose:poseName, busy, k, perch:perch ? (perch.id || perch.tagName + "." + (perch.className.baseVal != null ? perch.className.baseVal : perch.className)) : null}; }, set, bored, runTo, wander, leapTo, force(r){ const o = Math.random; Math.random = () => r; try{ bored(); } finally { Math.random = o; } }};
 })();

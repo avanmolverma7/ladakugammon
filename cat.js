@@ -17,7 +17,22 @@
 #catName button{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid #8a6a2a;background:linear-gradient(#e2c27a,#b88e3e);color:#1d1404;font:800 15px Nunito,system-ui,sans-serif;box-shadow:none}
 #catTreat{position:fixed;right:10px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:11;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;border:1px solid #c9a45c;background:rgba(14,24,50,.92);font-size:24px;line-height:1;box-shadow:0 8px 18px rgba(0,0,0,.5);touch-action:manipulation}
 #catTreat[hidden]{display:none}
-.catToy.treat{transition:top .7s cubic-bezier(.5,0,1,.6),transform .5s,opacity .5s;font-size:26px}
+#catFab{position:fixed;right:10px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:13;width:50px;height:50px;min-height:0;padding:0;border-radius:50%;border:1px solid #c9a45c;background:rgba(14,24,50,.94);font-size:24px;line-height:1;box-shadow:0 8px 18px rgba(0,0,0,.5);touch-action:manipulation}
+#catFab[hidden],#catTray[hidden]{display:none}
+#catTray{position:fixed;right:10px;bottom:calc(154px + env(safe-area-inset-bottom,0px));z-index:13;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#catTray button{position:static;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;border:1px solid #c9a45c;background:rgba(14,24,50,.94);font-size:23px;line-height:1;box-shadow:0 8px 18px rgba(0,0,0,.5);touch-action:manipulation}
+#catTray button.on{background:#a03058;border-color:#e8738f}
+#catCard{width:214px;padding:10px 12px;border-radius:16px;background:#f4ecdf;color:#231a0a;font:700 13px/1.3 Nunito,system-ui,sans-serif;box-shadow:0 8px 18px rgba(0,0,0,.5)}
+#catCard b{font:800 17px "Baloo 2",system-ui,sans-serif}
+#catCard .bar{height:8px;border-radius:9px;background:#d9cbb0;margin:5px 0;overflow:hidden}#catCard .bar i{display:block;height:100%;background:#d98b3d;border-radius:9px;transition:width .5s}
+#catCard .loot{font-size:19px;letter-spacing:1px;line-height:1.35;margin-top:4px}#catCard .loot s{text-decoration:none;opacity:.22;filter:grayscale(1)}
+#catLaser{position:fixed;inset:0;z-index:10;touch-action:none;cursor:crosshair}
+#catLaser:after{content:"Drag your finger. She hunts. Tap 🔦 to stop.";position:absolute;left:50%;top:86px;transform:translateX(-50%);width:max-content;max-width:90%;padding:5px 14px;border-radius:999px;background:rgba(7,11,24,.88);border:1px solid rgba(255,90,90,.6);color:#ffd9d9;font:700 13px Nunito,system-ui,sans-serif}
+.catBall{position:fixed;left:0;top:0;z-index:12;width:38px;height:38px;font-size:34px;line-height:38px;text-align:center;touch-action:none;cursor:grab;will-change:transform;-webkit-user-select:none;user-select:none}
+.catGift{position:fixed;z-index:12;font-size:30px;line-height:1;cursor:pointer;background:none;border:0;padding:6px;min-height:0;box-shadow:none;filter:drop-shadow(0 0 8px #f6d77c);animation:catGift .7s ease-in-out infinite alternate}@keyframes catGift{to{transform:translateY(-6px) scale(1.12)}}
+.catToy.treat{transition:top .7s cubic-bezier(.5,0,1,.6),transform .5s,opacity .5s;font-size:26px;width:34px;text-align:center}
+.catToy.treat svg{width:34px;height:34px;display:block}
+.catToy.treat small{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);width:max-content;padding:2px 8px;border-radius:999px;background:rgba(7,11,24,.85);color:#f0d79a;font:700 11px Nunito,system-ui,sans-serif}
 #catSay:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#f4ecdf}
 .paw{position:fixed;z-index:9;font-size:10px;pointer-events:none;opacity:.4;animation:pawFade 3s ease-out forwards}@keyframes pawFade{to{opacity:0}}
 .catHeart{position:fixed;z-index:12;font-size:18px;pointer-events:none;animation:catHeart 1.1s ease-out forwards}@keyframes catHeart{to{transform:translate(var(--dx),-70px) scale(1.4);opacity:0}}
@@ -116,7 +131,17 @@
     if (open > .18){ g.fillStyle = "#f6c945"; g.beginPath(); g.ellipse(ex, ey, 2.9, 3 * open, -.15, 0, 7); g.fill(); g.strokeStyle = INK; g.lineWidth = .9; g.stroke(); g.fillStyle = "#14100a"; g.beginPath(); g.ellipse(ex + .5 + look, ey, 1, 2.5 * open, 0, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(ex - .6, ey - 1.1, .65, 0, 7); g.fill(); }
     else { g.strokeStyle = INK; g.lineWidth = 1.2; g.beginPath(); g.moveTo(ex - 3, ey); g.quadraticCurveTo(ex, ey + 2.2, ex + 3, ey - .4); g.stroke(); }
     g.strokeStyle = "rgba(255,250,240,.85)"; g.lineWidth = .55; for (const o of [-2.5, 1, 4.5]){ g.beginPath(); g.moveTo(kx + 9.5, ky + 4); g.lineTo(kx + 22, ky + 3 + o); g.stroke(); }
+    acc(kx, ky);
     P.hx = hx; P.hy = hy0; P.sy = sy0;
+  }
+  // what she wears depends on how good friends you are
+  function acc(kx, ky){
+    const L = level(); if (L < 2) return;
+    const ax = P.sx + 5, ay = P.sy - 3, bx = kx - 2, by = ky + 3, a = Math.atan2(by - ay, bx - ax), nx = lerp(ax, bx, .6), ny = lerp(ay, by, .6), px = Math.sin(a), py = -Math.cos(a), sg = py > 0 ? 1 : -1;
+    g.strokeStyle = "#c8323c"; g.lineWidth = 3.4; g.lineCap = "round"; g.beginPath(); g.moveTo(nx + px * 7.2, ny + py * 7.2); g.lineTo(nx - px * 7.2, ny - py * 7.2); g.stroke();
+    g.fillStyle = "#f2bf45"; g.beginPath(); g.arc(nx + px * sg * 8.6, ny + py * sg * 8.6, 2.4, 0, 7); g.fill(); g.strokeStyle = "#8a6212"; g.lineWidth = .7; g.stroke();
+    if (L >= 4 && document.body.classList.contains("onAir")){ g.fillStyle = "#111"; g.beginPath(); g.roundRect(kx - .2, ky - 5.6, 8.2, 5.6, 2); g.fill(); g.strokeStyle = "#111"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(kx, ky - 3.6); g.lineTo(kx - 8, ky - 5); g.stroke(); g.fillStyle = "rgba(255,255,255,.5)"; g.fillRect(kx + 1.4, ky - 4.6, 2.2, 1); }
+    if (L >= 5){ g.fillStyle = "#f2bf45"; g.strokeStyle = "#a8791a"; g.lineWidth = .8; g.beginPath(); g.moveTo(kx - 5, ky - 10); g.lineTo(kx - 6, ky - 17.5); g.lineTo(kx - 2.6, ky - 14); g.lineTo(kx, ky - 19); g.lineTo(kx + 2.6, ky - 14); g.lineTo(kx + 6, ky - 17.5); g.lineTo(kx + 5, ky - 10); g.closePath(); g.fill(); g.stroke(); g.fillStyle = "#c8323c"; g.beginPath(); g.arc(kx, ky - 12.4, 1.1, 0, 7); g.fill(); }
   }
   const blink = t => { const m = t % 4.3; return m > 4.1 ? Math.abs(m - 4.2) / .1 : 1; };
 
@@ -131,7 +156,7 @@
   const nameForm = cat.querySelector("#catName"), treatBtn = document.createElement("button"); treatBtn.id = "catTreat"; treatBtn.type = "button"; treatBtn.textContent = "🐟"; treatBtn.setAttribute("aria-label", "Give the cat a treat"); treatBtn.hidden = true; document.body.appendChild(treatBtn);
   const cw = () => LW * k;
   const isBusy = () => page !== "home" || !document.body.classList.contains("onLane");
-  function size(){ busy = isBusy(); const nk = busy ? .6 : .92, nd = Math.min(3, window.devicePixelRatio || 1); cat.classList.toggle("busy", busy); treatBtn.hidden = busy; if (nk === k && nd === dpr) return; k = nk; dpr = nd; cv.width = Math.round(LW * k * dpr); cv.height = Math.round(LH * k * dpr); cv.style.width = LW * k + "px"; cv.style.height = LH * k + "px"; }
+  function size(){ busy = isBusy(); const nk = busy ? .6 : .92, nd = Math.min(3, window.devicePixelRatio || 1); cat.classList.toggle("busy", busy); fab.hidden = busy; if (busy && !tray.hidden) closeTray(); if (nk === k && nd === dpr) return; k = nk; dpr = nd; cv.width = Math.round(LW * k * dpr); cv.height = Math.round(LH * k * dpr); cv.style.width = LW * k + "px"; cv.style.height = LH * k + "px"; }
   const groundY = () => innerHeight - 2 - sa - up;
   const okRect = r => r.width >= 56 && r.top > 84 && r.top < groundY() - 46 && r.right > 46 && r.left < innerWidth - 46;
   function surface(){ if (perch){ const r = perch.getBoundingClientRect(); return {y:r.top + 1, lo:Math.max(r.left + 12, 20), hi:Math.min(r.right - 12, innerWidth - 20), r}; } return {y:groundY(), lo:cw() * .5, hi:innerWidth - cw() * .5}; }
@@ -152,6 +177,7 @@
   function clearToy(){ if (toy){ const t = toy; toy = null; t.style.opacity = 0; setTimeout(() => t.remove(), 700); } }
   function putToy(e, cls){ clearToy(); const t = document.createElement("span"); t.className = "catToy " + (cls || ""); t.textContent = e; const tx = x < innerWidth / 2 ? x + 110 + Math.random() * 50 : x - 150 - Math.random() * 50; t.style.left = Math.max(8, Math.min(innerWidth - 54, tx)) + "px"; t.style.bottom = (sa + up + 3) + "px"; document.body.appendChild(t); toy = t; return parseFloat(t.style.left); }
   function bored(){
+    if (!busy && !perch && !gift && level() >= 3 && Math.random() < .14) return bring();
     const r = Math.random();
     if (r < .18) set("sit", 3 + Math.random() * 3);
     else if (r < .30) set("sit", 3.4, "groom");
@@ -169,16 +195,17 @@
       let v = 0;
       if (mode === "held"){ x = Math.max(20, Math.min(innerWidth - 20, x)); }
       else if (mode === "fall"){
-        vy += 2400 * dt; const py = y; y += vy * dt; let by = groundY(), bel = null;
+        vy += 2400 * dt; const py = y; y += vy * dt; x += fvx * dt; if (x < 24){ x = 24; fvx = Math.abs(fvx) * .6; bonk(); } else if (x > innerWidth - 24){ x = innerWidth - 24; fvx = -Math.abs(fvx) * .6; bonk(); } if (y < 96 && vy < 0) vy = -vy * .4; if (Math.abs(fvx) > 30) dir = fvx > 0 ? 1 : -1; let by = groundY(), bel = null;
         document.querySelectorAll(PERCHES).forEach(el => { const r = el.getBoundingClientRect(); if (okRect(r) && x > r.left + 12 && x < r.right - 12 && r.top + 1 >= py - 2 && r.top + 1 < by){ const hit = document.elementFromPoint(x, r.top + 3); if (hit && (hit === el || el.contains(hit) || hit.contains(el) || cat.contains(hit))){ by = r.top + 1; bel = el; } } });
-        if (y >= by){ y = by; perch = bel; if (bel) lx = x - bel.getBoundingClientRect().left; set("sit", 2.6); hop(10); try{ navigator.vibrate && navigator.vibrate(20); }catch(_){} say(pick(["Rude.", "I meant to do that.", "Landed it. Obviously.", "We will not speak of this.", name ? name + " does not get carried." : "I do not get carried."])); }
+        if (y >= by){ y = by; fvx = 0; bonk(); perch = bel; if (bel) lx = x - bel.getBoundingClientRect().left; set("sit", 2.6); hop(10); try{ navigator.vibrate && navigator.vibrate(20); }catch(_){} say(pick(["Rude.", "I meant to do that.", "Landed it. Obviously.", "We will not speak of this.", name ? name + " does not get carried." : "I do not get carried."])); }
       }
       else if (mode === "jump" && jump){
         const p = Math.min(1, (t - jump.t0) / jump.dur); let tx2, ty2;
         if (jump.el){ const r = jump.el.getBoundingClientRect(); tx2 = r.left + jump.tl; ty2 = r.top + 1; } else { tx2 = jump.gx; ty2 = groundY(); }
         const e2 = p * p * (3 - 2 * p), arc = Math.max(46, Math.abs(ty2 - jump.y0) * .3); x = lerp(jump.x0, tx2, e2); y = lerp(jump.y0, ty2, e2) - arc * Math.sin(Math.PI * p); if (Math.abs(tx2 - jump.x0) > 4) dir = tx2 > jump.x0 ? 1 : -1;
         if (p >= 1){ const j = jump; jump = null; perch = j.el && j.el.isConnected && okRect(j.el.getBoundingClientRect()) ? j.el : null; if (perch) lx = j.tl; y = surface().y; if (j.then) j.then(); else Math.random() < .5 ? set("sit", 2.5 + Math.random() * 3) : set("walk", 4 + Math.random() * 5); }
-      } else {
+      } else if (playStep(t, dt)){ v = chaseV; }
+      else {
         if (perch){ const r = perch.isConnected ? perch.getBoundingClientRect() : null; if (!r || !okRect(r) || r.left + lx < -30 || r.left + lx > innerWidth + 30){ leapTo(null); } else x = r.left + lx; }
         if (mode !== "jump"){
           const s = surface(); y = s.y;
@@ -200,7 +227,7 @@
   }
   function hearts(n){ for (let i = 0; i < (n || 5); i++){ const h = document.createElement("span"); h.className = "catHeart"; h.textContent = "💛"; h.style.left = x + "px"; h.style.top = (y - 70) + "px"; h.style.setProperty("--dx", (Math.random() * 80 - 40) + "px"); h.style.animationDelay = i * .08 + "s"; document.body.appendChild(h); setTimeout(() => h.remove(), 1700); } }
   function pet(){
-    pets++; if (mode !== "jump") hop(); try{ navigator.vibrate && navigator.vibrate(pets % 5 === 0 ? [20, 40, 20, 40, 20] : 15); }catch(_){}
+    pets++; if (pets % 2) meow(); if (now() - petLoveT > 2){ petLoveT = now(); addLove(1); } if (mode !== "jump") hop(); try{ navigator.vibrate && navigator.vibrate(pets % 5 === 0 ? [20, 40, 20, 40, 20] : 15); }catch(_){}
     if (mode !== "jump"){ target = null; after = null; clearToy(); set("sit", 3); }
     if (!name && pets === 3){ sayEl.classList.remove("on"); nameForm.hidden = false; set("sit", 60); return; }
     if (mode === "sit" && poseName === "nap") say("I was asleep. This had better be food.");
@@ -215,14 +242,23 @@
   cv.addEventListener("pointermove", e => {
     if (!drag || e.pointerId !== drag.id) return;
     if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 9){ drag.moved = true; nameForm.hidden = true; perch = null; jump = null; target = null; after = null; clearToy(); set("held", 999, "dangle"); say(pick(["Put. Me. Down.", "This is undignified.", "I have claws, you know.", "Fine. Carry me. Slowly."]), 2.2); }
-    if (drag.moved){ if (Math.abs(e.clientX - x) > 3) dir = e.clientX > x ? 1 : -1; x = e.clientX; y = e.clientY + G * k * .45; }
+    if (drag.moved){ if (Math.abs(e.clientX - x) > 3) dir = e.clientX > x ? 1 : -1; x = e.clientX; y = e.clientY + G * k * .45; (drag.h = drag.h || []).push([x, y, now()]); if (drag.h.length > 6) drag.h.shift(); }
   });
-  const letGo = e => { if (!drag || (e && e.pointerId !== drag.id)) return; const d = drag; drag = null; if (!d.moved){ pet(); return; } vy = 0; set("fall", 9, "leap"); };
+  const letGo = e => { if (!drag || (e && e.pointerId !== drag.id)) return; const d = drag; drag = null; if (!d.moved){ pet(); return; } vy = 0; fvx = 0; const h = d.h || []; if (h.length > 1){ const a = h[0], b = h[h.length - 1], tt = Math.max(.03, b[2] - a[2]); fvx = Math.max(-1700, Math.min(1700, (b[0] - a[0]) / tt)); vy = Math.max(-1900, Math.min(1500, (b[1] - a[1]) / tt)); } if (Math.hypot(fvx, vy) > 900){ say(pick(["WHEEE. I mean: how dare you.", "I can fly. I choose not to.", "Again. No. Yes. Again."]), 2.2); meow(); } set("fall", 9, "leap"); };
   cv.addEventListener("pointerup", letGo); cv.addEventListener("pointercancel", letGo);
-  // treats: tap the fish and one drops from the sky
+  // treats: fish, and a Gujarati farsan plate, because of where she lives
+  const TREATS = [
+    {n:"ઢોકળા · dhokla", l:["Spongy. Suspicious. More.", "It bounced. I respect that."], svg:'<path d="M9 8q7-5 14 0" stroke="#3f8a3a" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="5" y="9" width="22" height="16" rx="3" fill="#f2cf4a" stroke="#b8922a"/><g fill="#3a2a12"><circle cx="11" cy="14" r="1.2"/><circle cx="18" cy="12.5" r="1.2"/><circle cx="22" cy="18" r="1.2"/><circle cx="13" cy="20.5" r="1.2"/></g>'},
+    {n:"fish", e:"🐟", l:["More.", "Acceptable.", "You may continue."]},
+    {n:"જલેબી · jalebi", l:["Sticky whiskers. Worth it.", "Sweet. Like me, on a good day."], svg:'<g fill="none" stroke="#f08a1c" stroke-width="3.4" stroke-linecap="round"><circle cx="16" cy="16" r="3"/><path d="M16 9a7 7 0 1 1-7 7"/><path d="M9 16A11 11 0 1 0 20 5.6"/></g>'},
+    {n:"ફાફડા · fafda", l:["Fafda without jalebi? Amateur.", "Sunday morning energy."], svg:'<g fill="none" stroke="#e9c25a" stroke-width="4.2" stroke-linecap="round"><path d="M5 9q5.5-4 11 0t11 0"/><path d="M5 16q5.5-4 11 0t11 0"/><path d="M5 23q5.5-4 11 0t11 0"/></g><path d="M22 27q4-2 6-7" stroke="#3f8a3a" stroke-width="2.6" fill="none" stroke-linecap="round"/>'},
+    {n:"ખાખરા · khakhra", l:["Crunch level: excellent.", "It broke. That's your fault."], svg:'<circle cx="16" cy="16" r="12.5" fill="#d6a05a" stroke="#8a5a22"/><g fill="#8a5a22"><circle cx="11" cy="12" r="1.6"/><circle cx="20" cy="10" r="1.2"/><circle cx="21" cy="19" r="1.8"/><circle cx="12" cy="21" r="1.3"/><circle cx="16" cy="15.5" r="1"/></g>'},
+    {n:"થેપલા · thepla", l:["Travel food. Am I going somewhere?", "Pack six. For the road."], svg:'<circle cx="16" cy="16" r="12.5" fill="#dcae45" stroke="#9a6f1f"/><g fill="#4f8a35"><circle cx="10" cy="13" r="1.2"/><circle cx="15" cy="9" r="1.1"/><circle cx="21" cy="13" r="1.3"/><circle cx="19" cy="21" r="1.2"/><circle cx="12" cy="20" r="1.2"/></g><g fill="#8a5a22"><circle cx="16" cy="16" r="1.7"/><circle cx="23" cy="18" r="1.1"/></g>'},
+    {n:"ખાંડવી · khandvi", l:["It unrolled. I'm not sorry.", "Slippery. Elegant. Gone."], svg:'<g fill="#f2cf4a" stroke="#b8922a"><circle cx="9" cy="18" r="6"/><circle cx="23" cy="18" r="6"/><circle cx="16" cy="13" r="6"/></g><g fill="none" stroke="#b8922a" stroke-width="1.2"><path d="M16 13a2.5 2.5 0 1 1-2.5 2"/><path d="M9 18a2.5 2.5 0 1 1-2.5 2"/><path d="M23 18a2.5 2.5 0 1 1-2.5 2"/></g><g fill="#3a2a12"><circle cx="14" cy="9" r="1"/><circle cx="20" cy="14" r="1"/></g>'}
+  ]; let treatI = Math.floor(Math.random() * 7);
   treatBtn.addEventListener("click", () => {
-    if (busy || mode === "held" || mode === "fall") return; clearToy(); const f = document.createElement("span"); f.className = "catToy treat"; f.textContent = pick(["🐟", "🍤", "🧀", "🥛"]); const fx = 24 + Math.random() * (innerWidth - 80); f.style.left = fx + "px"; f.style.top = "70px"; document.body.appendChild(f); toy = f; requestAnimationFrame(() => { f.style.top = (groundY() - 32) + "px"; });
-    const eat = () => { if (toy !== f) return; dir = fx + 13 > x ? 1 : -1; set("sit", 2.4, "groom"); setTimeout(() => { if (toy !== f) return; f.style.transform = "scale(0)"; f.style.opacity = 0; toy = null; setTimeout(() => f.remove(), 600); treats++; try{ localStorage.setItem("lane-cat-treats", treats); }catch(_){} if (treats % 5 === 0){ say("Okay. We're friends. Tell no one."); hearts(); } else say(pick(["More.", "Acceptable.", "You may continue.", "I've had better. Another.", "Crunchy. Approved."])); }, 1200); };
+    if (busy || mode === "held" || mode === "fall") return; clearToy(); const f = document.createElement("span"); f.className = "catToy treat"; const tr = TREATS[treatI++ % TREATS.length]; f.innerHTML = (tr.svg ? `<svg viewBox="0 0 32 32">${tr.svg}</svg>` : tr.e) + `<small>${tr.n}</small>`; const fx = 24 + Math.random() * (innerWidth - 84); f.style.left = fx + "px"; f.style.top = "70px"; document.body.appendChild(f); toy = f; requestAnimationFrame(() => { f.style.top = (groundY() - 36) + "px"; });
+    const eat = () => { if (toy !== f) return; dir = fx + 17 > x ? 1 : -1; set("sit", 2.4, "groom"); setTimeout(() => { if (toy !== f) return; f.style.transform = "scale(0)"; f.style.opacity = 0; toy = null; setTimeout(() => f.remove(), 600); treats++; chirp(); addLove(3); try{ localStorage.setItem("lane-cat-treats", treats); }catch(_){} if (treats % 6 === 0){ say("Okay. We're friends. Tell no one."); hearts(); } else say(pick(tr.l)); }, 1200); };
     const go = () => runTo(fx + 13 + (fx + 13 > x ? -cw() * .34 : cw() * .34), eat);
     say(pick(["Is that for me?", "Finally.", "Mine."]), 1.2); setTimeout(() => { if (toy !== f) return; if (mode === "jump") return void (jump.then = go); perch ? leapTo(null, go) : go(); }, 450);
   });
@@ -249,6 +285,71 @@
   }, {passive:true});
   const lane = document.getElementById("lane"); if (lane) lane.addEventListener("scroll", () => { const t = now(), v = Math.abs(lane.scrollTop - scY) / Math.max(.016, t - scT); scY = lane.scrollTop; scT = t; if (!busy && v > 4200 && t - startle > 6 && mode !== "run" && mode !== "jump"){ startle = t; hop(); say(pick(["!", "Warn a cat first.", "Easy. I was mid-thought."]), 1.5); if (mode === "nap") set("sit", 2.5); } }, {passive:true});
   addEventListener("pagehide", () => { try{ sessionStorage.setItem("lane-cat", JSON.stringify({x, dir})); }catch(_){} });
+  /* ---------- toys, sounds, friendship and loot ---------- */
+  let AC = null, muted = false, love = 0, loot = [], ball = null, laser = null, dot = null, batT = 0, idleBats = 0, chaseV = 0, fvx = 0, petLoveT = -9, gift = null, pounces = 0;
+  try{ love = +(localStorage.getItem("lane-cat-love") || 0); loot = JSON.parse(localStorage.getItem("lane-cat-loot") || "[]"); muted = localStorage.getItem("lane-cat-mute") === "1"; }catch(_){}
+  const LV = [0, 8, 22, 45, 80, 130], PERK = ["", "", "She put her collar on for you.", "She'll start bringing you things.", "Sunglasses when the radio's on.", "A crown. She insisted.", "Maximum cat. There is nothing higher."];
+  const LOOT = [["🧦", "A sock. Singular."], ["🪲", "It was alive. Briefly."], ["🍺", "A bottle cap. From the bar floor."], ["🎲", "The Computer's lucky die. Was."], ["🌸", "From the lotus pond. Don't tell the lotus."], ["🔑", "The Thar's spare key. Relax."], ["🪶", "The bird is fine. Probably."], ["🍪", "Half a biscuit. I had the other half."], ["🪙", "Found in an auto. Finders keepers."], ["📎", "Shiny."], ["🦴", "Not mine. I don't know whose."], ["🧸", "I've had this since I was small. Keep it safe."]];
+  function level(){ let n = 1; for (let i = 1; i < LV.length; i++) if (love >= LV[i]) n = i + 1; return n; }
+  function tone(f0, f1, d, vol, type){ if (muted) return; try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), v = AC.createGain(), t = AC.currentTime; o.type = type || "triangle"; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(vol || .06, t + .03); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v).connect(AC.destination); o.start(t); o.stop(t + d + .02); }catch(_){} }
+  function meow(){ tone(640, 1020, .15, .05); setTimeout(() => tone(1020, 580, .3, .05), 140); }
+  function chirp(){ tone(900, 1500, .1, .045); }
+  function bonk(){ tone(210, 110, .1, .07, "sine"); }
+  function addLove(n){ const a = level(); love += n; try{ localStorage.setItem("lane-cat-love", love); }catch(_){} const b = level(); if (b > a) setTimeout(() => { say(`Friendship level ${b}. ${PERK[b]}`, 4.2); hearts(8); chirp(); setTimeout(chirp, 140); setTimeout(chirp, 280); }, 900); card(); }
+  // the paw button opens her things
+  const mk = (tag, id, txt, label) => { const e = document.createElement(tag); if (id) e.id = id; if (txt) e.textContent = txt; if (tag === "button"){ e.type = "button"; e.setAttribute("aria-label", label || ""); } return e; };
+  const fab = mk("button", "catFab", "🐾", "Play with the cat"), tray = mk("div", "catTray"), cardEl = mk("div", "catCard"), yarnBtn = mk("button", "", "🧶", "Throw a ball of yarn"), laserBtn = mk("button", "", "🔦", "Laser pointer"), muteBtn = mk("button", "", muted ? "🔕" : "🔔", "Cat sounds on or off");
+  fab.hidden = true; tray.hidden = true; treatBtn.hidden = false; tray.append(cardEl, muteBtn, laserBtn, yarnBtn, treatBtn); document.body.append(tray, fab);
+  function card(){ const L = level(), lo = LV[L - 1], hi = LV[L] || lo, pc = L >= LV.length ? 100 : Math.round((love - lo) / (hi - lo) * 100); cardEl.innerHTML = `<b></b> · friendship level ${L}<div class="bar"><i style="width:${pc}%"></i></div>${L >= LV.length ? PERK[L] : "Next: " + PERK[L + 1]}<div class="loot">${LOOT.map(l => loot.includes(l[0]) ? l[0] : `<s>${l[0]}</s>`).join("")}</div>Things she's brought you: ${loot.length} of ${LOOT.length}`; cardEl.querySelector("b").textContent = name || "The cat"; }
+  function closeTray(){ tray.hidden = true; if (laser) toggleLaser(); }
+  fab.addEventListener("click", () => { if (tray.hidden){ card(); tray.hidden = false; } else tray.hidden = true; });
+  muteBtn.addEventListener("click", () => { muted = !muted; muteBtn.textContent = muted ? "🔕" : "🔔"; try{ localStorage.setItem("lane-cat-mute", muted ? "1" : "0"); }catch(_){} if (!muted) meow(); });
+  // yarn: a real ball. Throw it; she bats it back.
+  function toggleBall(){
+    if (ball){ ball.el.remove(); ball = null; yarnBtn.classList.remove("on"); return; }
+    const e = mk("span"); e.className = "catBall"; e.textContent = "🧶"; document.body.appendChild(e); ball = {el:e, x:innerWidth / 2, y:130, vx:(Math.random() - .5) * 360, vy:0, held:false, thrown:true, h:[]}; yarnBtn.classList.add("on"); idleBats = 0; say("Oh. OH. Is that yarn.", 1.6);
+    e.addEventListener("pointerdown", ev => { ev.preventDefault(); ev.stopPropagation(); ball.held = true; ball.h = []; try{ e.setPointerCapture(ev.pointerId); }catch(_){} });
+    e.addEventListener("pointermove", ev => { if (!ball || !ball.held) return; ball.x = ev.clientX; ball.y = ev.clientY; ball.h.push([ball.x, ball.y, now()]); if (ball.h.length > 6) ball.h.shift(); });
+    const up = () => { if (!ball || !ball.held) return; ball.held = false; const h = ball.h; ball.vx = ball.vy = 0; if (h.length > 1){ const a = h[0], b = h[h.length - 1], tt = Math.max(.03, b[2] - a[2]); ball.vx = Math.max(-1800, Math.min(1800, (b[0] - a[0]) / tt)); ball.vy = Math.max(-1900, Math.min(1500, (b[1] - a[1]) / tt)); } ball.thrown = true; idleBats = 0; };
+    e.addEventListener("pointerup", up); e.addEventListener("pointercancel", up);
+  }
+  yarnBtn.addEventListener("click", toggleBall);
+  function ballStep(dt){
+    if (!ball) return; const b = ball, r = 19, gy = groundY() - r;
+    if (!b.held){ b.vy += 1900 * dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.y > gy){ b.y = gy; if (b.vy > 140){ b.vy *= -.55; } else b.vy = 0; b.vx *= Math.max(0, 1 - 2.4 * dt); } if (b.x < r){ b.x = r; b.vx = Math.abs(b.vx) * .7; } else if (b.x > innerWidth - r){ b.x = innerWidth - r; b.vx = -Math.abs(b.vx) * .7; } if (b.y < 70 && b.vy < 0) b.vy = -b.vy * .5; }
+    b.el.style.transform = `translate(${(b.x - r).toFixed(1)}px,${(b.y - r).toFixed(1)}px) rotate(${(b.x * 2.4).toFixed(0)}deg)`;
+  }
+  // laser: while it's on, your finger is the red dot
+  function toggleLaser(){
+    if (laser){ laser.remove(); laser = null; if (dot){ dot.el.remove(); dot = null; } laserBtn.classList.remove("on"); return; }
+    laser = mk("div", "catLaser"); document.body.appendChild(laser); laserBtn.classList.add("on"); if (ball) toggleBall();
+    const mv = e => { if (!dot){ const d = mk("span"); d.className = "catDot"; document.body.appendChild(d); dot = {el:d, x:0, y:0}; } dot.x = e.clientX; dot.y = e.clientY; dot.el.style.left = (dot.x - 6) + "px"; dot.el.style.top = (dot.y - 6) + "px"; }, end = () => { if (dot){ dot.el.remove(); dot = null; } };
+    laser.addEventListener("pointerdown", e => { e.preventDefault(); try{ laser.setPointerCapture(e.pointerId); }catch(_){} mv(e); }); laser.addEventListener("pointermove", e => { if (dot) mv(e); }); laser.addEventListener("pointerup", end); laser.addEventListener("pointercancel", end);
+  }
+  laserBtn.addEventListener("click", toggleLaser);
+  // if there is something to hunt, she hunts it
+  function playStep(t, dt){
+    ballStep(dt);
+    if (busy || mode === "held" || mode === "fall" || mode === "jump" || !nameForm.hidden) return false;
+    let tx = null, ty = 0, kind = null;
+    if (dot){ tx = dot.x; ty = dot.y; kind = "dot"; } else if (ball && !ball.held && (Math.hypot(ball.vx, ball.vy) > 40 || idleBats < 3)){ tx = ball.x; ty = ball.y; kind = "ball"; }
+    if (!kind){ if (mode === "chase"){ set("sit", 2.5); if (ball && idleBats >= 3) say(pick(["Your turn. I'm not a dog.", "Throw it properly this time.", "I'll wait."]), 2.4); } return false; }
+    if (perch){ leapTo(null); return true; }
+    if (mode !== "chase"){ target = null; after = null; clearToy(); set("chase", 999, "run"); }
+    const s = surface(), d = tx - x; y = s.y;
+    if (Math.abs(d) > cw() * .28){ dir = d > 0 ? 1 : -1; chaseV = 215; x = Math.max(s.lo, Math.min(s.hi, x + dir * chaseV * dt)); poseName = "run"; } else { chaseV = 0; poseName = "sit"; }
+    if (Math.abs(d) < cw() * .45 && t > batT && !(hopT >= 0 && t - hopT < .5)){
+      if (kind === "ball" && ball.y > groundY() - 96){ batT = t + .55; if (ball.thrown){ ball.thrown = false; addLove(1); } else idleBats++; ball.vx = (Math.random() < .5 ? -1 : 1) * (260 + Math.random() * 360); ball.vy = -(540 + Math.random() * 380); hop(26); chirp(); }
+      else if (kind === "dot"){ batT = t + .7; hop(Math.max(30, Math.min(300, groundY() - ty))); if (++pounces % 4 === 0){ addLove(1); chirp(); } }
+    }
+    return true;
+  }
+  function bring(){
+    const left = LOOT.filter(l => !loot.includes(l[0])), it = left.length ? pick(left) : pick(LOOT), b = mk("button", "", it[0], "Take what the cat brought"); b.className = "catGift";
+    b.style.left = Math.max(8, Math.min(innerWidth - 52, x + dir * cw() * .5 - 20)) + "px"; b.style.top = (groundY() - 46) + "px"; document.body.appendChild(b); gift = b; set("sit", 6); say("I brought you this. Tap it.", 3.6); chirp();
+    const gone = setTimeout(() => { if (gift === b){ b.remove(); gift = null; } }, 20000);
+    b.addEventListener("click", () => { clearTimeout(gone); b.remove(); gift = null; if (!loot.includes(it[0])){ loot.push(it[0]); try{ localStorage.setItem("lane-cat-loot", JSON.stringify(loot)); }catch(_){} } say(it[1], 3.8); hearts(3); addLove(2); });
+  }
   size(); x = Math.max(cw() / 2, Math.min(innerWidth - cw() / 2, x)); y = groundY(); set("walk", 4); requestAnimationFrame(frame);
-  window.__cat = {get s(){ return {x:Math.round(x), y:Math.round(y), dir, mode, pose:poseName, busy, k, perch:perch ? (perch.id || perch.tagName + "." + (perch.className.baseVal != null ? perch.className.baseVal : perch.className)) : null}; }, set, bored, runTo, wander, leapTo, force(r){ const o = Math.random; Math.random = () => r; try{ bored(); } finally { Math.random = o; } }};
+  window.__cat = {toggleBall, toggleLaser, addLove, bring, get love(){ return love; }, get ball(){ return ball; }, get s(){ return {x:Math.round(x), y:Math.round(y), dir, mode, pose:poseName, busy, k, perch:perch ? (perch.id || perch.tagName + "." + (perch.className.baseVal != null ? perch.className.baseVal : perch.className)) : null}; }, set, bored, runTo, wander, leapTo, force(r){ const o = Math.random; Math.random = () => r; try{ bored(); } finally { Math.random = o; } }};
 })();

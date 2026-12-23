@@ -34,6 +34,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #map{position:fixed;left:12px;top:calc(140px + env(safe-area-inset-top,0px));width:92px;height:133px;border-radius:14px;pointer-events:none}
 #confWrap span{display:block;font-size:9px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--brass-hi)}
 #bar{height:8px;border-radius:999px;background:rgba(191,215,242,.2);overflow:hidden;margin-top:3px}
+#gbar{height:8px;border-radius:999px;background:rgba(191,215,242,.2);overflow:hidden;margin-top:3px}#gbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f39a1e,#e8443a);transition:width .3s}
+#map{top:calc(172px + env(safe-area-inset-top,0px)) !important}
+#rage{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 30px rgba(232,68,58,.75);opacity:0;transition:opacity .4s;z-index:2}#rage.on{opacity:1}
 #bar i{display:block;height:100%;width:20%;background:linear-gradient(90deg,#c9a45c,#f0d79a);transition:width .4s}
 .ctl{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:flex-end}
 #steer{left:12px}#pedals{right:12px}
@@ -63,6 +66,16 @@ button{font:inherit;font-weight:800;color:var(--ivory);border-radius:20px;cursor
 #sheet .big{font-family:Caveat,cursive;font-size:30px;color:var(--brass-hi);line-height:1.1}
 #sheet ul{margin:0;padding-left:18px;font-size:15px;font-weight:600;color:var(--ivory);line-height:1.5}
 #sheet button{min-height:54px;font-size:18px;background:linear-gradient(#e2c27a,#b88e3e);color:#1d1404;border:1px solid #8a6a2a}
+.pit{display:flex;flex-direction:column;gap:12px}
+.pit .scene{font-size:64px;text-align:center;line-height:1.1;min-height:74px}
+.pit .bar{height:22px;border-radius:999px;background:#0b1226;border:1px solid #33457a;position:relative;overflow:hidden}
+.pit .bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#c9a45c,#f0d79a)}
+.pit .bar u{position:absolute;top:0;bottom:0;background:rgba(47,138,90,.55);border-left:2px solid #3fae74;border-right:2px solid #3fae74}
+.pit .note{font-family:Caveat,cursive;font-size:26px;color:var(--brass-hi);min-height:32px;text-align:center;line-height:1.1}
+.pit .opts{display:flex;flex-direction:column;gap:8px}
+#sheet .pit button.alt,#sheet button.alt{background:linear-gradient(#1c2c5a,#14224a);color:var(--ivory);border:1px solid #33457a;font-size:16px;min-height:48px}
+.pit .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pit .big2{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:40px;text-align:center;color:var(--ivory);line-height:1}
 #stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #stats div{background:#0b1226;border-radius:14px;padding:10px 6px;text-align:center;font-size:12px;font-weight:800;color:var(--sky)}
 #stats b{display:block;font-family:"Baloo 2",sans-serif;font-size:26px;color:var(--brass-hi);line-height:1}
@@ -74,10 +87,11 @@ button{font:inherit;font-weight:800;color:var(--ivory);border-radius:20px;cursor
 <canvas id="c"></canvas>
 <div id="top"><a id="back" class="glass" href="./" aria-label="Back to the lane">‹</a>
   <div id="trip" class="glass"><div id="place">Sector 1, Gandhinagar</div><div id="route"><i></i><b style="left:15%"></b><b style="left:53.8%"></b></div><div id="km"><span id="kmNow">0.0 km</span><span id="onRoad">Ahmedabad · 26 km</span></div></div></div>
-<div id="confWrap" class="glass"><span>Confidence</span><div id="bar"><i></i></div></div>
+<div id="confWrap" class="glass"><span>Confidence</span><div id="bar"><i></i></div><span style="margin-top:5px">Gussa <b id="gIcon">🍵</b></span><div id="gbar"><i></i></div></div>
 <div id="limit">50</div>
 <canvas id="map" class="glass" width="208" height="300"></canvas>
-<div id="side"><button id="view" class="glass" aria-label="Change view">👁</button><button id="honk" class="glass" aria-label="Honk">📯</button><button id="music" class="glass" aria-label="Car radio">🎵</button></div>
+<div id="side"><button id="view" class="glass" aria-label="Change view">👁</button><button id="honk" class="glass" aria-label="Honk">📯</button><button id="music" class="glass" aria-label="Car radio">🎵</button><button id="rant" class="glass" aria-label="Rant">🤬</button></div>
+<div id="rage"></div>
 <div id="radio" class="glass" hidden><div id="rf"><div id="ytp"></div></div><div id="rrow"><button id="stP">ਪੰਜਾਬੀ · Punjabi</button><button id="stC">Coke Studio</button></div><div id="np">Pick a station</div><div id="rrow2"><button id="rPlay" aria-label="Play or pause">▶</button><button id="rNext" aria-label="Next song">⏭</button><button id="rHide">Tuck away</button></div></div>
 <div id="say" class="glass"></div>
 <div id="dash" class="glass"><div id="spd">0</div><small>KM/H</small><div id="meta"><span id="gear">P</span><span id="batt">⚡ 86%</span><span id="range">248 km</span></div></div>
@@ -258,27 +272,99 @@ function fun(dt){
   jolt = Math.max(0, jolt - dt * 1.4);
 }
 
+
+/* ---------- pit stops: the drive pauses for a quick bit of fun, then carries on ---------- */
+function stall(text, col){ const g = new THREE.Group(); g.add(box(3.4, 1.1, 1.8, M(col), 0, .9, 0)); g.add(wheel(-1.2, .4, .95, .4, .12)); g.add(wheel(1.2, .4, .95, .4, .12)); for (const x of [-1.6, 1.6]) g.add(box(.1, 2.4, .1, M(0x555a66), x, 2.2, .8)); g.add(box(3.8, .12, 2.4, M(0xf4ecdf), 0, 3.4, .4)); for (let i = 0; i < 6; i++) g.add(box(.62, .14, 2.42, M(i % 2 ? col : 0xf4ecdf), -1.58 + i * .63, 3.42, .4));
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1), new THREE.MeshBasicMaterial({map:label(text, 320, 90, "#0b1226", "#f0d79a", 34)})); s.position.set(0, 4.1, .5); g.add(s); g.add(box(.4, 1, .3, M(0xd99a6c), .4, 2, -.4)); g.add(box(.34, .34, .3, M(0x3a2a5e), .4, 2.66, -.4)); g.rotation.y = .5; return g; }
+const pitDone = (line, gain) => { $("card").hidden = true; st.mode = "run"; st.conf = Math.min(100, st.conf + (gain || 4)); st.pits++; say(line, 3000); beep(660, .1); setTimeout(() => beep(990, .16), 110); };
+const pitOpen = html => { st.mode = "card"; st.v = 0; input.go = input.brake = false; $("sheet").innerHTML = `<div class="pit">${html}</div>`; $("card").hidden = false; beep(520, .1); };
+const on = (id, fn) => { const e = $(id); e.addEventListener("pointerdown", ev => { ev.preventDefault(); fn(ev); }); return e; };
+const offer = (eyebrow, title, blurb, play) => { pitOpen(`<p class="eyebrow">${eyebrow}</p><h1>${title}</h1><p>${blurb}</p><div class="two"><button id="ok">Pull over</button><button id="skip" class="alt">Drive on</button></div>`); on("ok", play); on("skip", () => pitDone("Driving on. Disciplined.", 1)); };
+
+function pitChai(){ offer("Pit stop · tapri", "Cutting chai, and a biscuit.", "The chai is ready. The biscuit is brave. Dunk it long enough to matter, and pull it out before it becomes soup.", () => {
+  let n = 0, good = 0, soggy = 0, hold = false, breakAt = 0, timer = 0;
+  const round = () => { soggy = 0; breakAt = .76 + Math.random() * .2; $("sheet").innerHTML = `<div class="pit"><p class="eyebrow">Biscuit ${n + 1} of 3</p><div class="scene">🍪<br>☕</div><div class="bar"><u style="left:50%;width:22%"></u><i id="pb"></i></div><div class="note" id="pn">Hold to dunk. Let go in the green.</div><button id="dunk">HOLD TO DUNK</button></div>`;
+    const b = $("dunk"); b.addEventListener("pointerdown", e => { e.preventDefault(); hold = true; }); const up = e => { e.preventDefault(); if (!hold) return; hold = false; done(false); }; b.addEventListener("pointerup", up); b.addEventListener("pointerleave", up); b.addEventListener("pointercancel", up);
+    clearInterval(timer); timer = setInterval(() => { if (!hold) return; soggy += .022 + n * .006; $("pb").style.width = Math.min(100, soggy * 100) + "%"; if (soggy >= breakAt){ hold = false; done(true); } }, 40); };
+  const done = broke => { clearInterval(timer); const ok = !broke && soggy >= .5 && soggy <= .72; if (ok) good++; $("pn").textContent = broke ? "Plop. The biscuit is now soup." : ok ? ["Perfect dunk. Textbook.", "Soft outside, brave inside.", "That is how it's done."][n % 3] : soggy < .5 ? "Barely wet. The chai is offended." : "Risky… but it held. Respect."; if (!broke && soggy > .72) good++;
+    n++; setTimeout(() => n < 3 ? round() : pitDone(good === 3 ? "Three perfect dunks. Chai champion." : good ? `${good} of 3 biscuits survived. Back on the road.` : "No biscuits survived. The chai was lovely though.", 3 + good), 1300); };
+  round(); }); }
+
+function pitSing(){ offer("Pit stop · car karaoke", "Windows up. Volume up. Sing.", "Hold the button to raise your voice, let go to drop it. Keep the gold dot inside the green band while the note wanders. Twelve seconds of glory.", () => {
+  $("sheet").innerHTML = `<div class="pit"><p class="eyebrow">Hold the note</p><div class="scene">🎤</div><canvas id="kc" width="320" height="150" style="width:100%;border-radius:14px;background:#0b1226"></canvas><div class="big2" id="pt">12.0</div><button id="sing">HOLD TO SING HIGHER</button><div class="note" id="pn">Stay in the green.</div></div>`;
+  const c = $("kc").getContext("2d"); let y = .5, vy = 0, hold = false, t = 0, inTune = 0, n = 0, trail = [];
+  const b = $("sing"); b.addEventListener("pointerdown", e => { e.preventDefault(); hold = true; }); const up = e => { e.preventDefault(); hold = false; }; b.addEventListener("pointerup", up); b.addEventListener("pointerleave", up); b.addEventListener("pointercancel", up);
+  const timer = setInterval(() => { t += .04; vy += (hold ? -1.5 : 1.3) * .04; vy *= .93; y = Math.max(.04, Math.min(.96, y + vy * .04 * 6)); const band = .5 + Math.sin(t * 1.1) * .26 + Math.sin(t * 2.7) * .08, ok = Math.abs(y - band) < .14; n++; if (ok) inTune++;
+    trail.push(y); if (trail.length > 60) trail.shift(); c.clearRect(0, 0, 320, 150); c.fillStyle = "rgba(47,138,90,.5)"; c.fillRect(0, (band - .14) * 150, 320, .28 * 150); c.strokeStyle = "#f0d79a"; c.lineWidth = 3; c.beginPath(); trail.forEach((v, i) => { const x = 240 - (trail.length - 1 - i) * 4; i ? c.lineTo(x, v * 150) : c.moveTo(x, v * 150); }); c.stroke(); c.fillStyle = ok ? "#f0d79a" : "#e8443a"; c.beginPath(); c.arc(240, y * 150, 9, 0, 7); c.fill();
+    $("pt").textContent = Math.max(0, 12 - t).toFixed(1); if (ok && n % 12 === 0) beep(440 + (1 - y) * 500, .08, "sine", .04);
+    if (t >= 12){ clearInterval(timer); b.disabled = true; const pc = Math.round(inTune / n * 100); $("pn").textContent = pc >= 75 ? `${pc}% in tune. The wipers started clapping.` : pc >= 45 ? `${pc}% in tune. Bathroom-singer certified.` : `${pc}% in tune. 100% committed. That's what counts.`; setTimeout(() => pitDone(pc >= 75 ? "A star is born. On the Gandhinagar highway." : "Concert over. The car asks for an encore.", pc >= 75 ? 7 : 5), 2000); } }, 40); }); }
+
+function pitGanna(){ offer("Pit stop · ganne ka juice", "Fresh sugarcane juice.", "The machine needs cranking. Tap as fast as you can for six seconds. Extra ginger, obviously.", () => {
+  let taps = 0, left = 6, timer = 0; $("sheet").innerHTML = `<div class="pit"><p class="eyebrow">Crank it</p><div class="scene">🎋 ➜ 🥤</div><div class="bar"><i id="pb"></i></div><div class="big2" id="pt">6.0</div><button id="crank">TAP TAP TAP</button><div class="note" id="pn"></div></div>`;
+  on("crank", () => { if (left <= 0) return; if (!timer) timer = setInterval(() => { left -= .1; $("pt").textContent = Math.max(0, left).toFixed(1); if (left <= 0){ clearInterval(timer); $("crank").disabled = true; const line = taps >= 42 ? "The machine is afraid of you now." : taps >= 28 ? "A full glass, with ginger. Lovely." : "Half a glass. The uncle helped."; $("pn").textContent = `${taps} cranks. ${line}`; setTimeout(() => pitDone(taps >= 28 ? "Sugar rush acquired. Back on the highway." : "Refreshed, more or less. Onward.", taps >= 42 ? 7 : 5), 1700); } }, 100); taps++; $("pb").style.width = Math.min(100, taps / 42 * 100) + "%"; beep(300 + taps * 8, .04, "square", .03); }); }); }
+
+function pitPuri(){ offer("Pit stop · pani puri", "The pani puri bhaiya is ready.", "He serves faster and faster. Eat each one before three pile up on your plate. How many can you manage?", () => {
+  let wait = 0, eaten = 0, gap = 950, over = false, t = 0; $("sheet").innerHTML = `<div class="pit"><p class="eyebrow">Keep up</p><div class="scene" id="plate"></div><div class="big2" id="pt">0 eaten</div><button id="eat">EAT</button><div class="note" id="pn">Tap EAT for every puri.</div></div>`;
+  const show = () => { $("plate").textContent = "🧆".repeat(wait) || "🍽️"; $("pt").textContent = eaten + " eaten"; };
+  const serve = () => { if (over || !$("plate")) return; wait++; show(); beep(500, .04, "triangle", .04); if (wait > 3){ over = true; $("eat").disabled = true; const line = eaten >= 22 ? "The bhaiya has run out of puris. A first." : eaten >= 12 ? "Respectable. He nods with approval." : "He says: beta, practice."; $("pn").textContent = `${eaten} puris. ${line}`; return setTimeout(() => pitDone(eaten >= 12 ? `${eaten} pani puris. One sukha puri on the house.` : "Spicy. Worth it. Back to the wheel.", eaten >= 22 ? 8 : 5), 1900); } gap = Math.max(260, gap * .94); t = setTimeout(serve, gap); };
+  on("eat", () => { if (over || !wait) return; wait--; eaten++; show(); if (eaten % 6 === 0) $("pn").textContent = ["Teekha? More teekha.", "He's speeding up. So are you.", "Ek aur. Ek aur. Ek aur."][(eaten / 6 | 0) % 3]; }); show(); t = setTimeout(serve, 700); }); }
+
+function pitMummy(){ pitOpen(`<p class="eyebrow">Incoming call</p><div class="scene">📞</div><h1>Mummy calling…</h1><p>The phone is ringing on the dashboard. You are driving. She knows you are driving. That is why she is calling.</p><div class="two"><button id="ok">Answer on speaker</button><button id="skip" class="alt">Call back later</button></div>`);
+  on("ok", () => pitDone("“Beta, khana khaya? Drive slowly. Okay bye.” Eleven seconds. A record.", 5)); on("skip", () => pitDone("She will call again in four minutes. They always do.", 2)); }
+
+function bootBar(then){ pitOpen(`<p class="eyebrow">Parked · keys handed over</p><h1>The boot bar is open.</h1><p>You've stopped driving for the day, so the Punch's boot becomes a bar. One cold rice lager, earned. Hold to pour.</p><div class="scene">🧊🍺</div><div class="bar"><u style="left:84%;width:12%"></u><i id="pb"></i></div><div class="note" id="pn">Fill it to the green.</div><div class="two"><button id="pourB">HOLD TO POUR</button><button id="skip" class="alt">Skip</button></div>`);
+  let lvl = 0, hold = false, done = false; const timer = setInterval(() => { if (hold && !done){ lvl += .012; $("pb").style.width = Math.min(100, lvl * 100) + "%"; if (lvl >= 1.02) end(); } }, 40);
+  const end = () => { if (done) return; done = true; clearInterval(timer); const ok = lvl >= .84 && lvl <= .96; $("pn").textContent = lvl > .96 ? "Overflow! The boot smells wonderful now." : ok ? "A perfect pour. Cheers, driver." : "A modest pour. Still counts. Cheers."; beep(1318, .12); setTimeout(() => beep(1568, .2), 110); setTimeout(() => { $("card").hidden = true; then(); }, 1800); };
+  const b = $("pourB"); b.addEventListener("pointerdown", e => { e.preventDefault(); hold = true; }); const up = e => { e.preventDefault(); if (hold){ hold = false; end(); } }; b.addEventListener("pointerup", up); b.addEventListener("pointerleave", up); b.addEventListener("pointercancel", up);
+  on("skip", () => { done = true; clearInterval(timer); $("card").hidden = true; then(); }); }
+
+const PITS = [{km:1.25, go:pitChai, sign:"ચા · CUTTING CHAI", col:0x7a1f3d}, {km:6.2, go:pitSing, sign:"🎤 CAR KARAOKE", col:0x24437a}, {km:8.3, go:pitMummy}, {km:12.2, go:pitGanna, sign:"શેરડીનો રસ · GANNA JUICE", col:0x2f8a5a}, {km:18.3, go:pitPuri, sign:"પાણીપુરી · PANI PURI", col:0xc9a45c}];
+PITS.forEach(p => { if (p.sign) LM.push({km:p.km + .03, x:-8.9, make:() => stall(p.sign, p.col)}); });
+function pits(kmNow){ for (const p of PITS) if (!p.done && kmNow >= p.km){ p.done = true; p.go(); return; } }
+
+
+/* ---------- gussa: people cut in, she gets to say something about it ---------- */
+const CUT = ["Arre! No indicator. Naturally.", "That one appeared from another dimension.", "He saw you. He did it anyway.", "Indicator? Never heard of her.", "Cut in with one centimetre to spare. Classic."];
+const RANT = ["“Abe oye! Indicator tere dada dega?!”", "“Bhai sahab! Licence lottery mein mili thi?!”", "“@#$%! Road tere papa ki hai kya?!”", "“Aankhein hain ya button?!”", "“Haan haan, pehle aap. HAMESHA pehle aap!”", "“Itni jaldi hai toh kal nikalte!”"];
+const SORRY = ["They heard. They are sorry. They scurry off.", "The offender folds their hands and vanishes.", "Message received. Lane vacated.", "They pretend not to hear, but they move. They always move."];
+function cutIn(){ const myLane = st.x < -1.75 ? 0 : st.x > 1.75 ? 2 : 1; let c = cars.find(o => Math.abs(o.userData.lane - myLane) === 1 && o.position.z < -7 && o.position.z > -24 && /car|auto|scooter/.test(o.userData.kind) && !o.userData.cut);
+  if (!c){ const lane = myLane === 0 ? 1 : myLane === 2 ? 1 : (Math.random() < .5 ? 0 : 2); if (cars.some(o => o.userData.lane === lane && o.position.z < -4 && o.position.z > -30)) return false; c = makeOther(Math.random() < .6 ? "auto" : "scooter"); c.userData.lane = lane; c.position.set(LX[lane], 0, -15); scene.add(c); cars.push(c); }
+  if (cars.some(o => o !== c && o.userData.lane === myLane && Math.abs(o.position.z - c.position.z) < 8)) return false;
+  c.userData.lane = myLane; c.userData.tx = LX[myLane]; c.userData.v = Math.max(5, st.v * .82); c.userData.cut = true; st.gussa = Math.min(1, st.gussa + .36); say(CUT[Math.random() * CUT.length | 0], 2400); beep(480, .12, "square", .05); setTimeout(() => beep(420, .2, "square", .05), 130); return true; }
+function rant(){ if (st.mode !== "run") return; const off = cars.filter(o => o.userData.cut && o.position.z < 2 && o.position.z > -60).sort((a, b) => b.position.z - a.position.z)[0];
+  if (!off){ st.gussa = Math.max(0, st.gussa - .1); return say(["Ranting at the windscreen. Therapeutic.", "Nobody did anything. You ranted anyway. Fair.", "A pre-emptive rant. Smart."][Math.random() * 3 | 0]); }
+  say(RANT[Math.random() * RANT.length | 0], 2200); beep(300, .1, "sawtooth", .05); setTimeout(() => beep(360, .1, "sawtooth", .05), 110); setTimeout(() => beep(260, .18, "sawtooth", .05), 220);
+  setTimeout(() => { const side = off.userData.lane === 0 ? 1 : off.userData.lane === 2 ? 1 : (st.x > 0 ? 0 : 2); off.userData.lane = side; off.userData.tx = LX[side]; off.userData.cut = false; off.userData.v += 4; st.gussa = Math.max(0, st.gussa - .34); st.conf = Math.min(100, st.conf + 2); say(SORRY[Math.random() * SORRY.length | 0], 2400); }, 1500); }
+function gussa(dt){
+  st.cutT -= dt; if (st.cutT <= 0 && st.v > 7 && st.vimaan <= 0){ st.cutT = cutIn() ? 11 + Math.random() * 8 : 3; }
+  st.gussa = Math.max(0, st.gussa - dt * .012);
+  if (st.gussa >= .96 && st.vimaan <= 0){ st.vimaan = 6; say("LADAKU VIMAAN MODE. Everybody moves.", 3000); $("rage").classList.add("on"); for (let i = 0; i < 10; i++) setTimeout(() => beep(i % 2 ? 880 : 660, .16, "square", .05), i * 190); }
+  if (st.vimaan > 0){ st.vimaan -= dt; const myLane = st.x < -1.75 ? 0 : st.x > 1.75 ? 2 : 1; for (const o of cars) if (o.position.z < 0 && o.position.z > -170 && o.userData.lane === myLane && o.userData.v > 0){ const side = myLane === 1 ? (o.position.x < 0 ? 0 : 2) : 1; o.userData.lane = side; o.userData.tx = LX[side]; o.userData.cut = false; }
+    if (st.vimaan <= 0){ st.gussa = .15; $("rage").classList.remove("on"); say("Deep breath. Back to chai level.", 2600); st.conf = Math.min(100, st.conf + 4); } }
+  $("gbar").firstElementChild.style.width = (st.gussa * 100) + "%"; $("gIcon").textContent = st.vimaan > 0 ? "✈️" : st.gussa < .34 ? "🍵" : st.gussa < .67 ? "♨️" : "🔥";
+}
+
 /* ---------- state ---------- */
 const punch = makePunch(); scene.add(punch);
 let st, cars = [], onc = [], last = 0, sayT = 0, AC = null, hum = null, humGain = null, view = 0, blink = 0;
 const input = {steer:0, go:false, brake:false, drag:null};
-function fresh(){ cars.forEach(c => scene.remove(c)); onc.forEach(c => scene.remove(c)); cars = []; onc = []; st = {mode:"intro", stage:0, dist:0, x:0, v:0, steer:0, conf:20, passes:0, bumps:0, streak:0, best:0, honkT:0, off:0, batt:86, hinted:false, limitT:0, skyK:0, gpsT:9, pickT:5, battBonus:0}; picks.forEach(s => scene.remove(s)); picks = []; LM.forEach(l => { l.warned = l.touched = l.done = false; }); NAV.forEach(n => n.said = false); st.road = ""; bendU.value = 0; punch.position.set(0, 0, 0); gantry.visible = false; clearLandmarks(); props.forEach(p => { if (p.userData.h){ p.scale.y = .35; p.position.y = p.userData.h * .35 / 2; } }); }
+function fresh(){ cars.forEach(c => scene.remove(c)); onc.forEach(c => scene.remove(c)); cars = []; onc = []; st = {mode:"intro", stage:0, dist:0, x:0, v:0, steer:0, conf:20, passes:0, bumps:0, streak:0, best:0, honkT:0, off:0, batt:86, hinted:false, limitT:0, skyK:0, gpsT:9, pickT:5, battBonus:0, gussa:0, cutT:14, vimaan:0}; $("rage").classList.remove("on"); picks.forEach(s => scene.remove(s)); picks = []; LM.forEach(l => { l.warned = l.touched = l.done = false; }); NAV.forEach(n => n.said = false); PITS.forEach(p => p.done = false); st.pits = 0; st.road = ""; bendU.value = 0; punch.position.set(0, 0, 0); gantry.visible = false; clearLandmarks(); props.forEach(p => { if (p.userData.h){ p.scale.y = .35; p.position.y = p.userData.h * .35 / 2; } }); }
 function say(t, ms){ const e = $("say"); e.textContent = t; e.classList.add("on"); clearTimeout(sayT); sayT = setTimeout(() => e.classList.remove("on"), ms || 1800); }
 function audio(){ if (AC) return; try{ AC = new (window.AudioContext || window.webkitAudioContext)(); hum = AC.createOscillator(); hum.type = "sine"; humGain = AC.createGain(); humGain.gain.value = 0; hum.connect(humGain).connect(AC.destination); hum.start(); }catch(e){} }
 function beep(f, d, type, vol){ if (!AC) return; try{ const o = AC.createOscillator(), v = AC.createGain(); o.type = type || "sine"; o.frequency.value = f; v.gain.value = vol || .06; v.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.connect(v).connect(AC.destination); o.start(); o.stop(AC.currentTime + d); }catch(e){} }
 
 function card(html, btn, go){ $("sheet").innerHTML = html + `<button id="ok">${btn}</button>`; $("card").hidden = false; $("ok").onclick = () => { audio(); $("card").hidden = true; go(); }; }
-function intro(){ card(`<p class="eyebrow">गाड़ी · Ladaku's Drive</p><h1>Gandhinagar to Ahmedabad.</h1><p>Your steel-grey Punch EV on the real road from Sector 1: the CH-0 circle, the flyover, the highway, Indira Bridge, Airport Road, Shahibaug and over Nehru Bridge to Ashram Road. 26 km, with every bend and circle where it really is.</p><ul><li><b>◀ ▶</b> steer (or drag on the road, or arrow keys)</li><li><b>GO</b> speeds up, <b>BRAKE</b> slows down. Let go and the car holds its speed.</li><li>Keep left. Overtake from the right. Go round the circles, not through them.</li><li><b>🎵</b> is the car radio: Punjabi or Coke Studio.</li></ul><p class="tip"><b>House rule</b>Nothing here can go wrong. A bump only slows you down. There is no game over.</p>`, "Start the car", () => { st.mode = "run"; say("Seatbelt on. Press GO when you're ready.", 3200); beep(520, .12); setTimeout(() => beep(780, .18), 140); }); }
+function intro(){ card(`<p class="eyebrow">गाड़ी · Ladaku's Drive</p><h1>Gandhinagar to Ahmedabad.</h1><p>Your steel-grey Punch EV on the real road from Sector 1: the CH-0 circle, the flyover, the highway, Indira Bridge, Airport Road, Shahibaug and over Nehru Bridge to Ashram Road. 26 km, with every bend and circle where it really is.</p><ul><li><b>◀ ▶</b> steer (or drag on the road, or arrow keys)</li><li><b>GO</b> speeds up, <b>BRAKE</b> slows down. Let go and the car holds its speed.</li><li>Keep left. Overtake from the right. Go round the circles, not through them.</li><li><b>🎵</b> is the car radio: Punjabi or Coke Studio.</li><li><b>🤬</b> is for when someone cuts in. Say your piece. Fill the gussa meter and Ladaku Vimaan mode clears the road.</li><li>Pit stops on the way: chai, car karaoke, ganna juice, pani puri. The boot bar opens once you've parked.</li></ul><p class="tip"><b>House rule</b>Nothing here can go wrong. A bump only slows you down. There is no game over.</p>`, "Start the car", () => { st.mode = "run"; say("Seatbelt on. Press GO when you're ready.", 3200); beep(520, .12); setTimeout(() => beep(780, .18), 140); }); }
 function setSign(text){ gSign.material.map.dispose(); gSign.material.map = label(text, 512, 148, "#1d5a57", "#ffffff", 50); }
 function checkpoint(){
   const done = st.stage, s = STAGES[done]; st.conf = Math.min(100, st.conf + 12); beep(660, .12); setTimeout(() => beep(880, .2), 130); gantry.visible = false;
-  if (done === STAGES.length - 1) return finish();
+  if (done === STAGES.length - 1){ st.mode = "card"; return bootBar(finish); }
   st.mode = "card";
   card(`<p class="eyebrow">Checkpoint · ${s.to}</p><h1>${s.to}. Done.</h1><p>${done === 0 ? "Out of the sector, one U-turn, one circle. Up and over the flyover." : "Highway handled, Koba and Bhat circles included. That was the fast bit."}</p><p class="tip"><b>For the real road</b>${TIPS[done]}</p><p>Next: ${STAGES[done + 1].from} to ${STAGES[done + 1].to}. ${STAGES[done + 1].sub}.</p>`, "Keep going", () => { st.stage++; st.mode = "run"; $("limit").textContent = STAGES[st.stage].limit; say(STAGES[st.stage].sub + "."); });
 }
 function finish(){
   st.mode = "done"; st.conf = 100; let runs = 0; try{ runs = (+localStorage.getItem("ladaku-drive-runs") || 0) + 1; localStorage.setItem("ladaku-drive-runs", runs); }catch(e){}
-  card(`<p class="eyebrow">पहुँच गए · You've arrived</p><h1>Ashram Road. Parked.</h1><div id="stats"><div><b>26</b>km driven</div><div><b>${st.passes}</b>overtakes</div><div><b>${st.best}</b>best clean run</div></div><p class="big">Driver rating: 110%.</p><p>The scale only went to 100. It was adjusted.</p><p class="tip"><b>For the real road</b>${TIPS[3]}</p><p>${runs > 1 ? `That's drive number ${runs}. It gets easier every time, on screen and off.` : "The real road is this, plus a nice playlist."}</p>`, "Drive it again", () => { fresh(); st.mode = "run"; $("limit").textContent = 50; });
+  card(`<p class="eyebrow">पहुँच गए · You've arrived</p><h1>Ashram Road. Parked.</h1><div id="stats"><div><b>26</b>km driven</div><div><b>${st.passes}</b>overtakes</div><div><b>${st.pits}</b>pit stops</div></div><p class="big">Driver rating: 110%.</p><p>The scale only went to 100. It was adjusted.</p><p class="tip"><b>For the real road</b>${TIPS[3]}</p><p>${runs > 1 ? `That's drive number ${runs}. It gets easier every time, on screen and off.` : "The real road is this, plus a nice playlist."}</p>`, "Drive it again", () => { fresh(); st.mode = "run"; $("limit").textContent = 50; });
 }
 
 /* ---------- traffic ---------- */
@@ -322,7 +408,7 @@ function step(dt){
     c.position.z += (st.v - v) * dt; c.position.x += (u.tx - c.position.x) * Math.min(1, dt * 2.5);
     const dz = c.position.z, dx = c.position.x - st.x;
     if (Math.abs(dx) < (u.wid + 1.76) / 2 - .1 && Math.abs(dz) < (u.len + 3.9) / 2){
-      if (dz < 0 && !(u.push > 0)){ st.v *= .45; u.push = 1; u.hit = true; st.bumps++; st.streak = 0; say(u.kind === "cow" ? "The cow outranks you. Go around." : u.kind === "dog" ? "The dog did not even wake up." : u.kind === "truck" ? "The truck says: WAIT FOR SIDE." : BUMP[Math.random() * BUMP.length | 0], 2200); beep(150, .2, "sine", .09); }
+      if (dz < 0 && !(u.push > 0)){ st.v *= .45; u.push = 1; u.hit = true; st.bumps++; st.streak = 0; st.gussa = Math.min(1, st.gussa + (u.cut ? .25 : .1)); say(u.kind === "cow" ? "The cow outranks you. Go around." : u.kind === "dog" ? "The dog did not even wake up." : u.kind === "truck" ? "The truck says: WAIT FOR SIDE." : BUMP[Math.random() * BUMP.length | 0], 2200); beep(150, .2, "sine", .09); }
       st.x -= Math.sign(dx || 1) * -1 * dt * 3;
     }
     if (!u.passed && dz > u.len / 2 + 3){ u.passed = true; if (!u.hit){ st.passes++; st.streak++; st.best = Math.max(st.best, st.streak); st.conf = Math.min(100, st.conf + 1.5); if (st.streak % 4 === 0) say(SMOOTH[Math.random() * SMOOTH.length | 0]); } }
@@ -333,10 +419,11 @@ function step(dt){
   for (const c of onc) c.position.z += (st.v + c.userData.v) * dt; onc = onc.filter(c => { if (c.position.z > 40){ scene.remove(c); return false; } return true; });
   for (const p of props){ p.position.z += st.v * dt; if (p.position.z > 30){ p.position.z -= p.userData.span; if (p.userData.h){ const k = [.35, .7, 1][st.stage]; p.scale.y = k; p.position.y = p.userData.h * k / 2; } } }
   metro.forEach(m => m.visible = st.stage === 2);
-  landmarks(); fun(dt);
+  landmarks(); fun(dt); gussa(dt);
   const kmNow = st.dist / KM, turn = turnAhead(kmNow), target = Math.max(-.0011, Math.min(.0011, turn * .0009)); bendU.value += (target - bendU.value) * Math.min(1, dt * 1.6);
   st.x -= (bendU.value / .0011) * st.v * dt * .055;                                   // the bend carries the car outward a little: steer into it
   let road = ROADS[0][1]; for (const [k, n] of ROADS) if (kmNow >= k) road = n; if (road !== st.road){ if (st.road) say("Now on " + road + ".", 2600); st.road = road; $("onRoad").textContent = road; }
+  pits(kmNow);
   for (const n of NAV) if (!n.said && kmNow > n[0] - .28 && kmNow < n[0]){ n.said = true; say("GPS: " + n[1], 3200); beep(740, .1); }
 }
 const col = new THREE.Color(), lampOn = new THREE.Color(0xffe6a3), lampOff = new THREE.Color(0x777777);
@@ -387,7 +474,7 @@ async function tune(which){
 }
 const tap = (id, fn) => $(id).addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); fn(); });
 tap("music", () => { const r = $("radio"); if (r.hidden){ r.hidden = false; r.classList.remove("mini"); } else r.classList.toggle("mini"); });
-tap("stP", () => tune("P")); tap("stC", () => tune("C")); tap("rNext", nextSong); tap("rHide", () => $("radio").classList.add("mini"));
+tap("rant", rant); tap("stP", () => tune("P")); tap("stC", () => tune("C")); tap("rNext", nextSong); tap("rHide", () => $("radio").classList.add("mini"));
 tap("rPlay", () => { if (!ytOK) return tune("P"); musicOn ? yt.pauseVideo() : yt.playVideo(); });
 
 /* ---------- controls ---------- */
@@ -400,9 +487,9 @@ let dragX = null; const cvs = $("c");
 cvs.addEventListener("pointerdown", e => { dragX = e.clientX; input.drag = 0; audio(); });
 cvs.addEventListener("pointermove", e => { if (dragX !== null) input.drag = Math.max(-1, Math.min(1, (e.clientX - dragX) / 70)); });
 const endDrag = () => { dragX = null; input.drag = null; }; cvs.addEventListener("pointerup", endDrag); cvs.addEventListener("pointercancel", endDrag);
-const keys = {}; const key = (e, d) => { keys[e.key] = d; input.steer = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0); input.go = !!(keys.ArrowUp || keys.w); input.brake = !!(keys.ArrowDown || keys.s || keys[" "]); if (d && e.key === "h") honk(); if (d && e.key === "v") view = 1 - view; if (d) audio(); };
+const keys = {}; const key = (e, d) => { keys[e.key] = d; input.steer = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0); input.go = !!(keys.ArrowUp || keys.w); input.brake = !!(keys.ArrowDown || keys.s || keys[" "]); if (d && e.key === "h") honk(); if (d && e.key === "r") rant(); if (d && e.key === "v") view = 1 - view; if (d) audio(); };
 addEventListener("keydown", e => key(e, true)); addEventListener("keyup", e => key(e, false)); addEventListener("resize", size);
-window.__drive = () => st; window.__sim = {step, render, input, renderer, turnAhead, routeAt, drawMap, bendU};
+window.__drive = () => st; window.__sim = {step, render, input, renderer, cutIn, rant, turnAhead, routeAt, drawMap, bendU};
 fresh(); size(); layDashes(0); intro(); requestAnimationFrame(loop);
 const demo = new URLSearchParams(location.search).get("demo");                    // ?demo=km,stage,view : a still frame for checking the look
 if (demo){ const [km, sg, vw] = demo.split(",").map(Number); $("card").hidden = true; st.mode = "run"; st.stage = sg || 0; st.dist = (km || 0) * KM; st.v = 13; view = vw || 0; $("limit").textContent = STAGES[st.stage].limit; for (let i = 0; i < 500; i++) step(.05); }

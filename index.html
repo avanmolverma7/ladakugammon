@@ -177,7 +177,10 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 #yrScene .roo{transform-box:fill-box;transform-origin:50% 100%}#yrs.aus #yrScene .roo{animation:rooHop .55s ease-in-out infinite}@keyframes rooHop{50%{transform:translateY(-12px) rotate(-6deg)}}
 #yrScene .kite{transform-box:fill-box;transform-origin:0 100%;animation:kite 3s ease-in-out infinite alternate}@keyframes kite{to{transform:rotate(9deg) translateY(-4px)}}
 #yrScene .sunA{transition:opacity .5s}#yrs:not(.aus) #yrScene .sunA{opacity:.35}
-#yrCar{opacity:0;transition:opacity .4s}#yrs.lancer #yrCar{opacity:1}#yrs.lancer #yrPin circle{transform:translateY(-12px) scale(.62)}#yrs.lancer #yrPin > path{transform:translateY(-12px) scale(.62)}
+#yrCar{opacity:0;transition:opacity .4s}#yrs.lancer #yrCar{opacity:1}#yrFace{transition:transform .3s}#yrs.lancer #yrFace{transform:translate(1px,-9px) scale(.78)}
+.chapTxt{position:relative}.moji{position:absolute;right:12px;top:10px;width:70px;height:76px;min-height:0;padding:0;background:none;border:0;box-shadow:none;cursor:pointer;transform:rotate(6deg);transition:transform .2s}.moji svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}.moji.pop{animation:mojiPop .45s cubic-bezier(.3,1.6,.5,1)}@keyframes mojiPop{40%{transform:rotate(-8deg) scale(1.25)}}
+.moji i{position:absolute;right:62px;top:-4px;font-style:normal;font-family:var(--display);font-size:20px;line-height:1;white-space:nowrap;padding:3px 10px;border-radius:12px;background:#f4ecdf;color:#231a0a;transform:rotate(-8deg)}
+.chapTxt .age{padding-right:84px}.chapTxt h4{padding-right:76px}
 #yrScene .mtn{opacity:0;transition:opacity .6s}#yrs.home #yrScene .mtn{opacity:1}
 .pass{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;width:100%;max-width:720px;text-align:left;padding:14px 16px;border-radius:18px;background:linear-gradient(120deg,#f6ead0,#ecd9ae);color:#231a0a;border:0;box-shadow:0 12px 24px rgba(0,0,0,.4);position:relative;overflow:hidden;min-height:0}
 .pass:before{content:"";position:absolute;left:104px;top:0;bottom:0;border-left:2px dashed rgba(35,26,10,.35)}
@@ -347,7 +350,7 @@ body.onLane #radio{position:fixed;left:10px;right:10px;bottom:calc(10px + env(sa
           <g><rect x="556" y="132" width="6" height="46" fill="#5a3a1f"/><ellipse cx="560" cy="122" rx="22" ry="16" fill="#6f8f4a"/><ellipse cx="546" cy="134" rx="12" ry="9" fill="#6f8f4a"/></g>
           <g class="roo" fill="#8a4a1f"><path d="M508,176 q-6,-18 6,-30 q4,-12 12,-16 l2,-10 l4,9 q6,2 7,8 l-8,3 q-2,10 -1,18 q8,4 8,18 h-8 q0,-8 -6,-10 l-4,10 z"/><path d="M508,172 q-16,2 -22,-8" fill="none" stroke="#8a4a1f" stroke-width="5" stroke-linecap="round"/></g>
           <path id="yrArc" d="M196,160 Q300,-30 404,160" fill="none" stroke="#f6ead0" stroke-width="2" stroke-dasharray="3 8" opacity=".55"/>
-          <g id="yrPin"><g id="yrCar"><path d="M-25,13 h50 v-7 q0,-4 -7,-5 l-7,-8 h-19 l-9,8 q-8,1 -8,6z" fill="#cfd4dc" stroke="#0b1226" stroke-width="1.5"/><path d="M-11,0 l6,-5.5 h6 v5.5z M4,0 v-5.5 h6 l5,5.5z" fill="#14274e"/><circle cx="-13" cy="13" r="5" fill="#0b1226"/><circle cx="14" cy="13" r="5" fill="#0b1226"/><circle cx="-13" cy="13" r="2" fill="#8d93a0"/><circle cx="14" cy="13" r="2" fill="#8d93a0"/></g><text id="yrPlane" x="0" y="-22" text-anchor="middle" font-size="30" fill="#f6ead0" opacity="0">✈</text><circle r="13" fill="#e8738f" stroke="#f4ecdf" stroke-width="3"/><path d="M0,6 q7,-9 0,-15 q-7,6 0,15z M-7,4 q-1,-8 6,-10 q1,6 -6,10z M7,4 q1,-8 -6,-10 q-1,6 6,10z" fill="#f4ecdf"/></g>
+          <g id="yrPin"><g id="yrCar"><path d="M-25,13 h50 v-7 q0,-4 -7,-5 l-7,-8 h-19 l-9,8 q-8,1 -8,6z" fill="#cfd4dc" stroke="#0b1226" stroke-width="1.5"/><path d="M-11,0 l6,-5.5 h6 v5.5z M4,0 v-5.5 h6 l5,5.5z" fill="#14274e"/><circle cx="-13" cy="13" r="5" fill="#0b1226"/><circle cx="14" cy="13" r="5" fill="#0b1226"/><circle cx="-13" cy="13" r="2" fill="#8d93a0"/><circle cx="14" cy="13" r="2" fill="#8d93a0"/></g><text id="yrPlane" x="0" y="-22" text-anchor="middle" font-size="30" fill="#f6ead0" opacity="0">✈</text><g id="yrFace"></g></g>
         </svg>
         <div id="yrRead"><b id="yrAge">0</b><div><i id="yrWhere"></i><span id="yrLine"></span></div></div>
         <input type="range" id="yrRange" min="0" max="32" step="0.1" value="0" aria-label="Drag through her years">
@@ -462,6 +465,28 @@ body.onLane #radio{position:fixed;left:10px;right:10px;bottom:calc(10px + env(sa
   </div>
 </div>
 
+<script>
+// A cartoon of her, drawn from her photos: dark wavy hair swept to one side, round glasses, a big grin and a famous pout.
+window.RUCHA = (e, top) => {
+  const H = "#1c1210", SK = "#cf9468", kid = e === "baby" || e === "kid";
+  const hair = kid
+    ? `<circle cx="-17" cy="-9" r="6" fill="${H}"/><circle cx="17" cy="-9" r="6" fill="${H}"/><circle cx="-13.5" cy="-11" r="1.8" fill="#e8738f"/><circle cx="13.5" cy="-11" r="1.8" fill="#e8738f"/><path d="M-16,4 C-19,-18 -8,-24 0,-24 C9,-24 19,-18 16,4z" fill="${H}"/>`
+    : `<path d="M-18,2 C-22,-19 -9,-25 0,-25 C10,-25 22,-19 18,2 C22,9 21,17 16,23 C15,19 12,19 12,14 L12,3 L-12,3 L-12,14 C-12,19 -15,19 -16,23 C-21,17 -22,9 -18,2z" fill="${H}"/>`;
+  const eye = (x, shut) => shut ? `<path d="M${x - 2.6},-1.6 q2.6,-2.8 5.2,0" fill="none" stroke="${H}" stroke-width="1.6" stroke-linecap="round"/>` : `<circle cx="${x}" cy="-2" r="1.9" fill="${H}"/><circle cx="${x + .6}" cy="-2.7" r=".6" fill="#fff"/>`;
+  const eyes = e === "grin" ? eye(-6, 1) + eye(6, 1) : e === "wink" ? eye(-6, 0) + eye(6, 1) : eye(-6, 0) + eye(6, 0);
+  const specs = e === "shades"
+    ? `<rect x="-11.6" y="-5.6" width="10.6" height="7.4" rx="3.4" fill="#0b1226"/><rect x="1" y="-5.6" width="10.6" height="7.4" rx="3.4" fill="#0b1226"/><path d="M-1,-3.2 h2 M-11.6,-3 L-13.6,-4 M11.6,-3 L13.6,-4" stroke="#0b1226" stroke-width="1.4"/><path d="M-9.4,-4 l2.4,3 M3.2,-4 l2.4,3" stroke="#fff" stroke-width="1" opacity=".5"/>`
+    : e === "baby" ? "" : `<g fill="rgba(191,215,242,.2)" stroke="#2a2a33" stroke-width="1.25"><circle cx="-6" cy="-2" r="5.3"/><circle cx="6" cy="-2" r="5.3"/></g><path d="M-.9,-2.8 q.9,-1.1 1.8,0 M-11.3,-2.6 L-13.6,-3.6 M11.3,-2.6 L13.6,-3.6" fill="none" stroke="#2a2a33" stroke-width="1.25"/>`;
+  const brows = e === "baby" ? `<path d="M-9.5,-8.6 l6,2 M9.5,-8.6 l-6,2" stroke="${H}" stroke-width="1.7" stroke-linecap="round"/>` : `<path d="M-9.4,-8.6 q3,-2 6,-.5 M3.4,-9.1 q3,-1.5 6,.5" fill="none" stroke="${H}" stroke-width="1.5" stroke-linecap="round"/>`;
+  const mouth = e === "pout" ? `<path d="M-.5,8 q5.4,-1.6 4.8,1.2 q.9,2.9 -4.8,1.9" fill="#c2546a" stroke="#8a2f45" stroke-width=".8"/><circle cx="9.2" cy="7.2" r="3.6" fill="${SK}"/>`
+    : e === "baby" ? `<ellipse cx="0" cy="9" rx="3.4" ry="3.9" fill="#7a1f3d"/><path d="M-2.2,11 q2.2,-1.8 4.4,0" fill="#e8738f"/>`
+    : e === "wink" || e === "shades" ? `<path d="M-4.6,7.4 q5.4,5 9.6,-1.4" fill="none" stroke="#7a1f3d" stroke-width="1.7" stroke-linecap="round"/>`
+    : `<path d="M-6.4,6.6 q6.4,8.4 12.8,0z" fill="#7a1f3d"/><path d="M-5.4,6.9 q5.4,2.4 10.8,0 l-.9,1.7 q-4.5,1.9 -9,0z" fill="#fff"/>`;
+  return `${hair}${top ? `<path d="M-15,27 q0,-10 15,-10 q15,0 15,10z" fill="${top}"/>` : ""}<rect x="-3.6" y="12" width="7.2" height="7" rx="3" fill="#b97f55"/><circle cx="-13.6" cy="1" r="2.6" fill="${SK}"/><circle cx="13.6" cy="1" r="2.6" fill="${SK}"/><ellipse cx="0" cy="0" rx="13.6" ry="15.4" fill="${SK}"/>`
+    + (kid ? `<path d="M-13.6,-5 C-12,-15 -5,-17 0,-17 C5,-17 12,-15 13.6,-5 C8,-11 -8,-11 -13.6,-5z" fill="${H}"/>` : `<path d="M-13.8,-3 C-13.4,-16 -4,-19 4,-16.4 C-2,-12.6 -8,-8.4 -13.8,-3z M4,-16.4 C10.6,-17 14.6,-10 13.8,-2.4 C11,-9 7,-13 4,-16.4z" fill="${H}"/>`)
+    + `<circle cx="-8.6" cy="5.4" r="2.7" fill="#e8738f" opacity=".38"/><circle cx="8.6" cy="5.4" r="2.7" fill="#e8738f" opacity=".38"/>${brows}${eyes}${specs}<path d="M0,1.2 q-1.5,3.4 .9,3.9" fill="none" stroke="#a8693f" stroke-width="1.1" stroke-linecap="round"/>${mouth}`;
+};
+</script>
 <script>
 /* ---------- Personal details: change these freely ---------- */
 const CONFIG = {
@@ -1340,7 +1365,7 @@ if (typeof document !== "undefined") (() => {
       <path d="M14,-2 V-44 Q14,-48 18,-48 H104 Q108,-48 110,-44 L119,-4z" fill="#23262d" stroke="#c9d3e6" stroke-width="2" stroke-linejoin="round"/>
       <path d="M14,-4 H119 L186,0 Q190,0 190,4 V30 Q190,34 186,34 H14z" fill="#121418" stroke="#c9d3e6" stroke-width="2" stroke-linejoin="round"/>
       <rect x="22" y="-40" width="42" height="30" rx="4" fill="#bfd7f2"/><path d="M72,-40 H100 Q103,-40 104,-37 L110,-10 H72z" fill="#bfd7f2"/>
-      <path d="M80,-10 q2,-11 11,-11 q9,0 11,11z" fill="#e8738f"/><circle cx="92" cy="-27" r="6.4" fill="#d99a6c"/><path d="M85,-29 q3,-10 13,-5 q-6,0 -7,5 q-1,9 -8,18 q-5,-8 2,-18z" fill="#1c1210"/><rect x="92.5" y="-29.5" width="6.5" height="3.6" rx="1.6" fill="#0b1226"/><path d="M96,-23.2 q1.6,1 3,0" stroke="#7a1f3d" stroke-width="1.2" fill="none"/><path d="M100,-14 l5,-5" stroke="#d99a6c" stroke-width="2.6" stroke-linecap="round"/><circle cx="106" cy="-19" r="4.5" fill="none" stroke="#0b1226" stroke-width="2"/>
+      <g transform="translate(90,-25) scale(.56)">${RUCHA("shades", "#e8738f")}</g><path d="M100,-14 l5,-5" stroke="#d99a6c" stroke-width="2.6" stroke-linecap="round"/><circle cx="106" cy="-19" r="4.5" fill="none" stroke="#0b1226" stroke-width="2"/>
       <path d="M68,-46 V32 M114,-6 V32" stroke="#c9d3e6" stroke-width="1.5" opacity=".7"/><rect x="111" y="2" width="6" height="4" rx="1" fill="#9aa3b2"/><rect x="111" y="18" width="6" height="4" rx="1" fill="#9aa3b2"/><rect x="78" y="2" width="12" height="4" rx="2" fill="#9aa3b2"/>
       <path d="M122,-2 H186" stroke="#3a3f49" stroke-width="2"/><rect x="150" y="-8" width="14" height="5" rx="2" fill="#23262d" stroke="#c9d3e6" stroke-width="1"/>
       <circle cx="184" cy="12" r="6" fill="#f6d77c" stroke="#c9d3e6" stroke-width="1.5"/><rect x="172" y="6" width="7" height="5" rx="1.5" fill="#e88a3a"/><rect x="14" y="2" width="5" height="12" rx="1.5" fill="#d8344a"/>
@@ -1544,7 +1569,7 @@ if (typeof module !== "undefined") module.exports = E;
   const $ = id => document.getElementById(id), R = $("yrRange"); if (!R) return;
   const arc = $("yrArc"), len = arc.getTotalLength(), buzz = n => { try{ navigator.vibrate && navigator.vibrate(n); }catch(_){} };
   const LINES = [[0, "Arrival. Loud from day one, probably."], [1, "First word mastered: “nahi”. Used on most things."], [2, "Known at home as “No Baby”. Earned, not given."], [4, "Still “nahi”. Negotiations ongoing."], [5, "School. Rules read, then negotiated."], [10, "Stubbornness: fully operational."], [15, "Teenage Ladaku. Everyone else was simply wrong."], [18, "Plans getting bigger than the map."], [21, "Flight LV 21. One passenger, too much luggage."], [22, "New country. New accent: pending."], [24, "Behind the wheel of her own Lancer. Left side of the road, same as home."], [26, "A whole life, built from scratch."], [28, "Honorary local. Still says “chalo” to leave."], [30, "Flight LV 30. Nine years of stories in the hold."], [31, "Home, with a Thar-shaped plan."], [32, "Now. Still being written, and she holds the pen."]];
-  let lastAge = -1;
+  let lastAge = -1, faceKey = "";
   function show(){
     const v = +R.value, age = Math.floor(v), f = v - age; let x, y, where, fly = false, ang = 0;
     if (age < 21){ x = 40 + v * 7.4; y = 160; where = "India"; }
@@ -1552,6 +1577,7 @@ if (typeof module !== "undefined") module.exports = E;
     else if (age < 30){ x = 404 + (v - 22) * 21; y = 160; where = "Australia"; }
     else { x = 196 - (v - 31) * 60; y = 160; where = "India, again"; }
     $("yrPin").setAttribute("transform", `translate(${x.toFixed(1)},${y.toFixed(1)})`);
+    const ex = age < 5 ? "baby" : age < 13 ? "kid" : fly ? "wink" : age >= 31 ? "shades" : "grin", sc = age < 5 ? .62 : age < 13 ? .78 : .95; if (ex + sc !== faceKey){ faceKey = ex + sc; $("yrFace").innerHTML = `<g transform="translate(0,${(-17 * sc + 6).toFixed(1)}) scale(${sc})"><circle r="19" cy="-1" fill="#f4ecdf" opacity=".16"/>${RUCHA(ex)}</g>`; }
     const pl = $("yrPlane"); pl.setAttribute("opacity", fly ? 1 : 0); pl.setAttribute("transform", `rotate(${(ang + 0).toFixed(0)} 0 -32)`);
     $("yrs").classList.toggle("aus", age >= 22 && age < 30); $("yrs").classList.toggle("lancer", age >= 24 && age < 30); $("yrs").classList.toggle("home", age >= 31);
     $("yrAge").textContent = age; $("yrWhere").textContent = where; let line = LINES[0][1]; for (const l of LINES) if (age >= l[0]) line = l[1]; $("yrLine").textContent = line;
@@ -1563,6 +1589,9 @@ if (typeof module !== "undefined") module.exports = E;
   sc.addEventListener("pointerdown", e => { down = true; try{ sc.setPointerCapture(e.pointerId); }catch(_){} at(e); }); sc.addEventListener("pointermove", e => { if (down) at(e); }); sc.addEventListener("pointerup", () => down = false); sc.addEventListener("pointercancel", () => down = false);
   // boarding passes
   document.querySelectorAll(".pass").forEach(b => b.addEventListener("click", () => { if (b.classList.contains("on")) return; b.classList.add("on"); b.querySelector("em").textContent = "Boarded ✓"; buzz([12, 40, 12]); const back = b.classList.contains("back"), a = back ? 30 : 21, to = back ? 31 : 22; let t0 = 0; const step = t => { if (!t0) t0 = t; const p = Math.min(1, (t - t0) / 1700); R.value = a + p * (to - a); show(); if (p < 1) requestAnimationFrame(step); }; $("yrs").scrollIntoView({behavior:"smooth", block:"center"}); setTimeout(() => requestAnimationFrame(step), 600); }));
+  // her face on each chapter; tap it and she changes her mind
+  const EX = ["pout", "grin", "wink", "shades"], SAY = {pout:"nahi!", grin:"", wink:"", shades:""};
+  document.querySelectorAll(".chapTxt").forEach((c, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "moji"; b.setAttribute("aria-label", "Ladaku, chapter " + (i + 1)); let k = [0, 1, 3][i] || 0; const paint = () => { b.innerHTML = `<svg viewBox="-24 -27 48 56">${RUCHA(EX[k], ["#e2b046", "#e8738f", "#1f9aa0"][i])}</svg>` + (SAY[EX[k]] ? `<i>${SAY[EX[k]]}</i>` : ""); }; paint(); b.addEventListener("click", () => { k = (k + 1) % EX.length; paint(); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); buzz(10); }); c.prepend(b); });
   // roadside signs
   document.querySelectorAll(".signs li.sign").forEach(li => { const open = () => { li.classList.add("open"); }; li.addEventListener("click", open); li.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") open(); }); });
   // passport stamps

@@ -19,10 +19,11 @@
 #catTreat[hidden]{display:none}
 #catFab{position:fixed;right:10px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:13;width:50px;height:50px;min-height:0;padding:0;border-radius:50%;border:1px solid #c9a45c;background:rgba(14,24,50,.94);font-size:24px;line-height:1;box-shadow:0 8px 18px rgba(0,0,0,.5);touch-action:manipulation}
 #catFab[hidden],#catTray[hidden]{display:none}
-#catTray{position:fixed;right:10px;bottom:calc(154px + env(safe-area-inset-bottom,0px));z-index:13;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
-#catTray button{position:static;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;border:1px solid #c9a45c;background:rgba(14,24,50,.94);font-size:23px;line-height:1;box-shadow:0 8px 18px rgba(0,0,0,.5);touch-action:manipulation}
+#catTray{position:fixed;right:10px;bottom:calc(154px + env(safe-area-inset-bottom,0px));z-index:13;width:236px;max-width:calc(100vw - 20px);padding:10px;border-radius:20px;background:rgba(14,24,50,.97);border:1px solid #c9a45c;box-shadow:0 14px 30px rgba(0,0,0,.6);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#catTray button{position:static;width:auto;height:auto;min-height:62px;padding:6px 2px;border-radius:14px;border:1px solid #33457a;background:#14224a;font-size:24px;line-height:1.1;box-shadow:none;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#f4ecdf}
+#catTray button small{font:800 11px Nunito,system-ui,sans-serif;color:#bfd7f2;letter-spacing:.3px}
 #catTray button.on{background:#a03058;border-color:#e8738f}
-#catCard{width:214px;padding:10px 12px;border-radius:16px;background:#f4ecdf;color:#231a0a;font:700 13px/1.3 Nunito,system-ui,sans-serif;box-shadow:0 8px 18px rgba(0,0,0,.5)}
+#catCard{grid-column:1/-1;padding:10px 12px;border-radius:16px;background:#f4ecdf;color:#231a0a;font:700 13px/1.3 Nunito,system-ui,sans-serif;box-shadow:0 8px 18px rgba(0,0,0,.5)}
 #catCard b{font:800 17px "Baloo 2",system-ui,sans-serif}
 #catCard .bar{height:8px;border-radius:9px;background:#d9cbb0;margin:5px 0;overflow:hidden}#catCard .bar i{display:block;height:100%;background:#d98b3d;border-radius:9px;transition:width .5s}
 #catCard .loot{font-size:19px;letter-spacing:1px;line-height:1.35;margin-top:4px}#catCard .loot s{text-decoration:none;opacity:.22;filter:grayscale(1)}
@@ -300,13 +301,13 @@
   function bonk(){ tone(210, 110, .1, .07, "sine"); }
   function addLove(n){ const a = level(); love += n; try{ localStorage.setItem("lane-cat-love", love); }catch(_){} const b = level(); if (b > a) setTimeout(() => { say(`Friendship level ${b}. ${PERK[b]}`, 4.2); hearts(8); chirp(); setTimeout(chirp, 140); setTimeout(chirp, 280); }, 900); card(); }
   // the paw button opens her things
-  const mk = (tag, id, txt, label) => { const e = document.createElement(tag); if (id) e.id = id; if (txt) e.textContent = txt; if (tag === "button"){ e.type = "button"; e.setAttribute("aria-label", label || ""); } return e; };
-  const fab = mk("button", "catFab", "🐾", "Play with the cat"), tray = mk("div", "catTray"), cardEl = mk("div", "catCard"), yarnBtn = mk("button", "", "🧶", "Throw a ball of yarn"), laserBtn = mk("button", "", "🔦", "Laser pointer"), langBtn = mk("button", "", "🐒", "A langoor shows up"), muteBtn = mk("button", "", muted ? "🔕" : "🔔", "Cat sounds on or off");
-  fab.hidden = true; tray.hidden = true; treatBtn.hidden = false; tray.append(cardEl, muteBtn, langBtn, laserBtn, yarnBtn, treatBtn); langBtn.addEventListener("click", () => { tray.hidden = true; langoor(); }); document.body.append(tray, fab);
+  const mk = (tag, id, txt, label, cap) => { const e = document.createElement(tag); if (id) e.id = id; if (txt) e.textContent = txt; if (tag === "button"){ e.type = "button"; e.setAttribute("aria-label", label || ""); if (cap){ e.textContent = ""; const i = document.createElement("span"); i.textContent = txt; const c = document.createElement("small"); c.textContent = cap; e.append(i, c); } } return e; };
+  const fab = mk("button", "catFab", "🐾", "Play with the cat"), tray = mk("div", "catTray"), cardEl = mk("div", "catCard"), yarnBtn = mk("button", "", "🧶", "Throw a ball of yarn", "Yarn"), laserBtn = mk("button", "", "🔦", "Laser pointer", "Laser"), langBtn = mk("button", "", "🐒", "A langoor shows up", "Langoor"), muteBtn = mk("button", "", muted ? "🔕" : "🔔", "Cat sounds on or off", "Sound");
+  fab.hidden = true; tray.hidden = true; treatBtn.hidden = false; treatBtn.textContent = ""; { const i = document.createElement("span"); i.textContent = "🐟"; const c = document.createElement("small"); c.textContent = "Treat"; treatBtn.append(i, c); } tray.append(cardEl, treatBtn, yarnBtn, laserBtn, langBtn, muteBtn); langBtn.addEventListener("click", () => { tray.hidden = true; langoor(); }); document.body.append(tray, fab);
   function card(){ const L = level(), lo = LV[L - 1], hi = LV[L] || lo, pc = L >= LV.length ? 100 : Math.round((love - lo) / (hi - lo) * 100); cardEl.innerHTML = `<b></b> · friendship level ${L}<div class="bar"><i style="width:${pc}%"></i></div>${L >= LV.length ? PERK[L] : "Next: " + PERK[L + 1]}<div class="loot">${LOOT.map(l => loot.includes(l[0]) ? l[0] : `<s>${l[0]}</s>`).join("")}</div>Things she's brought you: ${loot.length} of ${LOOT.length}`; cardEl.querySelector("b").textContent = name || "The cat"; }
   function closeTray(){ tray.hidden = true; if (laser) toggleLaser(); }
   fab.addEventListener("click", () => { if (tray.hidden){ card(); tray.hidden = false; } else tray.hidden = true; });
-  muteBtn.addEventListener("click", () => { muted = !muted; muteBtn.textContent = muted ? "🔕" : "🔔"; try{ localStorage.setItem("lane-cat-mute", muted ? "1" : "0"); }catch(_){} if (!muted) meow(); });
+  muteBtn.addEventListener("click", () => { muted = !muted; muteBtn.firstChild.textContent = muted ? "🔕" : "🔔"; try{ localStorage.setItem("lane-cat-mute", muted ? "1" : "0"); }catch(_){} if (!muted) meow(); });
   // yarn: a real ball. Throw it; she bats it back.
   function toggleBall(){
     if (ball){ ball.el.remove(); ball = null; yarnBtn.classList.remove("on"); return; }

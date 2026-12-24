@@ -180,6 +180,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 #jFill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#e2b046,#e8738f)}
 #jKnob{position:absolute;left:3px;top:3px;width:60px;height:60px;border-radius:50%;background:#f4ecdf;box-shadow:0 4px 10px rgba(0,0,0,.5);overflow:hidden}#jKnob svg{width:100%;height:100%;display:block}
 #jSong{display:flex;gap:10px;align-items:center;max-width:720px;padding:8px 8px 8px 16px;border-radius:999px;background:#0b1226;border:1px solid var(--brass);font-size:14px;font-weight:700;color:var(--ivory)}#jSong[hidden]{display:none}
+#jSong{position:sticky;top:8px;z-index:6;box-shadow:0 8px 18px rgba(0,0,0,.5)}#jRideBtn[aria-pressed="true"]{background:linear-gradient(#efd699,#c9a45c);color:#1d1404;border-color:#8a6a2a}
 #jSong b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#jSong button{min-height:38px;padding:4px 14px;font-size:13px;box-shadow:none}
 #jBody{display:flex;flex-direction:column;gap:14px;animation:jOpen .7s ease}#jBody[hidden]{display:none}@keyframes jOpen{from{opacity:0;transform:translateY(24px)}}
 .stop{position:relative;border-radius:22px;padding:16px 18px 18px;background:#14224a;border:1px dashed rgba(201,164,92,.7);display:flex;flex-direction:column;gap:10px}
@@ -371,7 +372,7 @@ body.onLane #radio{position:fixed;left:10px;right:10px;bottom:calc(10px + env(sa
   <section class="band alt" id="journey">
     <div class="inner"><p class="eyebrow">सफ़रनामा · The journey</p><h3>One Ladaku, two countries, three chapters.</h3><p class="lead">A long road, a dozen stops, two flights, one family and one song. No tolls, no backseat driving.</p>
       <div id="jGate"><p><b>This one comes with a song.</b>Volume up, then slide the driver across to start the engine.</p><div id="jTrack"><div id="jFill"></div><span>Slide to start →</span><div id="jKnob"></div></div></div>
-      <div id="jSong" hidden><b>♪ Dog Days Are Over · Florence + The Machine</b><button id="jSongBtn" type="button">Pause</button></div>
+      <div id="jSong" hidden><b>♪ Dog Days Are Over · Florence + The Machine</b><button id="jRideBtn" type="button" aria-pressed="true">Slow ride: on</button><button id="jSongBtn" type="button">Pause</button></div>
       <div id="jBody" hidden>
       <div id="yrs">
         <svg id="yrScene" viewBox="0 0 600 220" role="img" aria-label="India on the left, Australia on the right, and her place between them">
@@ -1659,6 +1660,13 @@ if (typeof module !== "undefined") module.exports = E;
     tr.addEventListener("pointermove", e => { if (!dn || done) return; if (put(e.clientX - off) >= lim() - 4){ dn = false; open(); } });
     const up = () => { if (!dn) return; dn = false; kn.style.transition = fill.style.transition = "all .3s"; put(0); setTimeout(() => kn.style.transition = fill.style.transition = "", 320); }; tr.addEventListener("pointerup", up); tr.addEventListener("pointercancel", up);
     window.__gate = open;
+    // the slow ride: once the engine is on, the road rolls by on its own, quite slowly. Any touch pauses it; it picks up again a few seconds later.
+    { const lane = $("lane"), jr = $("journey"), rb = $("jRideBtn"); let ride = true, idle = 0, lastT = 0, acc = 0; const SPEED = 20;
+      const hold = ms => { idle = performance.now() + (ms || 4500); }; for (const ev of ["pointerdown", "wheel", "touchmove", "keydown"]) lane.addEventListener(ev, () => hold(), {passive:true});
+      rb.addEventListener("click", () => { ride = !ride; rb.setAttribute("aria-pressed", ride); rb.textContent = "Slow ride: " + (ride ? "on" : "off"); if (ride) idle = 0; });
+      const step = t => { const dt = Math.min(.1, (t - lastT) / 1000 || 0); lastT = t;
+        if (done && ride && t > idle && !document.hidden && document.body.classList.contains("onLane")){ const ae = document.activeElement; if (ae && /INPUT|TEXTAREA/.test(ae.tagName)) hold(1500); else { const r = jr.getBoundingClientRect(), lr = lane.getBoundingClientRect(); if (r.top < lr.height * .6 && r.bottom > lr.height + 4){ acc += SPEED * dt; if (acc >= 1){ const d = Math.floor(acc); acc -= d; lane.scrollTo({top:lane.scrollTop + d, behavior:"instant"}); } } } }
+        requestAnimationFrame(step); }; requestAnimationFrame(step); window.__ride = () => ({ride, idle:Math.round(idle - performance.now())}); }
     const sb = $("jSongBtn"); let paused = false, away = false; sb.addEventListener("click", () => { const r = window.laneRadio; if (!r) return; if (r.id() !== DOG){ r.play(DOG); paused = false; } else if (r.playing()){ r.pause(); paused = true; } else { r.resume(); paused = false; } setTimeout(lab, 400); });
     const lab = () => { const r = window.laneRadio; sb.textContent = r && r.id() === DOG && r.playing() ? "Pause" : "Play"; }; setInterval(lab, 1500);
     // the song belongs to this section: it rests when she scrolls away and picks up when she comes back

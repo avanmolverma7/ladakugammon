@@ -219,7 +219,7 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 #nowShow{position:relative;display:flex;align-items:stretch;width:min(100%,380px);margin:14px 0 0;padding:0;border:0;border-radius:14px;background:none;box-shadow:none;text-align:left;color:#231a0a;filter:drop-shadow(0 0 14px rgba(246,215,124,.45));animation:nsGlow 3s ease-in-out infinite}@keyframes nsGlow{50%{filter:drop-shadow(0 0 26px rgba(246,215,124,.8))}}
 #nowShow .nsT{flex:1;display:flex;flex-direction:column;padding:10px 16px 11px;background:radial-gradient(circle at 100% 0,transparent 8px,#f7e6b8 8.5px) top/100% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent 8px,#f7e6b8 8.5px) bottom/100% 51% no-repeat;border-radius:14px 0 0 14px}#nowShow small{font-size:11px;font-weight:800;letter-spacing:2.4px;text-transform:uppercase;color:#a8323c}#nowShow b{font-family:"Baloo 2",var(--body);font-weight:800;font-size:25px;line-height:1.08}#nowShow em{font-style:normal;font-size:13.5px;font-weight:700;color:#5a4320}
 #nowShow .nsS{display:grid;place-items:center;width:68px;font-size:25px;color:#fff;border-left:2px dashed rgba(35,26,10,.45);background:radial-gradient(circle at 0 0,transparent 8px,#c8302f 8.5px) top/100% 51% no-repeat,radial-gradient(circle at 0 100%,transparent 8px,#c8302f 8.5px) bottom/100% 51% no-repeat;border-radius:0 14px 14px 0}@media (min-width:700px){#nowShow{width:460px;margin-top:20px}#nowShow b{font-size:33px}#nowShow em{font-size:16px}#nowShow .nsS{width:88px;font-size:32px}}@media (prefers-reduced-motion:reduce){#nowShow{animation:none}}
-@media (min-width:1000px) and (min-aspect-ratio:1/1){#laneTop{max-width:min(1500px,94vw);display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:48px;align-items:center;padding-top:calc(30px + env(safe-area-inset-top,0px))}#laneTop>*{grid-column:1}#laneTop .tag{justify-self:start}#laneTop h2{font-size:clamp(84px,8.4vw,150px)}#laneTop .sub{max-width:none;min-height:0}#laneTop #nowShow{grid-column:2;grid-row:1/4;width:clamp(440px,36vw,620px);margin:0}#nowShow .nsT{padding:22px 26px 24px}#nowShow small{font-size:14px}#nowShow b{font-size:clamp(38px,3.4vw,58px)}#nowShow em{font-size:19px}#nowShow .nsS{width:104px;font-size:40px}#laneTop #quick{grid-column:1/-1;margin-top:22px}}
+@media (min-width:1000px) and (min-aspect-ratio:1/1){#laneTop{max-width:min(1500px,94vw);display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:48px;align-items:center;padding-top:calc(30px + env(safe-area-inset-top,0px))}#laneTop>*{grid-column:1}#laneTop .tag{justify-self:start}#laneTop h2{font-size:clamp(60px,7.4vw,150px);white-space:nowrap}#laneTop .sub{max-width:none;min-height:0}#laneTop #nowShow{grid-column:2;grid-row:1/4;width:clamp(440px,36vw,620px);margin:0}#nowShow .nsT{padding:22px 26px 24px}#nowShow small{font-size:14px}#nowShow b{font-size:clamp(38px,3.4vw,58px)}#nowShow em{font-size:19px}#nowShow .nsS{width:104px;font-size:40px}#laneTop #quick{grid-column:1/-1;margin-top:22px}}
 #jRideBtn,#jSongBtn{min-height:44px!important}#jRideBtn[hidden]{display:none}#jSongBtn{min-width:84px;background:linear-gradient(#efd699,#c9a45c)!important;color:#1d1404!important}#jSongBtn.glow{animation:nsGlow .8s ease-in-out infinite;box-shadow:0 0 0 4px rgba(246,215,124,.5)!important}
 #jProg{position:absolute;left:22px;right:22px;bottom:2px;height:3px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}#jProg i{display:block;height:100%;width:0;background:#e2b046;transition:width .3s linear}
 #jNudge{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom,0px));z-index:9999;margin:0;width:max-content;max-width:calc(100vw - 40px);padding:12px 20px;border-radius:999px;background:var(--ivory);color:#1d1404;font-family:"Baloo 2",var(--body);font-weight:800;font-size:17px;line-height:1.2;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.55);transform:translateX(-50%);pointer-events:none}#jNudge[hidden]{display:none}#jNudge.in{animation:jNd .4s cubic-bezier(.3,1.5,.5,1)}@keyframes jNd{0%{opacity:0;transform:translate(-50%,24px)}}
@@ -1469,6 +1469,8 @@ if (typeof document !== "undefined") (() => {
     quietYT = false; wantYT = false; document.body.classList.remove("jQuiet", "jTap");
     radioOn = on; $("radio").hidden = !on; $("radioBtn").setAttribute("aria-pressed", on);
     if (!on){ if (ytOK) yt.pauseVideo(); return; }
+    // one song at a time: the radio quietens the victory song, the credits and the film
+    stopVictory(); if (window.__hushFilm) window.__hushFilm();
     if (id){ const sx = STATIONS.find(x => x.ids.includes(id)), p2 = sx ? sx.ids : pool; if (p2 !== pool || !queue.length){ pool = p2; queue = shuffled(pool); } qi = Math.max(0, queue.indexOf(id)); }
     if (!queue.length){ queue = shuffled(pool); qi = 0; }
     firstId = id || queue[qi];
@@ -1478,13 +1480,13 @@ if (typeof document !== "undefined") (() => {
   }
   function makeYT(){
     yt = new YT.Player("ytp", {width:"100%", height:"100%", videoId:firstId, playerVars:{playsinline:1, rel:0, origin:location.origin},
-      events:{onReady:() => { ytOK = true; if (!quietYT || wantYT) try{ yt.playVideo(); }catch(e){} radioUI(); },
+      events:{onReady:() => { ytOK = true; if (!quietYT || wantYT) try{ if ((yt.getVideoData() || {}).video_id === firstId) yt.playVideo(); else yt.loadVideoById(firstId); }catch(e){} radioUI(); },
               onStateChange:e => { if (e.data === 0){ if (window.journeySong && yt.getVideoData().video_id === window.journeySong){ yt.seekTo(0); yt.playVideo(); } else nextSong(); } if (e.data === 1) $("radio").classList.add("mini"); radioUI(); },
               onError:() => { if (!quietYT) nextSong(); }}});
   }
   // the journey's song plays with no player on screen: the player is made ready ahead of time, then started from her own touch
   async function prepYT(id){ quietYT = true; document.body.classList.add("jQuiet"); if (yt) return; firstId = id; $("radio").hidden = false; await loadYT(); if (!yt) makeYT(); }
-  function kickYT(id){ quietYT = true; wantYT = true; document.body.classList.add("jQuiet"); radioOn = true; $("radio").hidden = false; if (ytOK){ const d = yt.getVideoData(); if (d && d.video_id === id) yt.playVideo(); else yt.loadVideoById(id); } else prepYT(id); }
+  function kickYT(id){ quietYT = true; wantYT = true; document.body.classList.add("jQuiet"); radioOn = true; $("radio").hidden = false; if (ytOK){ const d = yt.getVideoData(); if (d && d.video_id === id) yt.playVideo(); else yt.loadVideoById(id); } else { prepYT(id); firstId = id; } }
   window.laneRadio = {prep:prepYT, kick:kickYT, play:id => radio(true, id), pause:() => { if (ytOK) yt.pauseVideo(); }, resume:() => { if (ytOK) yt.playVideo(); }, id:() => ytOK ? (yt.getVideoData() || {}).video_id : firstId, playing:() => !!playing()};
   // Her victory song: plays the file at win.mp3 when she wins; stops when the next game starts.
   let winSong = null;
@@ -1500,7 +1502,9 @@ if (typeof document !== "undefined") (() => {
   function stopVictory(){ if (winSong && !winSong.paused) winSong.pause(); }
   $("danceBtn").addEventListener("click", () => { winSong && !winSong.paused ? stopVictory() : victory(); });
   // Radio button: off -> on; when on, it tucks the video away or brings it back. Music keeps playing either way.
-  $("radioBtn").addEventListener("click", () => { if (!radioOn) radio(true); else $("radio").classList.toggle("mini"); });
+  // (the film's song also sits in this player, unseen: that never counts as the radio being on)
+  function tapRadio(){ if (!radioOn || quietYT) radio(true); else if (ytOK && !playing()) yt.playVideo(); else $("radio").classList.toggle("mini"); }
+  $("radioBtn").addEventListener("click", tapRadio);
   $("nowPlaying").addEventListener("click", () => $("radio").classList.toggle("mini"));
   $("rPlay").addEventListener("click", () => { if (!ytOK){ $("radio").classList.remove("mini"); return; } playing() ? yt.pauseVideo() : yt.playVideo(); });
   $("rNext").addEventListener("click", nextSong);
@@ -1647,8 +1651,8 @@ if (typeof document !== "undefined") (() => {
     $("fmSt").innerHTML = STATIONS.map((x, k) => `<button role="tab" data-k="${k}">${x.name}</button>`).join("");
     $("fmSt").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { showStation(+b.dataset.k); pool = STATIONS[station].ids; queue = shuffled(pool); qi = 0; radio(true, queue[0]); }));
     showStation(0);
-    $("fmPlay").addEventListener("click", () => { if (!radioOn || !ytOK){ if (!queue.length){ pool = STATIONS[station].ids; queue = shuffled(pool); qi = 0; } radio(true, queue[qi]); } else playing() ? yt.pauseVideo() : yt.playVideo(); });
-    $("fmNext").addEventListener("click", () => { if (!radioOn) $("fmPlay").click(); else nextSong(); });
+    $("fmPlay").addEventListener("click", () => { if (!radioOn || !ytOK || quietYT){ if (!queue.length){ pool = STATIONS[station].ids; queue = shuffled(pool); qi = 0; } radio(true, queue[qi]); } else playing() ? yt.pauseVideo() : yt.playVideo(); });
+    $("fmNext").addEventListener("click", () => { if (!radioOn || quietYT) $("fmPlay").click(); else nextSong(); });
     let m = `<rect width="300" height="200" rx="12" fill="#2a1810"/><rect x="10" y="10" width="280" height="180" fill="#14274e"/><rect x="140" y="10" width="20" height="180" fill="#2a1810"/>`;
     for (let i=0;i<12;i++){ const x = 12 + i*21.5 + (i>5?22:0), c = i%2 ? "#a53660" : "#7fa6de"; m += `<path d="M${x},10 l10,70 l10,-70z" fill="${c}"/><path d="M${x},190 l10,-70 l10,70z" fill="${i%2?"#7fa6de":"#a53660"}"/>`; }
     [[22,22,0],[22,40,0],[22,58,0],[130,178,0],[130,160,0],[172,178,1],[172,160,1],[278,22,1],[278,40,1],[86,178,1]].forEach(([x,y,p]) => m += `<circle cx="${x}" cy="${y}" r="8.5" fill="${p?"#e2b046":"#cfe2f8"}" stroke="${p?"#7b5510":"#5b7fb8"}" stroke-width="1.5"/>`);
@@ -1726,7 +1730,7 @@ if (typeof document !== "undefined") (() => {
     const lines = [hi, "Three games, one radio, zero adult supervision.", "The cat runs this lane. Everyone else just pays rent.", "Open all night. The moon is on shift.", "House rule: you win. The rest is detail.", "The Computer has been practising. It won't help.", "Honking is allowed. Encouraged, even.", "Everything here is on the house.", "Poke things. Most of them answer back."]; let k = 0; const el = document.querySelector("#laneTop .sub"); el.textContent = hi; setInterval(() => { k = (k + 1) % lines.length; el.textContent = lines[k]; }, 6000); }
   function enter(what){
     if (what === "dance"){ const on = winSong && !winSong.paused; on ? stopVictory() : victory(); laneNote(on ? "" : "💃 Playing. Tap the shop again to stop."); return; }
-    if (what === "radio"){ if (!radioOn) radio(true); else $("radio").classList.toggle("mini"); return; }
+    if (what === "radio"){ tapRadio(); return; }
     if (what === "drive"){ location.href = "drive.html"; return; }
     if (what === "beer"){ location.href = "beer.html"; return; }
     if (what === "journey"){  $("journey").scrollIntoView({behavior:"smooth"}); return; }
@@ -1794,7 +1798,7 @@ if (typeof module !== "undefined") module.exports = E;
       mine(){ return win() || file() || !!(RR() && RR().id() === CUR && document.body.classList.contains("jQuiet")); },
       get id(){ return CUR; }, playing(){ if (win()){ const w = window.__winEl(); return !w.paused && !w.muted; } return file() ? !audio.paused : !!(RR() && RR().id() === CUR && RR().playing()); },
       swap(id, name, force){ id = id || DOG; if (id === CUR) return; const go = force || song.playing(); if (go) song.pause(); CUR = id; window.journeySong = id; lbl.textContent = name || LBL; if (go) song.play(); } };
-    window.__song = song;
+    window.__song = song; window.__hushFilm = () => { audio.pause(); };
     if ("IntersectionObserver" in window){ const io = new IntersectionObserver(es => { if (es[0].isIntersecting){ io.disconnect(); setTimeout(() => { if (!hasFile && RR() && !done) RR().prep(DOG); }, 600); } }, {root:$("lane"), rootMargin:"300px"}); io.observe($("jGate")); }
     const lbl = $("jSong").querySelector("b"), LBL = lbl.textContent; let tapMode = false;
     const tapLoop = () => { if (!tapMode) return; const fr = $("radioFrame"); if (song.playing()){ tapMode = false; document.body.classList.remove("jTap"); fr.removeAttribute("style"); lbl.textContent = LBL; lbl.classList.remove("tap"); return; } const r = lbl.getBoundingClientRect(); fr.style.cssText = `left:${r.left - 8}px;top:${r.top - 10}px;width:${r.width + 16}px;height:${r.height + 20}px`; requestAnimationFrame(tapLoop); };
@@ -1829,7 +1833,7 @@ if (typeof module !== "undefined") module.exports = E;
     const lane0 = $("lane"); if ("IntersectionObserver" in window) new IntersectionObserver(es => { if (!done) return; const e = es[es.length - 1]; if (e.isIntersecting){ if (song.id !== WIN){ window.__winEl().currentTime = 0; paused = false; song.swap(WIN, "♪ Ishqyaun Dhishkyaun · Aditya Narayan", true); lab(); } } else if (song.id === WIN && e.boundingClientRect.top > lane0.clientHeight * .5){ if ($("journey").getBoundingClientRect().top >= lane0.clientHeight){ if (song.playing()) away = true; song.pause(); } song.swap(); } }, {root:$("lane"), rootMargin:"0px 0px -35% 0px", threshold:0}).observe($("credits"));
     setInterval(lab, 600);
     // the song belongs to this section: it rests when she scrolls away and picks up when she comes back
-    if ("IntersectionObserver" in window) new IntersectionObserver(es => { if (!done) return; const inView = es[0].isIntersecting; if (!inView && song.mine() && song.playing()){ song.pause(); away = true; } else if (inView && away && !paused && song.mine()){ song.play(); away = false; } }, {root:$("lane"), threshold:0}).observe($("journey")); }
+    if ("IntersectionObserver" in window) new IntersectionObserver(es => { if (!done) return; const inView = es[0].isIntersecting; if (!inView && song.mine() && song.playing()){ song.pause(); away = true; } else if (inView && away && !paused && song.mine()){ song.play(); away = false; } }, {root:$("lane"), rootMargin:"-6px 0px -6px 0px", threshold:0}).observe($("journey")); }
   const face = (el, e, top) => { el.innerHTML = `<svg viewBox="-24 -27 48 56">${RUCHA(e, top)}</svg>`; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); };
   // stop 1: no baby
   { const Q = ["Vegetables?", "Afternoon nap?", "Share the toy?", "Bath time?", "Bedtime?", "Say hello to aunty?", "One more sweet?"], box = $("noQs"); let n = 0; face($("noFace"), "baby", "#e2b046");

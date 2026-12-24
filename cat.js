@@ -30,6 +30,8 @@
 #catLaser:after{content:"Drag your finger. She hunts. Tap 🔦 to stop.";position:absolute;left:50%;top:86px;transform:translateX(-50%);width:max-content;max-width:90%;padding:5px 14px;border-radius:999px;background:rgba(7,11,24,.88);border:1px solid rgba(255,90,90,.6);color:#ffd9d9;font:700 13px Nunito,system-ui,sans-serif}
 .catBall{position:fixed;left:0;top:0;z-index:12;width:38px;height:38px;font-size:34px;line-height:38px;text-align:center;touch-action:none;cursor:grab;will-change:transform;-webkit-user-select:none;user-select:none}
 .catGift{position:fixed;z-index:12;font-size:30px;line-height:1;cursor:pointer;background:none;border:0;padding:6px;min-height:0;box-shadow:none;filter:drop-shadow(0 0 8px #f6d77c);animation:catGift .7s ease-in-out infinite alternate}@keyframes catGift{to{transform:translateY(-6px) scale(1.12)}}
+.catLangur{position:fixed;z-index:10;width:54px;height:54px;pointer-events:none;transition:left 1s cubic-bezier(.5,0,.9,.5);animation:langurHop .34s ease-in-out infinite alternate}@keyframes langurHop{to{transform:translateY(-9px)}}
+.catLangur.flip svg{transform:scaleX(-1)}
 .catToy.treat{transition:top .7s cubic-bezier(.5,0,1,.6),transform .5s,opacity .5s;font-size:26px;width:34px;text-align:center}
 .catToy.treat svg{width:34px;height:34px;display:block}
 .catToy.treat small{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);width:max-content;padding:2px 8px;border-radius:999px;background:rgba(7,11,24,.85);color:#f0d79a;font:700 11px Nunito,system-ui,sans-serif}
@@ -177,6 +179,7 @@
   function clearToy(){ if (toy){ const t = toy; toy = null; t.style.opacity = 0; setTimeout(() => t.remove(), 700); } }
   function putToy(e, cls){ clearToy(); const t = document.createElement("span"); t.className = "catToy " + (cls || ""); t.textContent = e; const tx = x < innerWidth / 2 ? x + 110 + Math.random() * 50 : x - 150 - Math.random() * 50; t.style.left = Math.max(8, Math.min(innerWidth - 54, tx)) + "px"; t.style.bottom = (sa + up + 3) + "px"; document.body.appendChild(t); toy = t; return parseFloat(t.style.left); }
   function bored(){
+    if (!busy && !langur && Math.random() < .07) return langoor();
     if (!busy && !perch && !gift && level() >= 3 && Math.random() < .14) return bring();
     const r = Math.random();
     if (r < .18) set("sit", 3 + Math.random() * 3);
@@ -298,8 +301,8 @@
   function addLove(n){ const a = level(); love += n; try{ localStorage.setItem("lane-cat-love", love); }catch(_){} const b = level(); if (b > a) setTimeout(() => { say(`Friendship level ${b}. ${PERK[b]}`, 4.2); hearts(8); chirp(); setTimeout(chirp, 140); setTimeout(chirp, 280); }, 900); card(); }
   // the paw button opens her things
   const mk = (tag, id, txt, label) => { const e = document.createElement(tag); if (id) e.id = id; if (txt) e.textContent = txt; if (tag === "button"){ e.type = "button"; e.setAttribute("aria-label", label || ""); } return e; };
-  const fab = mk("button", "catFab", "🐾", "Play with the cat"), tray = mk("div", "catTray"), cardEl = mk("div", "catCard"), yarnBtn = mk("button", "", "🧶", "Throw a ball of yarn"), laserBtn = mk("button", "", "🔦", "Laser pointer"), muteBtn = mk("button", "", muted ? "🔕" : "🔔", "Cat sounds on or off");
-  fab.hidden = true; tray.hidden = true; treatBtn.hidden = false; tray.append(cardEl, muteBtn, laserBtn, yarnBtn, treatBtn); document.body.append(tray, fab);
+  const fab = mk("button", "catFab", "🐾", "Play with the cat"), tray = mk("div", "catTray"), cardEl = mk("div", "catCard"), yarnBtn = mk("button", "", "🧶", "Throw a ball of yarn"), laserBtn = mk("button", "", "🔦", "Laser pointer"), langBtn = mk("button", "", "🐒", "A langoor shows up"), muteBtn = mk("button", "", muted ? "🔕" : "🔔", "Cat sounds on or off");
+  fab.hidden = true; tray.hidden = true; treatBtn.hidden = false; tray.append(cardEl, muteBtn, langBtn, laserBtn, yarnBtn, treatBtn); langBtn.addEventListener("click", () => { tray.hidden = true; langoor(); }); document.body.append(tray, fab);
   function card(){ const L = level(), lo = LV[L - 1], hi = LV[L] || lo, pc = L >= LV.length ? 100 : Math.round((love - lo) / (hi - lo) * 100); cardEl.innerHTML = `<b></b> · friendship level ${L}<div class="bar"><i style="width:${pc}%"></i></div>${L >= LV.length ? PERK[L] : "Next: " + PERK[L + 1]}<div class="loot">${LOOT.map(l => loot.includes(l[0]) ? l[0] : `<s>${l[0]}</s>`).join("")}</div>Things she's brought you: ${loot.length} of ${LOOT.length}`; cardEl.querySelector("b").textContent = name || "The cat"; }
   function closeTray(){ tray.hidden = true; if (laser) toggleLaser(); }
   fab.addEventListener("click", () => { if (tray.hidden){ card(); tray.hidden = false; } else tray.hidden = true; });
@@ -344,6 +347,16 @@
     }
     return true;
   }
+  // a langoor turns up. She has never once let that slide.
+  let langur = null;
+  function langoor(){
+    if (busy || langur || mode === "held" || mode === "fall" || mode === "jump") return; clearToy();
+    const right = x < innerWidth / 2, m = mk("span"); m.className = "catLangur" + (right ? " flip" : ""); m.innerHTML = '<svg viewBox="0 0 54 54"><path d="M14,40 C2,40 0,22 8,12" fill="none" stroke="#a9a498" stroke-width="4" stroke-linecap="round"/><ellipse cx="26" cy="36" rx="12" ry="13" fill="#bdb8ab"/><path d="M18,46 l-3,6 h7z M32,46 l3,6 h-7z" fill="#2a2622"/><path d="M34,32 q9,2 10,10" fill="none" stroke="#bdb8ab" stroke-width="5" stroke-linecap="round"/><circle cx="44" cy="43" r="3" fill="#2a2622"/><circle cx="34" cy="17" r="11" fill="#d6d1c4"/><ellipse cx="36" cy="18" rx="7" ry="7.5" fill="#2a2622"/><circle cx="33.5" cy="16" r="1.5" fill="#f4ecdf"/><circle cx="39" cy="16" r="1.5" fill="#f4ecdf"/><path d="M34,22 q2.5,2 5,0" fill="none" stroke="#f4ecdf" stroke-width="1"/><circle cx="24" cy="15" r="3" fill="#2a2622"/></svg>';
+    const start = right ? innerWidth + 10 : -64, sit = right ? innerWidth - 74 : 20; m.style.left = start + "px"; m.style.top = (groundY() - 54) + "px"; document.body.appendChild(m); langur = m; requestAnimationFrame(() => { m.style.left = sit + "px"; });
+    const flee = () => { if (langur !== m) return; m.classList.toggle("flip"); m.style.left = start + "px"; setTimeout(() => m.remove(), 1100); };
+    const chase = () => { say(pick(["LANGOOR.", "Not on my lane.", "Oh no you don't.", "You. Again."]), 1.8); meow(); setTimeout(flee, 650); runTo(right ? innerWidth : 0, () => { langur = null; dir = right ? 1 : -1; set("sit", 3.2); say(pick(["And stay out.", "Undefeated.", "Every. Single. Time.", "The lane is safe. You're welcome."]), 3); chirp(); addLove(1); }); };
+    setTimeout(() => { if (langur !== m) return; if (mode === "held" || mode === "fall"){ flee(); langur = null; return; } if (mode === "jump" && jump) jump.then = chase; else perch ? leapTo(null, chase) : chase(); }, 1300);
+  }
   function bring(){
     const left = LOOT.filter(l => !loot.includes(l[0])), it = left.length ? pick(left) : pick(LOOT), b = mk("button", "", it[0], "Take what the cat brought"); b.className = "catGift";
     b.style.left = Math.max(8, Math.min(innerWidth - 52, x + dir * cw() * .5 - 20)) + "px"; b.style.top = (groundY() - 46) + "px"; document.body.appendChild(b); gift = b; set("sit", 6); say("I brought you this. Tap it.", 3.6); chirp();
@@ -351,5 +364,5 @@
     b.addEventListener("click", () => { clearTimeout(gone); b.remove(); gift = null; if (!loot.includes(it[0])){ loot.push(it[0]); try{ localStorage.setItem("lane-cat-loot", JSON.stringify(loot)); }catch(_){} } say(it[1], 3.8); hearts(3); addLove(2); });
   }
   size(); x = Math.max(cw() / 2, Math.min(innerWidth - cw() / 2, x)); y = groundY(); set("walk", 4); requestAnimationFrame(frame);
-  window.__cat = {toggleBall, toggleLaser, addLove, bring, get love(){ return love; }, get ball(){ return ball; }, get s(){ return {x:Math.round(x), y:Math.round(y), dir, mode, pose:poseName, busy, k, perch:perch ? (perch.id || perch.tagName + "." + (perch.className.baseVal != null ? perch.className.baseVal : perch.className)) : null}; }, set, bored, runTo, wander, leapTo, force(r){ const o = Math.random; Math.random = () => r; try{ bored(); } finally { Math.random = o; } }};
+  window.__cat = {langoor, toggleBall, toggleLaser, addLove, bring, get love(){ return love; }, get ball(){ return ball; }, get s(){ return {x:Math.round(x), y:Math.round(y), dir, mode, pose:poseName, busy, k, perch:perch ? (perch.id || perch.tagName + "." + (perch.className.baseVal != null ? perch.className.baseVal : perch.className)) : null}; }, set, bored, runTo, wander, leapTo, force(r){ const o = Math.random; Math.random = () => r; try{ bored(); } finally { Math.random = o; } }};
 })();

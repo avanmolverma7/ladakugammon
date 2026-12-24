@@ -152,9 +152,11 @@ function sheet(html, go){ $("sheet").innerHTML = html; $("card").hidden = false;
 
 // every item is a bottle cap: crimped edge, metal shine, the thing itself in the middle
 const mix = (c, k) => { const n = parseInt(c.slice(1), 16), f = v => Math.round(k >= 0 ? v + (255 - v) * k : v * (1 + k)); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; };
-const SPR = [];
+const SPR = []; let SC = 1, QS = 2;
+// draw at the screen's real pixel density, so nothing is blurry on a phone
+function fit(){ const w = cv.getBoundingClientRect().width || W, sc = Math.max(1, Math.min(4, w / W * (window.devicePixelRatio || 1))); if (Math.abs(sc - SC) < .04 && cv.width > W) return; SC = sc; QS = Math.max(2, Math.ceil(SC)); cv.width = Math.round(W * SC); cv.height = Math.round(H * SC); BG = null; SPR.length = 0; }
 function sprite(t){
-  if (SPR[t]) return SPR[t]; const r = T[t][2], S = Math.ceil(r * 2 + 12) * 2, c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d"), col = T[t][3]; x.scale(2, 2); x.translate(S / 4, S / 4);
+  if (SPR[t]) return SPR[t]; const r = T[t][2], S = Math.ceil(r * 2 + 12) * QS, c = document.createElement("canvas"); c.width = c.height = S; const x = c.getContext("2d"), col = T[t][3]; x.scale(QS, QS); x.translate(S / QS / 2, S / QS / 2);
   if (t === TOP){ const hl = x.createRadialGradient(0, 0, r * .6, 0, 0, r + 6); hl.addColorStop(0, "rgba(255,220,120,.55)"); hl.addColorStop(1, "rgba(255,220,120,0)"); x.fillStyle = hl; x.beginPath(); x.arc(0, 0, r + 6, 0, 7); x.fill(); }
   const n = Math.max(14, Math.round(r * .75)); x.beginPath(); for (let i = 0; i < n * 2; i++){ const a = i * Math.PI / n, rr = i % 2 ? r : r * .925; x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } x.closePath();
   const gr = x.createRadialGradient(-r * .35, -r * .4, r * .1, 0, 0, r); gr.addColorStop(0, mix(col, .6)); gr.addColorStop(.55, col); gr.addColorStop(1, mix(col, -.42)); x.fillStyle = gr; x.fill(); x.lineWidth = 1.2; x.strokeStyle = "rgba(30,15,5,.55)"; x.stroke();
@@ -163,13 +165,13 @@ function sprite(t){
   x.font = `${r * .98}px serif`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#000"; x.fillText(T[t][0], 0, r * (t === TOP ? .16 : .06));
   if (t === TOP){ x.font = `${r * .44}px serif`; x.fillText("👑", 0, -r * .5); }
   x.globalAlpha = .28; x.fillStyle = "#fff"; x.beginPath(); x.ellipse(-r * .3, -r * .48, r * .34, r * .14, -.5, 0, 7); x.fill();
-  return SPR[t] = {c, S:S / 2};
+  return SPR[t] = {c, S:S / QS};
 }
 function ball(t, x, y, s, alpha, rot){ const sp = sprite(t); g.save(); g.globalAlpha = alpha == null ? 1 : alpha; g.translate(x, y); if (rot) g.rotate(rot); g.scale(s, s); g.drawImage(sp.c, -sp.S / 2, -sp.S / 2, sp.S, sp.S); g.restore(); }
 // the room behind the glass is painted once
 let BG = null;
 function backdrop(){
-  if (BG) return BG; const c = document.createElement("canvas"); c.width = W * 2; c.height = H * 2; const x = c.getContext("2d"); x.scale(2, 2);
+  if (BG) return BG; const c = document.createElement("canvas"); c.width = W * QS; c.height = H * QS; const x = c.getContext("2d"); x.scale(QS, QS);
   const wall = x.createLinearGradient(0, 0, 0, H); wall.addColorStop(0, "#2b1722"); wall.addColorStop(.55, "#20120f"); wall.addColorStop(1, "#120a08"); x.fillStyle = wall; x.fillRect(0, 0, W, H);
   for (let i = 0; i < 16; i++){ const bx = (i * 97) % W, by = 30 + (i * 53) % 260, br = 10 + (i * 7) % 22; const bk = x.createRadialGradient(bx, by, 0, bx, by, br); bk.addColorStop(0, i % 3 ? "rgba(255,190,90,.16)" : "rgba(255,120,150,.13)"); bk.addColorStop(1, "rgba(255,190,90,0)"); x.fillStyle = bk; x.beginPath(); x.arc(bx, by, br, 0, 7); x.fill(); }
   for (const sy of [176, 300]){ x.fillStyle = "rgba(0,0,0,.45)"; x.fillRect(0, sy, W, 7); x.fillStyle = "rgba(255,200,120,.10)"; x.fillRect(0, sy - 1, W, 1.5);
@@ -181,7 +183,7 @@ function backdrop(){
 }
 function glassPath(pad){ g.beginPath(); g.moveTo(L - pad, RIM - 34); g.lineTo(R + pad, RIM - 34); g.lineTo(R - TAPER + pad, FLOOR + pad - 4); g.quadraticCurveTo(R - TAPER + pad, FLOOR + pad + 8, R - TAPER - 12, FLOOR + pad + 8); g.lineTo(L + TAPER + 12, FLOOR + pad + 8); g.quadraticCurveTo(L + TAPER - pad, FLOOR + pad + 8, L + TAPER - pad, FLOOR + pad - 4); g.closePath(); }
 function draw(){
-  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); if (st.shake > 0) g.translate((Math.random() - .5) * 7, (Math.random() - .5) * 7);
+  fit(); g.setTransform(SC, 0, 0, SC, 0, 0); g.clearRect(0, 0, W, H); if (st.shake > 0) g.translate((Math.random() - .5) * 7, (Math.random() - .5) * 7);
   g.drawImage(backdrop(), 0, 0, W, H);
   const hot = st.danger > 0, lvl = st.lvl == null ? FLOOR : st.lvl;
   // shadow under the glass, then the glass body

@@ -1570,6 +1570,6 @@ if (typeof module !== "undefined") module.exports = E;
   stamps.forEach(b => b.addEventListener("click", () => { if (b.classList.contains("inked")) return; b.classList.add("inked"); b.textContent = b.dataset.ink; buzz(30); inked++; if (inked === stamps.length){ const d = $("passDone"); d.hidden = false; d.textContent = "Passport full. Ladaku Vimaan frequent flyer: platinum, obviously."; dispatchEvent(new CustomEvent("lane", {detail:"win"})); } else dispatchEvent(new CustomEvent("lane", {detail:"right"})); }));
 })();
 </script>
-<script src="cat.js?v=66" data-page="home"></script>
+<script src="cat.js?v=67" data-page="home"></script>
 </body>
 </html>

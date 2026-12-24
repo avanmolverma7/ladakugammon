@@ -224,7 +224,7 @@
     const t = now(), dt = Math.min(.05, t - last); last = t;
     if (!document.hidden){
       size(); if (t > saT){ saT = t + 2; sa = safe.getBoundingClientRect().height || 0; }
-      const dock = !busy && document.getElementById("radio"); up = dock && !dock.hidden ? dock.getBoundingClientRect().height + 8 : 0;
+      const dock = !busy && document.getElementById("radio"); up = dock && !dock.hidden && !document.body.classList.contains("jQuiet") ? dock.getBoundingClientRect().height + 8 : 0;
       let v = 0; langStep(dt); bedStep();
       if (mode === "held"){ x = Math.max(20, Math.min(innerWidth - 20, x)); }
       else if (mode === "fall"){

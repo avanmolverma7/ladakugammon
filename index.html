@@ -179,7 +179,10 @@ button.quiet{padding:8px 16px;min-height:40px;font-weight:600;font-size:14px}
 #jTrack span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-left:60px;font-size:14px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--sky);animation:jHint 1.6s ease-in-out infinite}@keyframes jHint{50%{opacity:.45;transform:translateX(8px)}}
 #jFill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#e2b046,#e8738f)}
 #jKnob{position:absolute;left:3px;top:3px;width:60px;height:60px;border-radius:50%;background:#f4ecdf;box-shadow:0 4px 10px rgba(0,0,0,.5);overflow:hidden}#jKnob svg{width:100%;height:100%;display:block}
-#jSong{display:flex;gap:10px;align-items:center;max-width:720px;padding:8px 8px 8px 16px;border-radius:999px;background:#0b1226;border:1px solid var(--brass);font-size:14px;font-weight:700;color:var(--ivory)}#jSong[hidden]{display:none}
+#jSong{display:flex;gap:10px;align-items:center;max-width:720px;padding:8px 8px 8px 16px;border-radius:999px;background:#0b1226;border:1px solid var(--brass);font-size:14px;font-weight:700;color:var(--ivory)}#jSong[hidden],#jGate[hidden]{display:none}
+body.jQuiet #radio{opacity:0;pointer-events:none}body.jQuiet #radio #radioFrame{position:absolute;left:0;top:0;margin:0;width:200px;height:113px;opacity:1;border:0}
+body.jTap #radio #radioFrame{position:fixed;pointer-events:auto;z-index:30}
+#jSong b.tap{color:var(--brass-hi);animation:jHint 1.2s ease-in-out infinite}
 #jSong{position:sticky;top:8px;z-index:6;box-shadow:0 8px 18px rgba(0,0,0,.5)}#jRideBtn[aria-pressed="true"]{background:linear-gradient(#efd699,#c9a45c);color:#1d1404;border-color:#8a6a2a}
 #jSong b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#jSong button{min-height:38px;padding:4px 14px;font-size:13px;box-shadow:none}
 #jBody{display:flex;flex-direction:column;gap:14px;animation:jOpen .7s ease}#jBody[hidden]{display:none}@keyframes jOpen{from{opacity:0;transform:translateY(24px)}}
@@ -371,7 +374,7 @@ body.onLane #radio{position:fixed;left:10px;right:10px;bottom:calc(10px + env(sa
   </section>
   <section class="band alt" id="journey">
     <div class="inner"><p class="eyebrow">सफ़रनामा · The journey</p><h3>One Ladaku, two countries, three chapters.</h3><p class="lead">A long road, a dozen stops, two flights, one family and one song. No tolls, no backseat driving.</p>
-      <div id="jGate"><p><b>This one comes with a song.</b>Volume up, then slide the driver across to start the engine.</p><div id="jTrack"><div id="jFill"></div><span>Slide to start →</span><div id="jKnob"></div></div></div>
+      <div id="jGate"><p><b>This one comes with a song.</b>Volume up. Slide the driver all the way across and let go.</p><div id="jTrack"><div id="jFill"></div><span>Slide to start →</span><div id="jKnob"></div></div></div>
       <div id="jSong" hidden><b>♪ Dog Days Are Over · Florence + The Machine</b><button id="jRideBtn" type="button" aria-pressed="true">Slow ride: on</button><button id="jSongBtn" type="button">Pause</button></div>
       <div id="jBody" hidden>
       <div id="yrs">
@@ -1347,7 +1350,9 @@ if (typeof document !== "undefined") (() => {
   let radioTouched = false;
   function playId(id){ if (ytOK) yt.loadVideoById(id); else firstId = id; radioUI(); }
   function nextSong(){ if (!queue.length) queue = shuffled(pool); qi = (qi + 1) % queue.length; playId(queue[qi]); }
+  let quietYT = false, wantYT = false;
   async function radio(on, id){
+    quietYT = false; wantYT = false; document.body.classList.remove("jQuiet", "jTap");
     radioOn = on; $("radio").hidden = !on; $("radioBtn").setAttribute("aria-pressed", on);
     if (!on){ if (ytOK) yt.pauseVideo(); return; }
     if (id){ const sx = STATIONS.find(x => x.ids.includes(id)), p2 = sx ? sx.ids : pool; if (p2 !== pool || !queue.length){ pool = p2; queue = shuffled(pool); } qi = Math.max(0, queue.indexOf(id)); }
@@ -1355,12 +1360,18 @@ if (typeof document !== "undefined") (() => {
     firstId = id || queue[qi];
     if (ytOK){ yt.loadVideoById(firstId); return; }
     $("radio").classList.remove("mini"); radioUI(); await loadYT();
-    if (!yt) yt = new YT.Player("ytp", {width:"100%", height:"100%", videoId:firstId, playerVars:{playsinline:1, rel:0, origin:location.origin},
-      events:{onReady:() => { ytOK = true; try{ yt.playVideo(); }catch(e){} radioUI(); },
-              onStateChange:e => { if (e.data === 0){ if (window.journeySong && yt.getVideoData().video_id === window.journeySong){ yt.seekTo(0); yt.playVideo(); } else nextSong(); } if (e.data === 1) $("radio").classList.add("mini"); radioUI(); },
-              onError:() => nextSong()}});
+    if (!yt) makeYT();
   }
-  window.laneRadio = {play:id => radio(true, id), pause:() => { if (ytOK) yt.pauseVideo(); }, resume:() => { if (ytOK) yt.playVideo(); }, id:() => ytOK ? yt.getVideoData().video_id : firstId, playing:() => !!playing()};
+  function makeYT(){
+    yt = new YT.Player("ytp", {width:"100%", height:"100%", videoId:firstId, playerVars:{playsinline:1, rel:0, origin:location.origin},
+      events:{onReady:() => { ytOK = true; if (!quietYT || wantYT) try{ yt.playVideo(); }catch(e){} radioUI(); },
+              onStateChange:e => { if (e.data === 0){ if (window.journeySong && yt.getVideoData().video_id === window.journeySong){ yt.seekTo(0); yt.playVideo(); } else nextSong(); } if (e.data === 1) $("radio").classList.add("mini"); radioUI(); },
+              onError:() => { if (!quietYT) nextSong(); }}});
+  }
+  // the journey's song plays with no player on screen: the player is made ready ahead of time, then started from her own touch
+  async function prepYT(id){ quietYT = true; document.body.classList.add("jQuiet"); if (yt) return; firstId = id; $("radio").hidden = false; await loadYT(); if (!yt) makeYT(); }
+  function kickYT(id){ quietYT = true; wantYT = true; document.body.classList.add("jQuiet"); radioOn = true; $("radio").hidden = false; if (ytOK){ const d = yt.getVideoData(); if (d && d.video_id === id) yt.playVideo(); else yt.loadVideoById(id); } else prepYT(id); }
+  window.laneRadio = {prep:prepYT, kick:kickYT, play:id => radio(true, id), pause:() => { if (ytOK) yt.pauseVideo(); }, resume:() => { if (ytOK) yt.playVideo(); }, id:() => ytOK ? yt.getVideoData().video_id : firstId, playing:() => !!playing()};
   // Her victory song: plays the file at win.mp3 when she wins; stops when the next game starts.
   let winSong = null;
   function victory(){
@@ -1655,10 +1666,24 @@ if (typeof module !== "undefined") module.exports = E;
   const DOG = "iWOyfLBYtuU"; window.journeySong = DOG;
   { const tr = $("jTrack"), kn = $("jKnob"), fill = $("jFill"); kn.innerHTML = `<svg viewBox="-24 -27 48 54">${RUCHA("shades", "#e8738f")}</svg>`; let dn = false, off = 0, done = false;
     const lim = () => tr.clientWidth - 66, put = v => { const m = Math.max(0, Math.min(lim(), v)); kn.style.transform = `translateX(${m}px)`; fill.style.width = (m + 33) + "px"; return m; };
-    const open = () => { done = true; $("jGate").hidden = true; $("jSong").hidden = false; $("jBody").hidden = false; buzz([20, 50, 20, 50, 60]); try{ window.laneRadio && window.laneRadio.play(DOG); }catch(_){} show(); dispatchEvent(new CustomEvent("lane", {detail:"music"})); };
+    // If the song's own file is on the site (journey.mp3) it plays straight from her touch on every phone. Otherwise it comes from YouTube, quietly.
+    const audio = new Audio(); audio.loop = true; let hasFile = false; fetch("journey.mp3", {method:"HEAD"}).then(r => { if (r.ok && !/html/.test(r.headers.get("content-type") || "")){ hasFile = true; audio.src = "journey.mp3"; audio.preload = "auto"; audio.load(); } }).catch(() => {});
+    const RR = () => window.laneRadio, song = {
+      play(){ if (hasFile){ if (RR()) RR().pause(); audio.play().catch(() => {}); } else if (RR()) RR().kick(DOG); },
+      pause(){ hasFile ? audio.pause() : RR() && RR().pause(); },
+      mine(){ return hasFile || !!(RR() && RR().id() === DOG && document.body.classList.contains("jQuiet")); },
+      playing(){ return hasFile ? !audio.paused : !!(RR() && RR().id() === DOG && RR().playing()); } };
+    if ("IntersectionObserver" in window){ const io = new IntersectionObserver(es => { if (es[0].isIntersecting){ io.disconnect(); setTimeout(() => { if (!hasFile && RR() && !done) RR().prep(DOG); }, 600); } }, {root:$("lane"), rootMargin:"300px"}); io.observe($("jGate")); }
+    const lbl = $("jSong").querySelector("b"), LBL = lbl.textContent; let tapMode = false;
+    const tapLoop = () => { if (!tapMode) return; const fr = $("radioFrame"); if (song.playing()){ tapMode = false; document.body.classList.remove("jTap"); fr.removeAttribute("style"); lbl.textContent = LBL; lbl.classList.remove("tap"); return; } const r = lbl.getBoundingClientRect(); fr.style.cssText = `left:${r.left - 8}px;top:${r.top - 10}px;width:${r.width + 16}px;height:${r.height + 20}px`; requestAnimationFrame(tapLoop); };
+    const open = () => { done = true; armed = false; $("jGate").hidden = true; $("jSong").hidden = false; $("jBody").hidden = false; buzz([20, 50, 20, 50, 60]); try{ song.play(); }catch(_){} show(); dispatchEvent(new CustomEvent("lane", {detail:"music"}));
+      // some phones refuse to start sound that way; then one tap on the song's name starts it, still with no player in sight
+      setTimeout(() => { if (hasFile || song.playing() || !RR()) return; tapMode = true; document.body.classList.add("jQuiet", "jTap"); lbl.textContent = "▶ Tap here once for the song"; lbl.classList.add("tap"); tapLoop(); }, 2600); };
+    let armed = false;
     tr.addEventListener("pointerdown", e => { if (done) return; dn = true; off = e.clientX - (kn.getBoundingClientRect().left - tr.getBoundingClientRect().left); try{ tr.setPointerCapture(e.pointerId); }catch(_){} });
-    tr.addEventListener("pointermove", e => { if (!dn || done) return; if (put(e.clientX - off) >= lim() - 4){ dn = false; open(); } });
-    const up = () => { if (!dn) return; dn = false; kn.style.transition = fill.style.transition = "all .3s"; put(0); setTimeout(() => kn.style.transition = fill.style.transition = "", 320); }; tr.addEventListener("pointerup", up); tr.addEventListener("pointercancel", up);
+    tr.addEventListener("pointermove", e => { if (!dn || done) return; const m = put(e.clientX - off); const was = armed; armed = m >= lim() * .86; if (armed !== was){ tr.querySelector("span").textContent = armed ? "Let go!" : "Slide to start →"; if (armed) buzz(15); } });
+    // it starts when she lets go, because a phone only allows sound to begin from a finger lifting, not from one moving
+    const up = () => { if (!dn) return; dn = false; if (armed && !done){ put(lim()); open(); return; } kn.style.transition = fill.style.transition = "all .3s"; put(0); setTimeout(() => kn.style.transition = fill.style.transition = "", 320); }; tr.addEventListener("pointerup", up); tr.addEventListener("pointercancel", () => { armed = false; up(); });
     window.__gate = open;
     // the slow ride: once the engine is on, the road rolls by on its own, quite slowly. Any touch pauses it; it picks up again a few seconds later.
     { const lane = $("lane"), jr = $("journey"), rb = $("jRideBtn"); let ride = true, idle = 0, lastT = 0, acc = 0; const SPEED = 20;
@@ -1667,10 +1692,10 @@ if (typeof module !== "undefined") module.exports = E;
       const step = t => { const dt = Math.min(.1, (t - lastT) / 1000 || 0); lastT = t;
         if (done && ride && t > idle && !document.hidden && document.body.classList.contains("onLane")){ const ae = document.activeElement; if (ae && /INPUT|TEXTAREA/.test(ae.tagName)) hold(1500); else { const r = jr.getBoundingClientRect(), lr = lane.getBoundingClientRect(); if (r.top < lr.height * .6 && r.bottom > lr.height + 4){ acc += SPEED * dt; if (acc >= 1){ const d = Math.floor(acc); acc -= d; lane.scrollTo({top:lane.scrollTop + d, behavior:"instant"}); } } } }
         requestAnimationFrame(step); }; requestAnimationFrame(step); window.__ride = () => ({ride, idle:Math.round(idle - performance.now())}); }
-    const sb = $("jSongBtn"); let paused = false, away = false; sb.addEventListener("click", () => { const r = window.laneRadio; if (!r) return; if (r.id() !== DOG){ r.play(DOG); paused = false; } else if (r.playing()){ r.pause(); paused = true; } else { r.resume(); paused = false; } setTimeout(lab, 400); });
-    const lab = () => { const r = window.laneRadio; sb.textContent = r && r.id() === DOG && r.playing() ? "Pause" : "Play"; }; setInterval(lab, 1500);
+    const sb = $("jSongBtn"); let paused = false, away = false; sb.addEventListener("click", () => { if (song.playing()){ song.pause(); paused = true; } else { song.play(); paused = false; } setTimeout(lab, 400); });
+    const lab = () => { sb.textContent = song.playing() ? "Pause" : "Play"; }; setInterval(lab, 1500);
     // the song belongs to this section: it rests when she scrolls away and picks up when she comes back
-    if ("IntersectionObserver" in window) new IntersectionObserver(es => { const r = window.laneRadio; if (!r || !done) return; const inView = es[0].isIntersecting; if (!inView && r.id() === DOG && r.playing()){ r.pause(); away = true; } else if (inView && away && !paused && r.id() === DOG){ r.resume(); away = false; } }, {root:$("lane"), threshold:0}).observe($("journey")); }
+    if ("IntersectionObserver" in window) new IntersectionObserver(es => { if (!done) return; const inView = es[0].isIntersecting; if (!inView && song.mine() && song.playing()){ song.pause(); away = true; } else if (inView && away && !paused && song.mine()){ song.play(); away = false; } }, {root:$("lane"), threshold:0}).observe($("journey")); }
   const face = (el, e, top) => { el.innerHTML = `<svg viewBox="-24 -27 48 56">${RUCHA(e, top)}</svg>`; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); };
   // stop 1: no baby
   { const Q = ["Vegetables?", "Afternoon nap?", "Share the toy?", "Bath time?", "Bedtime?", "Say hello to aunty?", "One more sweet?"], box = $("noQs"); let n = 0; face($("noFace"), "baby", "#e2b046");
@@ -1715,6 +1740,6 @@ if (typeof module !== "undefined") module.exports = E;
   stamps.forEach(b => b.addEventListener("click", () => { if (b.classList.contains("inked")) return; b.classList.add("inked"); b.textContent = b.dataset.ink; buzz(30); inked++; if (inked === stamps.length){ const d = $("passDone"); d.hidden = false; d.textContent = "Passport full. Ladaku Vimaan frequent flyer: platinum, obviously."; dispatchEvent(new CustomEvent("lane", {detail:"win"})); } else dispatchEvent(new CustomEvent("lane", {detail:"right"})); }));
 })();
 </script>
-<script src="cat.js?v=69" data-page="home"></script>
+<script src="cat.js?v=70" data-page="home"></script>
 </body>
 </html>

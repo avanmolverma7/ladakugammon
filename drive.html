@@ -495,6 +495,6 @@ fresh(); size(); layDashes(0); intro(); requestAnimationFrame(loop);
 const demo = new URLSearchParams(location.search).get("demo");                    // ?demo=km,stage,view : a still frame for checking the look
 if (demo){ const [km, sg, vw] = demo.split(",").map(Number); $("card").hidden = true; st.mode = "run"; st.stage = sg || 0; st.dist = (km || 0) * KM; st.v = 13; view = vw || 0; $("limit").textContent = STAGES[st.stage].limit; for (let i = 0; i < 500; i++) step(.05); }
 </script>
-<script src="cat.js?v=69" data-page="game"></script>
+<script src="cat.js?v=70" data-page="game"></script>
 </body>
 </html>

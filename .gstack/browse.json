@@ -1,9 +1,0 @@
-{
-  "pid": 40885,
-  "port": 16385,
-  "token": "706bf341-90bc-463e-b190-b94660e709fd",
-  "startedAt": "2026-12-24T11:46:31.062Z",
-  "serverPath": "/Users/av/.claude/skills/gstack/browse/src/server.ts",
-  "mode": "launched",
-  "configHash": "303a7eeccc03078b"
-}

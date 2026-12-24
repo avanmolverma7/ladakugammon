@@ -152,7 +152,7 @@
     g.fillStyle = "#d9737a"; g.beginPath(); g.moveTo(kx + 11.2, ky + .6); g.lineTo(kx + 13.8, ky + 1.6); g.lineTo(kx + 11.6, ky + 3.2); g.fill();
     g.strokeStyle = INK; g.lineWidth = .8; g.beginPath(); g.moveTo(kx + 11.6, ky + 3.2); g.quadraticCurveTo(kx + 10.5, ky + 6, kx + 8, ky + 5.6); g.stroke();
     const ex = kx + 3.6, ey = ky - 2.6, open = Math.max(0, P.eye) * blink(t);
-    if (open > .18){ g.fillStyle = "#f6c945"; g.beginPath(); g.ellipse(ex, ey, 2.9, 3 * open, -.15, 0, 7); g.fill(); g.strokeStyle = INK; g.lineWidth = .9; g.stroke(); g.fillStyle = "#14100a"; g.beginPath(); g.ellipse(ex + .5 + look, ey, 1, 2.5 * open, 0, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(ex - .6, ey - 1.1, .65, 0, 7); g.fill(); }
+    if (open > .18){ g.fillStyle = "#f6c945"; g.beginPath(); g.ellipse(ex, ey, 2.9, 3 * open, -.15, 0, 7); g.fill(); g.strokeStyle = INK; g.lineWidth = .9; g.stroke(); g.fillStyle = "#14100a"; g.beginPath(); g.ellipse(ex + .5 + look, ey, mode === "zoom" ? 2.3 : 1, 2.5 * open, 0, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(ex - .6, ey - 1.1, .65, 0, 7); g.fill(); }
     else { g.strokeStyle = INK; g.lineWidth = 1.2; g.beginPath(); g.moveTo(ex - 3, ey); g.quadraticCurveTo(ex, ey + 2.2, ex + 3, ey - .4); g.stroke(); }
     g.strokeStyle = "rgba(255,250,240,.85)"; g.lineWidth = .55; for (const o of [-2.5, 1, 4.5]){ g.beginPath(); g.moveTo(kx + 9.5, ky + 4); g.lineTo(kx + 22, ky + 3 + o); g.stroke(); }
     acc(kx, ky);
@@ -197,10 +197,18 @@
     const out = []; document.querySelectorAll(PERCHES).forEach(el => { if (el === perch || cat.contains(el)) return; const r = el.getBoundingClientRect(); if (!okRect(r)) return; const px = Math.max(r.left + 16, Math.min(r.right - 16, innerWidth / 2)), hit = document.elementFromPoint(Math.max(2, Math.min(innerWidth - 2, px)), r.top + 3); if (hit && (hit === el || el.contains(hit) || hit.contains(el))) out.push(el); });
     return out.length ? pick(out) : null;
   }
+  // zoomies: no warning, no reason, several laps, up and over anything in the way, then she pretends it never happened
+  let zoomN = 0;
+  function zoomies(){
+    if (mode === "held" || mode === "fall" || mode === "jump" || langur) return; target = null; after = null; clearToy(); zoomN = 5 + Math.floor(Math.random() * 5); if (Math.random() < .5) dir = -dir;
+    say(pick(["ZOOMIES.", "No reason. Just fast.", "3 a.m. energy.", "CAN'T STOP.", "WHEEEEE."]), 1.5); set("zoom", 30, "run"); hop(22); if (!busy) meow();
+  }
+  function endZoom(){ set("sit", 1.3); setTimeout(() => { if (mode !== "sit") return; set("sit", 3.2, "groom"); say(pick(["That never happened.", "I meant to do all of that.", "What? I've been sitting here the whole time.", "Don't look at me."]), 3); }, 1100); }
   function wander(){ const el = Math.random() < (perch ? .45 : .9) ? findPerch() : null; if (el || perch) leapTo(el); else set("walk", 5); }
   function clearToy(){ if (toy){ const t = toy; toy = null; t.style.opacity = 0; setTimeout(() => t.remove(), 700); } }
   function putToy(e, cls){ clearToy(); const t = document.createElement("span"); t.className = "catToy " + (cls || ""); t.textContent = e; const tx = x < innerWidth / 2 ? x + 110 + Math.random() * 50 : x - 150 - Math.random() * 50; t.style.left = Math.max(8, Math.min(innerWidth - 54, tx)) + "px"; t.style.bottom = (sa + up + 3) + "px"; document.body.appendChild(t); toy = t; return parseFloat(t.style.left); }
   function bored(){
+    { const h = new Date().getHours(); if (Math.random() < (h >= 21 || h < 5 ? .14 : .05)) return zoomies(); }
     if (!busy && !langur && Math.random() < .07) return langoor();
     if (!busy && !perch && !gift && level() >= 3 && Math.random() < .14) return bring();
     const r = Math.random();
@@ -208,7 +216,7 @@
     else if (r < .30) set("sit", 3.4, "groom");
     else if (r < .42){ if (bed && !perch && !busy){ runTo(bedX(), () => { set("nap", 9 + Math.random() * 5); say("z z z", 3); }, true); } else { set("nap", 7 + Math.random() * 4); say("z z z", 3); } }
     else if (r < .72 || perch) wander();
-    else if (r < .80 || busy){ say(pick(["ZOOMIES.", "No reason. Just fast.", "3 a.m. energy."]), 1.6); runTo(x > innerWidth / 2 ? 0 : innerWidth, () => runTo(innerWidth / 2, () => set("sit", 2.5))); }
+    else if (r < .84 || busy) zoomies();
     else if (r < .93){ const tx = putToy(pick(["☕", "🥛", "🍺", "🪴", "🎲", "🧶"])), side = tx > x ? 1 : -1; runTo(side > 0 ? tx - cw() * .5 + 8 : tx + 30 + cw() * .5 - 8, () => { dir = side; set("sit", 2.8); setTimeout(() => { if (!toy) return; poseName = "swipe"; setTimeout(() => { if (!toy) return; const t = toy; toy = null; t.style.setProperty("--kx", side * 130 + "px"); t.style.setProperty("--kr", side * 260 + "deg"); t.classList.add("gone"); setTimeout(() => t.remove(), 950); say(pick(KNOCK)); setTimeout(() => { if (mode === "sit") poseName = "sit"; }, 350); }, 420); }, 900); }, true); }
     else { const tx = putToy("📦", "front"); runTo(tx + 23, () => { set("sit", 7); say("If it fits, I sit."); setTimeout(clearToy, 6800); }, true); }
   }
@@ -235,14 +243,17 @@
         if (mode !== "jump"){
           const s = surface(); y = s.y;
           if ((mode === "run" || mode === "walkTo") && target !== null){ dir = target > x ? 1 : -1; v = mode === "run" ? 200 : 46; x += dir * v * dt; if (Math.abs(target - x) < 5 || t > until){ target = null; const f = after; after = null; if (f) f(); else set("sit", 3); } }
+          else if (mode === "zoom"){ v = 350; x += dir * v * dt; let turned = false; if (x >= s.hi){ x = s.hi; dir = -1; turned = true; } else if (x <= s.lo){ x = s.lo; dir = 1; turned = true; }
+            if (turned){ zoomN -= perch ? .5 : 1; if (zoomN <= 0) endZoom(); else if (Math.random() < .42){ const el = findPerch(); if (el || perch) leapTo(el, () => set("zoom", 30, "run")); } else if (Math.random() < .5) hop(26); }
+            else if (Math.random() < dt * .9 && !(hopT >= 0 && t - hopT < .5)) hop(14 + Math.random() * 16); }
           else if (mode === "walk"){ v = 34 * (busy ? .8 : 1); x += dir * v * dt; if (x > s.hi){ x = s.hi; if (perch && Math.random() < .5) wander(); else dir = -1; } else if (x < s.lo){ x = s.lo; if (perch && Math.random() < .5) wander(); else dir = 1; } if (mode === "walk" && t > until) bored(); }
-          else if (t > until){ if (mode === "nap"){ set("stretch", 1.4); say("Mmmrrp.", 1.2); } else { if (Math.random() < .35) dir = -dir; set("walk", 5 + Math.random() * 7); } }
+          else if (t > until){ if (mode === "nap"){ set("stretch", 1.4); say("Mmmrrp.", 1.2); if (Math.random() < .25) setTimeout(() => { if (mode === "walk" || mode === "stretch") zoomies(); }, 1700); } else { if (Math.random() < .35) dir = -dir; set("walk", 5 + Math.random() * 7); } }
           if (perch && mode !== "jump") lx = x - s.r.left;
         }
       }
       const T = POSE[poseName] || WALK, e = 1 - Math.exp(-dt * (poseName === "run" || poseName === "leap" ? 14 : 7)); for (const key in T) P[key] = lerp(P[key], T[key], e);
       phase += (v / k) / (P.stride / .6) * dt;
-      if (v && !busy && !perch && t > pawT){ pawT = t + (mode === "run" ? .16 : .42); const p = document.createElement("span"); p.className = "paw"; p.textContent = "🐾"; p.style.left = (x - (dir > 0 ? cw() * .28 : -cw() * .2)) + "px"; p.style.bottom = (sa + up) + "px"; p.style.transform = `rotate(${dir > 0 ? 90 : -90}deg)`; document.body.appendChild(p); setTimeout(() => p.remove(), 3000); }
+      if (v && !busy && !perch && t > pawT){ pawT = t + (mode === "run" || mode === "zoom" ? .1 : .42); const p = document.createElement("span"); p.className = "paw"; p.textContent = "🐾"; p.style.left = (x - (dir > 0 ? cw() * .28 : -cw() * .2)) + "px"; p.style.bottom = (sa + up) + "px"; p.style.transform = `rotate(${dir > 0 ? 90 : -90}deg)`; document.body.appendChild(p); setTimeout(() => p.remove(), 3000); }
       const hp = hopT >= 0 ? (t - hopT) / .5 : 1, hy = hp < 1 ? -hopH * Math.sin(Math.PI * hp) : 0;
       cat.style.transform = `translate(${(x - cw() / 2).toFixed(1)}px,${(y - G * k + hy).toFixed(1)}px)`;
       sayEl.style.left = Math.max(120 - (x - cw() / 2), Math.min(innerWidth - 120 - (x - cw() / 2), cw() / 2)) + "px";
@@ -284,7 +295,7 @@
   ]; let treatI = Math.floor(Math.random() * 7);
   treatBtn.addEventListener("click", () => {
     if (busy || mode === "held" || mode === "fall") return; clearToy(); const f = document.createElement("span"); f.className = "catToy treat"; const tr = TREATS[treatI++ % TREATS.length]; f.innerHTML = (tr.svg ? `<svg viewBox="0 0 32 32">${tr.svg}</svg>` : tr.e) + `<small>${tr.n}</small>`; const fx = 24 + Math.random() * (innerWidth - 84); f.style.left = fx + "px"; f.style.top = "70px"; document.body.appendChild(f); toy = f; requestAnimationFrame(() => { f.style.top = (groundY() - 36) + "px"; });
-    const eat = () => { if (toy !== f) return; dir = fx + 17 > x ? 1 : -1; set("sit", 2.4, "groom"); setTimeout(() => { if (toy !== f) return; f.style.transform = "scale(0)"; f.style.opacity = 0; toy = null; setTimeout(() => f.remove(), 600); treats++; stat.t[tr.n] = (stat.t[tr.n] || 0) + 1; saveStat(); chirp(); addLove(3); try{ localStorage.setItem("lane-cat-treats", treats); }catch(_){} if (treats % 6 === 0){ say("Okay. We're friends. Tell no one."); hearts(); } else say(pick(tr.l)); }, 1200); };
+    const eat = () => { if (toy !== f) return; dir = fx + 17 > x ? 1 : -1; set("sit", 2.4, "groom"); setTimeout(() => { if (toy !== f) return; f.style.transform = "scale(0)"; f.style.opacity = 0; toy = null; setTimeout(() => f.remove(), 600); treats++; stat.t[tr.n] = (stat.t[tr.n] || 0) + 1; saveStat(); chirp(); addLove(3); try{ localStorage.setItem("lane-cat-treats", treats); }catch(_){} if (treats % 6 === 0){ say("Okay. We're friends. Tell no one."); hearts(); } else say(pick(tr.l)); if (Math.random() < .15) setTimeout(() => { if (mode === "sit" || mode === "walk") zoomies(); }, 2600); }, 1200); };
     const go = () => runTo(fx + 13 + (fx + 13 > x ? -cw() * .34 : cw() * .34), eat);
     say(pick(["Is that for me?", "Finally.", "Mine."]), 1.2); setTimeout(() => { if (toy !== f) return; if (mode === "jump") return void (jump.then = go); perch ? leapTo(null, go) : go(); }, 450);
   });
@@ -326,8 +337,8 @@
   function addLove(n){ const a = level(); love += n; try{ localStorage.setItem("lane-cat-love", love); }catch(_){} const b = level(); if (b > a) setTimeout(() => { say(`Friendship level ${b}. ${PERK[b]}`, 4.2); hearts(8); chirp(); setTimeout(chirp, 140); setTimeout(chirp, 280); }, 900); card(); }
   // the paw button opens her things
   const mk = (tag, id, txt, label, cap) => { const e = document.createElement(tag); if (id) e.id = id; if (txt) e.textContent = txt; if (tag === "button"){ e.type = "button"; e.setAttribute("aria-label", label || ""); if (cap){ e.textContent = ""; const i = document.createElement("span"); i.textContent = txt; const c = document.createElement("small"); c.textContent = cap; e.append(i, c); } } return e; };
-  const fab = mk("button", "catFab", "🐾", "Play with the cat"), tray = mk("div", "catTray"), cardEl = mk("div", "catCard"), yarnBtn = mk("button", "", "🧶", "Throw a ball of yarn", "Yarn"), laserBtn = mk("button", "", "🔦", "Laser pointer", "Laser"), langBtn = mk("button", "", "🐒", "A langoor shows up", "Langoor"), callBtn = mk("button", "", "📣", "Call her over", "Call her"), bedBtn = mk("button", "", "🛏️", "Put her bed down", "Bed"), sitBtn = mk("button", "", "🪑", "Ask her to sit", "Sit"), spinBtn = mk("button", "", "🌀", "Ask her to spin", "Spin"), fiveBtn = mk("button", "", "🖐️", "Ask for a high five", "High five"), lookBtn = mk("button", "", "🎀", "Choose her name, coat and collar", "Adopt"), muteBtn = mk("button", "", muted ? "🔕" : "🔔", "Cat sounds on or off", "Sound");
-  fab.hidden = true; tray.hidden = true; treatBtn.hidden = false; treatBtn.textContent = ""; { const i = document.createElement("span"); i.textContent = "🐟"; const c = document.createElement("small"); c.textContent = "Treat"; treatBtn.append(i, c); } tray.append(cardEl, treatBtn, yarnBtn, laserBtn, callBtn, bedBtn, langBtn, sitBtn, spinBtn, fiveBtn, lookBtn, muteBtn); langBtn.addEventListener("click", () => { tray.hidden = true; langoor(); }); document.body.append(tray, fab);
+  const fab = mk("button", "catFab", "🐾", "Play with the cat"), tray = mk("div", "catTray"), cardEl = mk("div", "catCard"), yarnBtn = mk("button", "", "🧶", "Throw a ball of yarn", "Yarn"), laserBtn = mk("button", "", "🔦", "Laser pointer", "Laser"), langBtn = mk("button", "", "🐒", "A langoor shows up", "Langoor"), callBtn = mk("button", "", "📣", "Call her over", "Call her"), bedBtn = mk("button", "", "🛏️", "Put her bed down", "Bed"), sitBtn = mk("button", "", "🪑", "Ask her to sit", "Sit"), spinBtn = mk("button", "", "🌀", "Ask her to spin", "Spin"), fiveBtn = mk("button", "", "🖐️", "Ask for a high five", "High five"), lookBtn = mk("button", "", "🎀", "Choose her name, coat and collar", "Adopt"), zoomBtn = mk("button", "", "⚡", "Set off the zoomies", "Zoomies"), muteBtn = mk("button", "", muted ? "🔕" : "🔔", "Cat sounds on or off", "Sound");
+  fab.hidden = true; tray.hidden = true; treatBtn.hidden = false; treatBtn.textContent = ""; { const i = document.createElement("span"); i.textContent = "🐟"; const c = document.createElement("small"); c.textContent = "Treat"; treatBtn.append(i, c); } tray.append(cardEl, treatBtn, yarnBtn, laserBtn, callBtn, bedBtn, langBtn, sitBtn, spinBtn, fiveBtn, zoomBtn, lookBtn, muteBtn); zoomBtn.addEventListener("click", () => { tray.hidden = true; if (ball) toggleBall(); if (laser) toggleLaser(); zoomies(); }); langBtn.addEventListener("click", () => { tray.hidden = true; langoor(); }); document.body.append(tray, fab);
   function card(){
     const L = level(), lo = LV[L - 1], hi = LV[L] || lo, pc = L >= LV.length ? 100 : Math.round((love - lo) / (hi - lo) * 100), days = since ? Math.floor((Date.now() - since) / 864e5) + 1 : 0;
     let fav = "", fn = 0; for (const key in stat.t) if (stat.t[key] > fn){ fn = stat.t[key]; fav = key; }
@@ -452,5 +463,5 @@
   setTimeout(hello, 1800);
   try{ const bp = localStorage.getItem("lane-cat-bed"); if (bp && page === "home") placeBed(+bp); }catch(_){}
   size(); x = Math.max(cw() / 2, Math.min(innerWidth - cw() / 2, x)); y = groundY(); set("walk", 4); requestAnimationFrame(frame);
-  window.__cat = {openAdopt, trick, get own(){ return {name, coat, collar, since, bed:!!bed, stat}; }, langoor, toggleBall, toggleLaser, addLove, bring, get love(){ return love; }, get ball(){ return ball; }, get s(){ return {x:Math.round(x), y:Math.round(y), dir, mode, pose:poseName, busy, k, perch:perch ? (perch.id || perch.tagName + "." + (perch.className.baseVal != null ? perch.className.baseVal : perch.className)) : null}; }, set, bored, runTo, wander, leapTo, force(r){ const o = Math.random; Math.random = () => r; try{ bored(); } finally { Math.random = o; } }};
+  window.__cat = {zoomies, openAdopt, trick, get own(){ return {name, coat, collar, since, bed:!!bed, stat}; }, langoor, toggleBall, toggleLaser, addLove, bring, get love(){ return love; }, get ball(){ return ball; }, get s(){ return {x:Math.round(x), y:Math.round(y), dir, mode, pose:poseName, busy, k, perch:perch ? (perch.id || perch.tagName + "." + (perch.className.baseVal != null ? perch.className.baseVal : perch.className)) : null}; }, set, bored, runTo, wander, leapTo, force(r){ const o = Math.random; Math.random = () => r; try{ bored(); } finally { Math.random = o; } }};
 })();

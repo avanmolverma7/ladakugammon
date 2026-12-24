@@ -31,7 +31,8 @@
 #catLaser:after{content:"Drag your finger. She hunts. Tap 🔦 to stop.";position:absolute;left:50%;top:86px;transform:translateX(-50%);width:max-content;max-width:90%;padding:5px 14px;border-radius:999px;background:rgba(7,11,24,.88);border:1px solid rgba(255,90,90,.6);color:#ffd9d9;font:700 13px Nunito,system-ui,sans-serif}
 .catBall{position:fixed;left:0;top:0;z-index:12;width:38px;height:38px;font-size:34px;line-height:38px;text-align:center;touch-action:none;cursor:grab;will-change:transform;-webkit-user-select:none;user-select:none}
 .catGift{position:fixed;z-index:12;font-size:30px;line-height:1;cursor:pointer;background:none;border:0;padding:6px;min-height:0;box-shadow:none;filter:drop-shadow(0 0 8px #f6d77c);animation:catGift .7s ease-in-out infinite alternate}@keyframes catGift{to{transform:translateY(-6px) scale(1.12)}}
-.catLangur{position:fixed;z-index:10;width:54px;height:54px;pointer-events:none;transition:left 1s cubic-bezier(.5,0,.9,.5);animation:langurHop .34s ease-in-out infinite alternate}@keyframes langurHop{to{transform:translateY(-9px)}}
+.catLangur{position:fixed;z-index:10;width:124px;height:124px;pointer-events:none;transition:left 1s cubic-bezier(.5,0,.9,.5);animation:langurHop .34s ease-in-out infinite alternate}@keyframes langurHop{to{transform:translateY(-9px)}}
+.catLangur svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 5px rgba(0,0,0,.5))}
 .catLangur.flip svg{transform:scaleX(-1)}
 .catToy.treat{transition:top .7s cubic-bezier(.5,0,1,.6),transform .5s,opacity .5s;font-size:26px;width:34px;text-align:center}
 .catToy.treat svg{width:34px;height:34px;display:block}
@@ -353,9 +354,9 @@
   function langoor(){
     if (busy || langur || mode === "held" || mode === "fall" || mode === "jump") return; clearToy();
     const right = x < innerWidth / 2, m = mk("span"); m.className = "catLangur" + (right ? " flip" : ""); m.innerHTML = '<svg viewBox="0 0 54 54"><path d="M14,40 C2,40 0,22 8,12" fill="none" stroke="#a9a498" stroke-width="4" stroke-linecap="round"/><ellipse cx="26" cy="36" rx="12" ry="13" fill="#bdb8ab"/><path d="M18,46 l-3,6 h7z M32,46 l3,6 h-7z" fill="#2a2622"/><path d="M34,32 q9,2 10,10" fill="none" stroke="#bdb8ab" stroke-width="5" stroke-linecap="round"/><circle cx="44" cy="43" r="3" fill="#2a2622"/><circle cx="34" cy="17" r="11" fill="#d6d1c4"/><ellipse cx="36" cy="18" rx="7" ry="7.5" fill="#2a2622"/><circle cx="33.5" cy="16" r="1.5" fill="#f4ecdf"/><circle cx="39" cy="16" r="1.5" fill="#f4ecdf"/><path d="M34,22 q2.5,2 5,0" fill="none" stroke="#f4ecdf" stroke-width="1"/><circle cx="24" cy="15" r="3" fill="#2a2622"/></svg>';
-    const start = right ? innerWidth + 10 : -64, sit = right ? innerWidth - 74 : 20; m.style.left = start + "px"; m.style.top = (groundY() - 54) + "px"; document.body.appendChild(m); langur = m; requestAnimationFrame(() => { m.style.left = sit + "px"; });
+    const start = right ? innerWidth + 10 : -134, sit = right ? innerWidth - 128 : 4; m.style.left = start + "px"; m.style.top = (groundY() - 122) + "px"; document.body.appendChild(m); langur = m; requestAnimationFrame(() => { m.style.left = sit + "px"; });
     const flee = () => { if (langur !== m) return; m.classList.toggle("flip"); m.style.left = start + "px"; setTimeout(() => m.remove(), 1100); };
-    const chase = () => { say(pick(["LANGOOR.", "Not on my lane.", "Oh no you don't.", "You. Again."]), 1.8); meow(); setTimeout(flee, 650); runTo(right ? innerWidth : 0, () => { langur = null; dir = right ? 1 : -1; set("sit", 3.2); say(pick(["And stay out.", "Undefeated.", "Every. Single. Time.", "The lane is safe. You're welcome."]), 3); chirp(); addLove(1); }); };
+    const chase = () => { say(pick(["LANGOOR.", "Not on my lane.", "Oh no you don't.", "You. Again.", "Twice my size. Half my nerve."]), 1.8); meow(); setTimeout(flee, 650); runTo(right ? innerWidth : 0, () => { langur = null; dir = right ? 1 : -1; set("sit", 3.2); say(pick(["And stay out.", "Undefeated.", "Every. Single. Time.", "The lane is safe. You're welcome."]), 3); chirp(); addLove(1); }); };
     setTimeout(() => { if (langur !== m) return; if (mode === "held" || mode === "fall"){ flee(); langur = null; return; } if (mode === "jump" && jump) jump.then = chase; else perch ? leapTo(null, chase) : chase(); }, 1300);
   }
   function bring(){

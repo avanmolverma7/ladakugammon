@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0a1022">
 <title>Ladaku's Drive · Gandhinagar to Ahmedabad</title>
@@ -86,7 +87,7 @@ button{font:inherit;font-weight:800;color:var(--ivory);border-radius:20px;cursor
 <body>
 <canvas id="c"></canvas>
 <div id="top"><a id="back" class="glass" href="./" aria-label="Back to the lane">‹</a>
-  <div id="trip" class="glass"><div id="place">Sector 1, Gandhinagar</div><div id="route"><i></i><b style="left:15%"></b><b style="left:53.8%"></b></div><div id="km"><span id="kmNow">0.0 km</span><span id="onRoad">Ahmedabad · 26 km</span></div></div></div>
+  <div id="trip" class="glass"><div id="place">Home, Gandhinagar</div><div id="route"><i></i><b style="left:15%"></b><b style="left:53.8%"></b></div><div id="km"><span id="kmNow">0.0 km</span><span id="onRoad">Ahmedabad · 26 km</span></div></div></div>
 <div id="confWrap" class="glass"><span>Confidence</span><div id="bar"><i></i></div><span style="margin-top:5px">Gussa <b id="gIcon">🍵</b></span><div id="gbar"><i></i></div></div>
 <div id="limit">50</div>
 <canvas id="map" class="glass" width="208" height="300"></canvas>
@@ -106,7 +107,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const $ = id => document.getElementById(id);
 const LANE = 3.5, LX = [-3.5, 0, 3.5], EDGE = 4.6, KM = 110;                 // one "km" of the trip is 110 m of road
 const STAGES = [
-  {from:"Sector 1", to:"Raksha Shakti Flyover", end:3.9, sub:"Out of the sector and onto the highway", limit:50, n:5, tf:.62, kinds:["car","car","scooter","auto","dog"], sky:0xa9d3f2, sun:1.15, amb:.95, night:0},
+  {from:"Home", to:"Raksha Shakti Flyover", end:3.9, sub:"Out of the sector and onto the highway", limit:50, n:5, tf:.62, kinds:["car","car","scooter","auto","dog"], sky:0xa9d3f2, sun:1.15, amb:.95, night:0},
   {from:"The highway", to:"Indira Bridge", end:14.0, sub:"The Gandhinagar–Ahmedabad Highway opens up", limit:80, n:8, tf:1, kinds:["car","car","car","auto","scooter","bus","truck","truck"], sky:0xf3c48f, sun:1.0, amb:.8, night:.25},
   {from:"Airport Road", to:"Ashram Road", end:26.0, sub:"Airport Road, Shahibaug, then over Nehru Bridge", limit:50, n:11, tf:.6, kinds:["car","auto","auto","scooter","bus","car","cow","dog","truck"], sky:0x2b2452, sun:.35, amb:.55, night:1}
 ];
@@ -116,7 +117,7 @@ const RSCALE = TOTAL / RCUM[RCUM.length - 1];
 function routeAt(km){ const s = Math.max(0, Math.min(TOTAL, km)) / RSCALE; let i = 1; while (i < RCUM.length - 1 && RCUM[i] < s) i++; const t = (s - RCUM[i - 1]) / Math.max(1e-6, RCUM[i] - RCUM[i - 1]), a = ROUTE[i - 1], b = ROUTE[i]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
 function headingAt(km){ const a = routeAt(km - .07), b = routeAt(km + .07); return Math.atan2((b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180), b[0] - a[0]); }   // 0 = north, grows clockwise
 const turnAhead = km => { let d = headingAt(km + .3) - headingAt(km - .03); while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
-const ROADS = [[0, "Sector 1"], [.4, "Sector road"], [2.2, "Koba–Gandhinagar Highway"], [2.9, "Raksha Shakti Flyover"], [3.9, "Gandhinagar–Ahmedabad Highway"], [14.5, "Airport Road"], [20.5, "Dr. Ambedkar Road"], [21.7, "Shahibaug"], [23.9, "Rustom Cama Marg"], [24.3, "Nehru Bridge"], [24.9, "Ashram Road"]];
+const ROADS = [[0, "Home"], [.4, "Sector road"], [2.2, "Koba–Gandhinagar Highway"], [2.9, "Raksha Shakti Flyover"], [3.9, "Gandhinagar–Ahmedabad Highway"], [14.5, "Airport Road"], [20.5, "Dr. Ambedkar Road"], [21.7, "Shahibaug"], [23.9, "Rustom Cama Marg"], [24.3, "Nehru Bridge"], [24.9, "Ashram Road"]];
 const NAV = [[.1, "Turn right at the end of the lane."], [.4, "Turn left at the end of the road."], [.95, "Make the U-turn. Even the GPS sighed."], [2.9, "Keep right for the Raksha Shakti Flyover."], [22.5, "Turn right."], [24.9, "Turn left onto Ashram Road. Nearly there."]];
 const TIPS = ["Look far up the road, not at the bonnet. The car goes where your eyes go.", "Leave a gap in front. Space is time, and time is calm.", "You never have to overtake. Staying in your lane is a complete plan.", "Begin with a short drive on a road you already know as a passenger. Early morning is kindest."];
 const SMOOTH = ["Smooth.", "Mirror, signal, glide.", "That auto never saw you coming.", "Clean. Very clean.", "Ekdum first class.", "Like you've done this forever."];
@@ -178,7 +179,7 @@ function river(){ const g = new THREE.Group(); const w = new THREE.Mesh(new THRE
 function atalBridge(){ const g = new THREE.Group(), cols = [0xe8443a, 0xf39a1e, 0xf3c51a, 0x39a85a, 0x2a82c9, 0x7a4ac0]; const w = new THREE.Mesh(new THREE.PlaneGeometry(60, 150, 4, 16), new THREE.MeshLambertMaterial({color:0x3f86b8})); w.rotation.x = -Math.PI / 2; w.position.set(0, .34, 0); g.add(w); g.add(box(60, .5, 5, M(0xdfe6ee), 0, 4, 0)); cols.forEach((c, i) => { const a = new THREE.Mesh(new THREE.TorusGeometry(9 + (i % 3), .45, 6, 18, Math.PI), M(c)); a.position.set(-24 + i * 9.6, 4, 0); a.scale.z = 6; g.add(a); }); return g; }
 const metro = []; for (let i = 0; i < 14; i++){ const g = new THREE.Group(); g.add(box(1.6, 9, 1.6, M(0xa9adb6), 0, 4.5, 0)); g.add(box(4.5, 1, 2, M(0xa9adb6), 0, 9.4, 0)); g.add(box(4, 1.4, 30.2, M(0xc3c7cf), 0, 10.5, 0)); g.add(box(.2, .9, 30.2, M(0x2a82c9), -2, 11.6, 0)); g.position.set(27, 0, -i * 30); g.userData.span = 420; g.visible = false; metro.push(g); props.push(g); scene.add(g); }
 const B = (km, text, bg) => ({km, x:-8.2, make:() => board(text, bg)});
-const LM = [B(.12, "સેક્ટર 1 · ગાંધીનગર\nSECTOR 1 · GANDHINAGAR"), B(1.75, "ચ-0 સર્કલ\nCH-0 CIRCLE", "#1d5a57"), B(2.5, "ઇન્ફોસિટી →\nINFOCITY"), B(2.75, "રક્ષા શક્તિ ફ્લાયઓવર\nRAKSHA SHAKTI FLYOVER", "#1d5a57"), {km:3.4, x:0, make:flyover},
+const LM = [B(.12, "ઘર · ગાંધીનગર\nHOME · GANDHINAGAR"), B(1.75, "ચ-0 સર્કલ\nCH-0 CIRCLE", "#1d5a57"), B(2.5, "ઇન્ફોસિટી →\nINFOCITY"), B(2.75, "રક્ષા શક્તિ ફ્લાયઓવર\nRAKSHA SHAKTI FLYOVER", "#1d5a57"), {km:3.4, x:0, make:flyover},
   B(4.7, "ગિફ્ટ સિટી ←\nGIFT CITY"), {km:5.4, x:-120, make:gift}, B(8.7, "કોબા સર્કલ\nKOBA CIRCLE", "#1d5a57"), B(10.6, "ભાટ સર્કલ\nBHAT CIRCLE", "#1d5a57"), B(13.4, "ઇન્દિરા બ્રિજ · સાબરમતી\nINDIRA BRIDGE"), {km:14.0, x:0, make:river},
   B(14.25, "એરપોર્ટ ←\nAIRPORT"), {km:15.0, x:-70, make:plane, plane:true}, B(16.5, "નરેન્દ્ર મોદી સ્ટેડિયમ →\nNARENDRA MODI STADIUM", "#7a4a1f"), {km:17.0, x:120, make:stadium},
   B(19.6, "સાબરમતી આશ્રમ →\nSABARMATI ASHRAM", "#7a4a1f"), B(20.2, "મહારાણા પ્રતાપ સર્કલ\nMAHARANA PRATAP CIRCLE", "#1d5a57"), B(21.3, "શાહીબાગ\nSHAHIBAUG"),
@@ -354,7 +355,7 @@ function audio(){ if (AC) return; try{ AC = new (window.AudioContext || window.w
 function beep(f, d, type, vol){ if (!AC) return; try{ const o = AC.createOscillator(), v = AC.createGain(); o.type = type || "sine"; o.frequency.value = f; v.gain.value = vol || .06; v.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.connect(v).connect(AC.destination); o.start(); o.stop(AC.currentTime + d); }catch(e){} }
 
 function card(html, btn, go){ $("sheet").innerHTML = html + `<button id="ok">${btn}</button>`; $("card").hidden = false; $("ok").onclick = () => { audio(); $("card").hidden = true; go(); }; }
-function intro(){ card(`<p class="eyebrow">गाड़ी · Ladaku's Drive</p><h1>Sector 1 to Ashram Road.</h1><ul><li><b>◀ ▶</b> steer. <b>GO</b> and <b>BRAKE</b> for speed.</li><li><b>🎵</b> radio · <b>🤬</b> when someone cuts in · <b>📯</b> horn</li><li>Pit stops for chai, karaoke, ganna juice and pani puri.</li><li>Same side of the road as Australia. If you could do it in a Lancer, the Punch is easy.</li></ul><p class="tip"><b>House rule</b>Nothing can go wrong. A bump only costs you some speed.</p>`, "Start the car", () => { st.mode = "run"; say("Seatbelt on. Press GO when you're ready.", 3200); beep(520, .12); setTimeout(() => beep(780, .18), 140); }); }
+function intro(){ card(`<p class="eyebrow">गाड़ी · Ladaku's Drive</p><h1>Home to Ashram Road.</h1><ul><li><b>◀ ▶</b> steer. <b>GO</b> and <b>BRAKE</b> for speed.</li><li><b>🎵</b> radio · <b>🤬</b> when someone cuts in · <b>📯</b> horn</li><li>Pit stops for chai, karaoke, ganna juice and pani puri.</li><li>Same side of the road as Australia. If you could do it in a Lancer, the Punch is easy.</li></ul><p class="tip"><b>House rule</b>Nothing can go wrong. A bump only costs you some speed.</p>`, "Start the car", () => { st.mode = "run"; say("Seatbelt on. Press GO when you're ready.", 3200); beep(520, .12); setTimeout(() => beep(780, .18), 140); }); }
 function setSign(text){ gSign.material.map.dispose(); gSign.material.map = label(text, 512, 148, "#1d5a57", "#ffffff", 50); }
 function checkpoint(){
   const done = st.stage, s = STAGES[done]; st.conf = Math.min(100, st.conf + 12); beep(660, .12); setTimeout(() => beep(880, .2), 130); gantry.visible = false;
@@ -452,7 +453,7 @@ function drawMap(){ mg.clearRect(0, 0, 208, 300); mg.lineJoin = mg.lineCap = "ro
   const km = Math.min(TOTAL, st.dist / KM); mg.strokeStyle = "#f0d79a"; mg.beginPath(); for (let k = 0; k <= km; k += .15){ const [x, y] = mapXY(routeAt(k)); k ? mg.lineTo(x, y) : mg.moveTo(x, y); } const [cx, cy] = mapXY(routeAt(km)); mg.lineTo(cx, cy); mg.stroke();
   mg.fillStyle = "#f4ecdf"; for (const l of LM) if (l.circle && l.km < 1e5){ const [x, y] = mapXY(routeAt(l.km)); mg.beginPath(); mg.arc(x, y, 4.5, 0, 7); mg.fill(); }
   mg.fillStyle = "#e8443a"; mg.beginPath(); mg.arc(cx, cy, 9, 0, 7); mg.fill(); mg.strokeStyle = "#fff"; mg.lineWidth = 3; mg.stroke();
-  mg.fillStyle = "#bfd7f2"; mg.font = "800 17px Nunito, sans-serif"; mg.textAlign = "left"; mg.fillText("Sector 1", 6, 18); mg.fillText("Ahmedabad", 6, 294); }
+  mg.fillStyle = "#bfd7f2"; mg.font = "800 17px Nunito, sans-serif"; mg.textAlign = "left"; mg.fillText("Home", 6, 18); mg.fillText("Ahmedabad", 6, 294); }
 function loop(ms){ const t = ms / 1000, dt = Math.min(.05, t - last || 0); last = t; if (st.mode === "run") step(dt); render(dt, t); if ((mapT -= dt) <= 0){ mapT = .5; drawMap(); } requestAnimationFrame(loop); }
 function size(){ renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
 

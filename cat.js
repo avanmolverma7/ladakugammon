@@ -209,6 +209,8 @@
   function putToy(e, cls){ clearToy(); const t = document.createElement("span"); t.className = "catToy " + (cls || ""); t.textContent = e; const tx = x < innerWidth / 2 ? x + 110 + Math.random() * 50 : x - 150 - Math.random() * 50; t.style.left = Math.max(8, Math.min(innerWidth - 54, tx)) + "px"; t.style.bottom = (sa + up + 3) + "px"; document.body.appendChild(t); toy = t; return parseFloat(t.style.left); }
   function bored(){
     { const h = new Date().getHours(); if (Math.random() < (h >= 21 || h < 5 ? .14 : .05)) return zoomies(); }
+    // very late the lane sleeps, and so does she; a pat still wakes her
+    { const l = document.getElementById("lane"); if (l && !l.hidden && l.dataset.h === "late" && !busy && !langur && !perch && Math.random() < .75){ set("nap", 25 + Math.random() * 25); return say("z z z", 3); } }
     if (!busy && !langur && Math.random() < .07) return langoor();
     if (!busy && !perch && !gift && level() >= 3 && Math.random() < .14) return bring();
     const r = Math.random();
